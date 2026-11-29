@@ -1,0 +1,63 @@
+.demo{margin:1.5rem 0 2rem;container-type:inline-size}.demo h2{border:0;letter-spacing:-.035em;font-size:clamp(1.6rem,3vw,2.2rem)}.stage{background:#fff;color:#22262b;border:1px solid #e7e8ec;border-radius:20px;overflow:hidden;padding:1rem}.legend{display:flex;justify-content:center;gap:1.1rem;font-size:.78rem;color:#51565c}.legend span:before{content:'';display:inline-block;width:.7em;height:.7em;border:2px solid #474b50;background:#eee;border-radius:50%;margin-right:.4em}.legend span+span:before{background:#419be3;border-color:#419be3}.content{display:grid;grid-template-columns:clamp(8.5rem,20%,12rem) minmax(0,1fr);align-items:center;gap:clamp(.5rem,1.4vw,1.2rem)}.content video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain}.modes{min-width:0;display:grid;justify-items:start;gap:.4rem}.modes button,.transport button{font:inherit;color:#20242a;background:#efeff2;border:0;border-radius:1.2rem;cursor:pointer}.modes button{display:flex;align-items:baseline;gap:.35rem;padding:.5rem .65rem;text-align:left;font-weight:650;font-size:.82rem}.modes b{display:inline-grid;place-items:center;flex:none;border:1px solid;border-radius:50%;width:1rem;height:1rem;line-height:1}.modes small{display:block;margin-top:.5rem;font-size:.76rem;font-weight:450;line-height:1.4}.transport{max-width:34rem;margin:.3rem auto;display:flex;gap:.8rem;align-items:center}.transport button{width:2.6rem;height:2.6rem;flex:none}.transport>div{flex:1;min-width:0}.transport label{display:block;text-align:center;font-size:.83rem;font-weight:650}.transport output,.ticks{font-variant-numeric:tabular-nums;color:#51565c}.transport input{width:100%;accent-color:#303944;cursor:pointer}.ticks{display:flex;justify-content:space-between;font-size:.68rem}.demo details{margin:.6rem .35rem;font-size:.85rem}.demo summary{cursor:pointer}.demo button:focus-visible,.demo input:focus-visible{outline:3px solid #1670af;outline-offset:2px}@container(max-width:630px){.content{display:flex;flex-direction:column-reverse;gap:.55rem}.modes{position:static;width:100%;display:flex;flex-wrap:wrap;gap:.25rem}.modes button{font-size:.74rem;max-width:100%}.modes button small{display:none}.legend{font-size:.68rem}.transport{margin-top:.8rem}.stage{padding:.7rem}}
+.mobileNote{display:none}@container(max-width:630px){.mobileNote{display:block;font-size:.8rem;line-height:1.4;margin:.5rem 0}}
+.viewport{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:white}.viewport video{position:absolute;width:200%;height:200%;max-width:none;max-height:none;object-fit:fill;top:0;left:0}.viewport[data-mode=off] video{left:-100%}.viewport[data-mode=slip] video{top:-100%}
+
+:global(html[data-theme="light"]) .stage{background:#fff;border:0;border-radius:0}
+
+/* The native thumb travels inside the track by half its diameter on each end. */
+.transport{max-width:44rem}
+.timeline{--thumb:18px;--event:55.6054%;--cue:#086bce}
+.cueLane{height:1.65rem;position:relative;margin:0 calc(var(--thumb) / 2)}
+.cue{position:absolute;left:var(--event);bottom:0;transform:translateX(-50%);color:var(--cue);font-weight:650;font-size:.78rem;white-space:nowrap}
+.cue[data-kind=slip]{left:calc((100% + var(--event)) / 2)}
+.rail{height:1.65rem;position:relative}
+.track{pointer-events:none;position:absolute;inset:50% calc(var(--thumb) / 2) auto;height:4px;border-radius:3px;background:#b8bdc5;transform:translateY(-50%)}
+.eventMark{position:absolute;top:50%;left:var(--event);width:3px;height:14px;background:var(--cue);transform:translate(-50%,-50%)}
+.timeline[data-event=slip] .eventMark{width:auto;right:0;height:5px;transform:translateY(-50%);border-radius:3px}
+.rail input[type=range]{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;border:0}
+.rail input::-webkit-slider-runnable-track{height:4px;background:transparent}
+.rail input::-moz-range-track{height:4px;background:transparent}
+.rail input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--thumb);height:var(--thumb);margin-top:-7px;border:1px solid #ccc;border-radius:50%;background:white;box-shadow:0 2px 5px #0003}
+.rail input::-moz-range-thumb{width:var(--thumb);height:var(--thumb);box-sizing:border-box;border:1px solid #ccc;border-radius:50%;background:white;box-shadow:0 2px 5px #0003}
+
+.legend{display:flex;align-items:center;flex-wrap:wrap;row-gap:.3rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem;line-height:1.25}
+.legend span:before{display:block;box-sizing:border-box;flex:0 0 .78em;width:.78em;height:.78em;margin:0}
+.track{background:linear-gradient(to right,#24272c var(--played,0%),#b8bdc5 var(--played,0%))}
+.stage[data-phase=after] .cue{font-weight:750}
+.ticks{position:relative;display:block;height:1.1rem;margin:0 9px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+
+.modes small,.mobileNote{color:#51565c}.modes small strong,.mobileNote strong{color:#20242a;font-weight:650}
+
+@container (max-width:630px) {
+  .modes button {align-items:center; min-height:44px; line-height:1.25}
+  .modes b {position:relative; font-size:0; box-sizing:border-box}
+  .modes b::before,.modes b::after {
+    content:''; position:absolute; left:50%; top:50%; width:8px; height:1.5px;
+    background:currentColor; border-radius:2px; transform:translate(-50%,-50%);
+  }
+  .modes b::after {transform:translate(-50%,-50%) rotate(90deg)}
+  .modes [aria-pressed=true] b {transform:rotate(45deg)}
+  .transport {
+    display:grid; grid-template-columns:44px minmax(0,1fr);
+    grid-template-rows:auto auto 44px auto; gap:0 .5rem; align-items:center;
+  }
+  .transport > div,.transport .timeline {display:contents}
+  .transport label {grid-column:1 / -1; grid-row:1}
+  .cueLane {grid-area:2 / 2}
+  .rail {grid-area:3 / 2; height:100%}
+  .ticks {grid-area:4 / 2}
+  .transport button {
+    grid-area:3 / 1; position:relative; width:44px; height:44px;
+    padding:0; font-size:0; border-radius:50%;
+  }
+  .transport button::before {content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%)}
+  .transport button[aria-label=Play]::before {
+    width:0; height:0; border-style:solid; border-width:7px 0 7px 11px;
+    border-color:transparent transparent transparent currentColor; margin-left:2px;
+  }
+  .transport button[aria-label=Pause]::before {
+    width:11px; height:14px; box-sizing:border-box; border-inline:4px solid currentColor;
+  }
+}

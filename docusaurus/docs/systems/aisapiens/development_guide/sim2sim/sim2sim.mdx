@@ -1,3 +1,14 @@
+import MovinCredit from '@site/src/components/MovinCredit';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+export const startJumpPlayback = video => {
+  if (!video) return;
+  video.muted = true;
+  video.play().catch(error => {
+    if (error.name === 'NotAllowedError') video.controls = true;
+  });
+};
+
 # MuJoCo Sim2Sim
 
 MuJoCo Sim2Sim lets you run the K1 deployment software with a simulated K1 instead of the real
@@ -9,13 +20,25 @@ Only the hardware interface changes. On the real robot, it exchanges commands an
 with the K1 motors and sensors. In MuJoCo, `mujoco_hardware_interface` exchanges the same
 commands and feedback with the K1 model.
 
-<figure style={{margin: '1.5rem auto 2rem', textAlign: 'center'}}>
-  <img
-    src="/img/systems/aisapiens/development_guide/sim2sim/k1_mujoco_sim2sim.png"
-    alt="K1 performing a mimic motion in the MuJoCo viewer"
-    style={{width: '100%', maxWidth: '1000px', height: 'auto', borderRadius: '8px'}}
-  />
-  <figcaption>K1 performing a mimic motion in MuJoCo</figcaption>
+<figure style={{margin: '1.5rem auto 2rem', maxWidth: '1000px'}}>
+  <video
+    poster={useBaseUrl('/assets/aisapiens/k1/sim2sim/jump.webp')}
+    aria-label="K1 Rev.2 performing Jump 02 in MuJoCo"
+    ref={startJumpPlayback} muted playsInline
+    onEnded={event => {
+      const video = event.currentTarget;
+      video.currentTime = 0;
+      startJumpPlayback(video);
+    }}
+    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '8px'}}
+    width="3840" height="2160"
+  >
+    <source media="(max-width: 1024px), (pointer: coarse)" src={useBaseUrl('/assets/aisapiens/k1/sim2sim/jump-phone.mp4')} type="video/mp4" />
+    <source src={useBaseUrl('/assets/aisapiens/k1/sim2sim/jump.webm')} type="video/webm" />
+  </video>
+  <figcaption>
+    <MovinCredit />
+  </figcaption>
 </figure>
 
 ## Architecture
