@@ -81,6 +81,7 @@ const cycloSidebar: SidebarsConfig[string] = [
         link: {type: 'doc', id: 'software/cyclo/cyclo_os'},
         items: [
           doc('software/cyclo/os/os_update', 'OS Update'),
+          doc('software/cyclo/os/build', 'Build'),
         ],
       },
     ],
