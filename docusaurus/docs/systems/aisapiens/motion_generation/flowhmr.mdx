@@ -39,13 +39,32 @@ conda activate flowhmr
 pip install -r requirements.txt -r tools/web/requirements.txt
 ```
 
-Check that PyTorch can use the GPU:
+:::info[Blackwell GPUs — RTX 50 series]
+For Blackwell GPUs such as the RTX 5090, run the following command after installing the requirements above:
 
 ```bash
-python -c "import torch, ultralytics; print(torch.__version__, torch.cuda.is_available())"
+python -m pip install torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
+  --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Expected: `2.5.1+cu118 True`. If it prints `False`, resolve GPU access before continuing.
+:::
+
+Check the installed versions and GPU operation:
+
+```bash
+python - <<'PY'
+import torch, torchvision
+
+print(torch.__version__, torchvision.__version__)
+print((torch.ones(4, device="cuda") + 1).cpu())
+PY
+```
+
+The installed versions are printed first. A successful GPU test ends with:
+
+```text
+tensor([2., 2., 2., 2.])
+```
 
 #### Default detector and camera
 
