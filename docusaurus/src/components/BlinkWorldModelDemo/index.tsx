@@ -85,7 +85,7 @@ export default function BlinkWorldModelDemo() {
               clip.currentTime=0;
               void clip.play().catch(()=>setPlaying(false));
             }}
-            onLoadedData={e=>{if(visible.current&&!document.hidden&&!manualPause.current)void e.currentTarget.play().catch(()=>{});}}
+            onLoadedData={e=>{setError(false);if(visible.current&&!document.hidden&&!manualPause.current)void e.currentTarget.play().catch(()=>{});}}
             onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setError(true)}>
             <source media="(max-width: 1024px), (pointer: coarse)" src={base+'clock-phone.mp4'} type="video/mp4" />
             <source src={base+'clock.webm'} type="video/webm" />
