@@ -1,0 +1,52 @@
+---
+title: Build
+description: Build Cyclo OS images with the KAS container environment.
+---
+
+Build Cyclo OS images using the product configurations in the source repository.
+
+## Prerequisites
+
+- A Linux x86-64 computer (recommended: 32 CPU cores, 64 GB RAM, and 512 GB of free disk space).
+- Git, Docker, and pipx installed.
+- Network access.
+
+## 1. Install KAS
+
+```bash title="Build computer"
+pipx install kas==5.5
+pipx ensurepath
+```
+
+Open a new terminal so `kas-container` is on `PATH`. Start Docker before building.
+
+## 2. Prepare the Source
+
+```bash title="Build computer"
+git clone https://github.com/ROBOTIS-GIT/cyclo_os.git
+cd cyclo_os
+git checkout <release-tag-or-commit>
+```
+
+Replace `<release-tag-or-commit>` with the revision to build. Public source release is planned.
+
+## 3. Build the Image
+
+Run the command for your product from the repository root:
+
+```bash title="Build computer"
+# AI Sapiens K1
+./scripts/kas-container.sh --ssh-dir /path/to/build-ssh build kas/aisapiens-k1.yml
+
+# OMY
+./scripts/kas-container.sh --ssh-dir /path/to/build-ssh build kas/omy.yml
+```
+
+## Build Outputs
+
+| Product | Output directory |
+| --- | --- |
+| AI Sapiens K1 | `build/tmp-aisapiens-k1/deploy/images/p3768-0000-p3767-0000/` |
+| OMY | `build/tmp-omy/deploy/images/raspberrypi5/` |
+
+Use the `.mender` file with the [OS Update guide](/docs/software/cyclo/os/os_update).
