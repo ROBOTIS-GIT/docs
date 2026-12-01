@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="880" viewBox="0 0 1060 880" role="img" aria-labelledby="title desc"><title id="title">VLA and RL Action Architecture</title><desc id="desc">Frozen VLM features branch to the RL Token encoder and GR00T action head. The RL action policy combines the token, robot state, and VLA action chunk.</desc>
+<defs><marker id="a-ink" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#193345"/></marker><marker id="a-muted" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#5c7180"/></marker><marker id="a-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d7e2e8"/></marker><marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#126c9c"/></marker><marker id="a-bluebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#edf6fc"/></marker><marker id="a-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#477d32"/></marker><marker id="a-greenbg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#eff7e9"/></marker><marker id="a-orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ae641f"/></marker><marker id="a-orangebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#fff4e8"/></marker><marker id="a-gray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#788895"/></marker><marker id="a-graybg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#f3f6f8"/></marker><marker id="a-white" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="1060" height="880" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="15" y="155" width="470" height="485" rx="14" fill="#f3f8fc" stroke="#cddfe9" stroke-width="1.5"/>
+<text x="40" y="190" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#126c9c" text-anchor="start">GR00T N1.7 · FROZEN</text>
+<rect x="40" y="20" width="420" height="104" rx="14" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="60" y="58" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#193345" text-anchor="start">Images + language</text>
+<text x="60" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#5c7180" text-anchor="start">Three RGB views + task instruction</text>
+<polyline points="420,124 420,210" fill="none" stroke="#126c9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="437" y="150" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#126c9c" text-anchor="start">Oₜ</text>
+<rect x="40" y="210" width="420" height="160" rx="14" fill="#ffffff" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="60" y="253" font-family="DejaVu Sans, Arial, sans-serif" font-size="28" font-weight="700" fill="#126c9c" text-anchor="start">VLM backbone</text>
+<text x="60" y="294" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Image-language representation</text>
+<text x="60" y="327" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Contextualized features: Ôₜ</text>
+<rect x="610" y="210" width="420" height="160" rx="14" fill="#edf6fc" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="630" y="253" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#126c9c" text-anchor="start">RL Token encoder Π<tspan baseline-shift="-5.4" font-size="18.9">φ</tspan></text>
+<text x="630" y="294" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Compress VLM features</text>
+<text x="630" y="327" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Output: one RL Token zₜ</text>
+<polyline points="460,290 610,290" fill="none" stroke="#126c9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="535" y="273" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#126c9c" text-anchor="middle">Ôₜ</text>
+<polyline points="250,370 250,460" fill="none" stroke="#126c9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="266" y="414" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#126c9c" text-anchor="start">VLM features</text>
+<polyline points="820,370 820,460" fill="none" stroke="#126c9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="838" y="416" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#126c9c" text-anchor="start">zₜ</text>
+<rect x="40" y="460" width="420" height="150" rx="14" fill="#ffffff" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="60" y="501" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#126c9c" text-anchor="start">GR00T action head</text>
+<text x="60" y="540" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">VLM features + robot state</text>
+<text x="60" y="573" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">VLA action chunk: Aₜ</text>
+<polyline points="460,535 610,535" fill="none" stroke="#126c9c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<text x="535" y="517" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#126c9c" text-anchor="middle">Aₜ</text>
+<rect x="610" y="460" width="420" height="190" rx="14" fill="#eff7e9" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="630" y="501" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#477d32" text-anchor="start">RL action policy π<tspan baseline-shift="-5.4" font-size="18.9">θ</tspan></text>
+<text x="630" y="541" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Inputs: zₜ + sₜ + Aₜ</text>
+<text x="630" y="574" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">MLP: 256 → 256 (ReLU)</text>
+<text x="630" y="607" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">RL action chunk: Âₜ · 10 × 16</text>
+<rect x="40" y="700" width="420" height="116" rx="14" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="60" y="741" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#193345" text-anchor="start">Robot state sₜ</text>
+<text x="60" y="781" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#5c7180" text-anchor="start">16 arm and gripper channels</text>
+<polyline points="200,700 200,610" fill="none" stroke="#788895" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-gray)"/>
+<circle cx="200" cy="675" r="4" fill="#788895" stroke="none"/>
+<polyline points="200,675 550,675 550,610 610,610" fill="none" stroke="#788895" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-gray)"/>
+<text x="414" y="663" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#788895" text-anchor="start">sₜ</text>
+<polyline points="820,650 820,730" fill="none" stroke="#477d32" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-green)"/>
+<text x="838" y="696" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="400" fill="#477d32" text-anchor="start">Âₜ</text>
+<rect x="610" y="730" width="420" height="116" rx="14" fill="#fff4e8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="630" y="771" font-family="DejaVu Sans, Arial, sans-serif" font-size="27" font-weight="700" fill="#ae641f" text-anchor="start">Robot execution</text>
+<text x="630" y="811" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="start">Run through cyclo_intelligence</text>
+</svg>
