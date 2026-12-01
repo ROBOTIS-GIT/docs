@@ -1,6 +1,6 @@
 ---
-title: Leader Bringup Fails with a Ping Error
-description: Check Leader DYNAMIXEL connections when bringup fails with a ping error.
+title: Leader Bringup Fails
+description: Use the Leader bringup logs to troubleshoot serial port and DYNAMIXEL ping errors.
 displayed_sidebar: aiworkerSidebar
 ---
 
@@ -8,7 +8,43 @@ import SectionCard from '@site/src/components/SectionCard';
 
 [← All troubleshooting guides](/docs/systems/aiworker/support/troubleshooting)
 
-# Leader Bringup Fails with a Ping Error
+# Leader Bringup Fails
+
+If the Leader does not start during bringup, check the Leader logs in Cyclo Manager using the paper icon in the **Leader** control box, or in the terminal where you ran the launch command. Follow the section that matches the reported error.
+
+<SectionCard>
+
+## Port Open Error
+
+If Leader bringup fails because the serial port cannot be opened, check the USB connection. For A1 and A2, also check the AI Worker Docker image version. The following example is from A1 bringup. The port path varies by Leader model.
+
+```text
+Failed to open the port [/dev/serial/by-role/leader_a1]! (attempt 5/5)
+```
+
+### 1. Check the USB Connection
+
+Make sure the USB cable is firmly connected at both ends. See [Connect the Leader](/docs/systems/aiworker/quick_start_guide/teleoperation#1-connect-the-leader) for your model.
+
+<img src="/img/systems/aiworker/support/troubleshooting/teleoperation/leader_bringup/aiw_port.png" alt="Leader USB cable plugged into the Follower's USB port" width="480" style={{maxWidth: '100%', height: 'auto'}} />
+
+### 2. Check the AI Worker Docker Image Version (A1/A2)
+
+On the robot PC, run `docker ps` and check the image tag for the `ai_worker` container. The image tag must be **2.3.0 or later**.
+
+![Docker output showing the ai_worker container running the robotis/ai-worker:2.3.0 image](/img/systems/aiworker/support/troubleshooting/teleoperation/leader_bringup/aiw_version.png)
+
+If the container uses an older image, follow [Software Update](/docs/systems/aiworker/quick_start_guide/in_depth_guide/software_update) to recreate it with an updated image before retrying.
+
+### 3. Retry Leader Bringup
+
+Run Leader bringup again and check the logs.
+
+</SectionCard>
+
+<SectionCard>
+
+## DYNAMIXEL Ping Error
 
 If Leader bringup fails with a ping error for a specific DYNAMIXEL ID, there may be a hardware connection issue. For example:
 
@@ -18,9 +54,7 @@ If Leader bringup fails with a ping error for a specific DYNAMIXEL ID, there may
 
 Use DYNAMIXEL Wizard 2.0 to scan the Leader's DYNAMIXELs and check which IDs are detected.
 
-<SectionCard>
-
-## 1. Open DYNAMIXEL Wizard
+### 1. Open DYNAMIXEL Wizard
 
 Connect the SMPS to the Leader and supply 12 V power. Then choose one of the following ways to use DYNAMIXEL Wizard 2.0:
 
@@ -31,11 +65,7 @@ Stop the Leader service before scanning so it does not use the same serial ports
 
 ![Options button in DYNAMIXEL Wizard 2.0](/img/systems/aiworker/support/troubleshooting/teleoperation/leader_bringup/wizard_options.png)
 
-</SectionCard>
-
-<SectionCard>
-
-## 2. Configure the Scan
+### 2. Configure the Scan
 
 In **Options**, select the following settings:
 
@@ -52,11 +82,7 @@ The screenshot shows 1,000,000 bps selected. For the Leader, select **4,000,000 
 
 The corresponding USB port should appear after the Leader is connected. Select the port or ports used by the Leader, then click **Scan** in the upper left of DYNAMIXEL Wizard.
 
-</SectionCard>
-
-<SectionCard>
-
-## 3. Check the Scan Results
+### 3. Check the Scan Results
 
 Check that all expected DYNAMIXEL IDs are detected. The following image shows an example scan result:
 
