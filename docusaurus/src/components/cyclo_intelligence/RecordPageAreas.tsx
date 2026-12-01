@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import './RecordPageAreas.css';
 
 type Area = {
@@ -6,56 +7,52 @@ type Area = {
   name: string;
   checkFirst?: boolean;
   description: string;
-  image: string;
-  alt: string;
+  // Percentages of the full SG2 screenshot, in left/top/width/height order.
+  bounds: [number, number, number, number];
 };
-
-const BASE = '/img/systems/_partials/cyclo_intelligence';
 
 const areas: Area[] = [
   {
     id: 'cameras',
-    name: 'Camera Views',
+    name: 'Cameras',
     checkFirst: true,
     description:
-      'Check the scene and the selected image topics before recording. This is how you confirm the robot can see the task scene.',
-    image: `${BASE}/record_area_camera_views.png`,
-    alt: 'Record page with the camera views area highlighted',
+      'Check the live views before recording. Titles show camera keys; hover over a title in Operate for its ROS topic. Rotate, resize, reorder, hide or restore tiles without changing the recorded streams or image proportions.',
+    bounds: [6.9, 12.3, 72.7, 58.9],
   },
   {
     id: 'recorder',
     name: 'Rosbag Recorder',
     description:
-      'Enter the task information, choose single-task or subtask recording, and start recording.',
-    image: `${BASE}/record_area_rosbag_recorder.png`,
-    alt: 'Record page with the Rosbag Recorder panel highlighted',
+      'In the Record tab, enter the task information and optional subtasks. Use Record, Save and Discard here. The screenshot shows Ready, before a task has been entered.',
+    bounds: [80.2, 11, 19.7, 58],
   },
   {
     id: 'topics',
     name: 'Topic Monitor',
     checkFirst: true,
     description:
-      'Check that the required robot and camera topics are alive and being received. A red status means the topic needs attention before you collect data.',
-    image: `${BASE}/record_area_topic_monitor.png`,
-    alt: 'Record page with the Topic Monitor panel highlighted',
+      'Check each configured key, its Observation or Action role, its status and measured Hz. In Operate, hover for the ROS topic. Closing this monitor does not stop recording.',
+    bounds: [43.5, 72.3, 36.1, 26.6],
   },
   {
     id: 'viewer',
-    name: '3D Viewer',
-    description: 'Confirm the selected robot model and the general robot state.',
-    image: `${BASE}/record_area_3d_viewer.png`,
-    alt: 'Record page with the 3D viewer highlighted',
+    name: 'Robot Viewer',
+    description: 'Select State to check the measured pose or Action to inspect predicted motion. Drag the divider to resize the viewer, or close it and reopen it from the Cameras header.',
+    bounds: [6.9, 72.3, 36, 26.6],
   },
 ];
 
 export default function RecordPageAreas(): React.JSX.Element {
   const [activeId, setActiveId] = useState(areas[0].id);
   const active = areas.find((a) => a.id === activeId) ?? areas[0];
+  const image = useBaseUrl('/img/systems/_partials/cyclo_intelligence/operate_record.png');
+  const [left, top, width, height] = active.bounds;
 
   return (
     <div className="rpa">
-      <div className="rpa-tabs" role="tablist" aria-label="Record page areas">
-        {areas.map((area) => (
+      <div className="rpa-tabs" role="tablist" aria-label="Operate workspace areas">
+        {areas.map((area, index) => (
           <button
             key={area.id}
             type="button"
@@ -63,6 +60,19 @@ export default function RecordPageAreas(): React.JSX.Element {
             id={`rpa-tab-${area.id}`}
             aria-selected={area.id === activeId}
             aria-controls="rpa-panel"
+            tabIndex={area.id === activeId ? 0 : -1}
+            onKeyDown={(event) => {
+              const target = {
+                ArrowLeft: (index + areas.length - 1) % areas.length,
+                ArrowRight: (index + 1) % areas.length,
+                Home: 0,
+                End: areas.length - 1,
+              }[event.key];
+              if (target === undefined) return;
+              event.preventDefault();
+              setActiveId(areas[target].id);
+              document.getElementById(`rpa-tab-${areas[target].id}`)?.focus();
+            }}
             className={`rpa-tab${area.id === activeId ? ' rpa-tab--active' : ''}`}
             onClick={() => setActiveId(area.id)}
           >
@@ -79,8 +89,9 @@ export default function RecordPageAreas(): React.JSX.Element {
         className="rpa-panel"
       >
         <p className="rpa-desc">{active.description}</p>
-        <a href={active.image} target="_blank" rel="noopener noreferrer" className="rpa-figure">
-          <img src={active.image} alt={active.alt} />
+        <a href={image} target="_blank" rel="noopener noreferrer" className="rpa-figure">
+          <img src={image} width={1920} height={1080} alt={`AI Worker SG2 Operate workspace with ${active.name} highlighted. Open full screenshot.`} />
+          <span aria-hidden="true" className="rpa-highlight" style={{left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`}} />
         </a>
       </div>
     </div>

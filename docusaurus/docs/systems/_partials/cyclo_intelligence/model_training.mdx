@@ -13,7 +13,7 @@ Use `Data Tools` to convert and upload the dataset. Train the model in your own 
 
 ## Supported Models
 
-Train only the policies that have a matching inference backend. `Model Inference` ships pre-built Docker backends for the models below, so a policy outside this list has no backend to run in.
+The table gives LeRobot training examples, not an exhaustive list of deployable models. In **Operate → Inference**, choose the Worker that matches the training framework: LeRobot, native GR00T, RLDX-1, LingBot-VLA or ABot-M0. Worker images are built locally. A policy appearing in the inference catalog does not by itself guarantee a tested training recipe or support on every GPU.
 
 <table>
   <colgroup>
@@ -99,15 +99,17 @@ Unsure? Train `ACT` on your first dataset.
 
 ## Set Up LeRobot
 
-All seven policies train with the same `lerobot-train` entry point. Install LeRobot on the training machine:
+The examples below use `lerobot-train`. For a Cyclo-compatible external amd64 training environment, use the LeRobot revision pinned by your Cyclo checkout and its matching training dependency profile. On the training machine, with Git, Python and uv available, run:
 
 ```bash
-git clone https://github.com/huggingface/lerobot.git
-cd lerobot
-pip install -e '.[training]'
+cd ~/cyclo_intelligence
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
+cd cyclo_brain/policy/lerobot
+python3 dependency_profile/install.py --profile training-image --project lerobot --manager uv
+source lerobot/.venv/bin/activate
 ```
 
-The `training` extra pulls in [Accelerate](https://huggingface.co/docs/accelerate), which is required for the multi-GPU launches shown below.
+This is the uv-based training setup, not the installation procedure for a Jetson inference Worker or for the native models.
 
 Then log in so the dataset uploaded from `Data Tools` can be pulled, and set the user name used in the commands below:
 
@@ -129,16 +131,16 @@ Every command writes checkpoints under `--output_dir`. Keep `--job_name` meaning
 
 <TrainingStrategies />
 
-ACT and Diffusion are not here. They have no pretrained backbone and always train from scratch.
+The ACT and Diffusion examples below start a new policy rather than fine-tuning a policy checkpoint. Image encoder initialization is a separate setting.
 
 </details>
 
 <details>
 <summary>ACT and Diffusion</summary>
 
-Both train from scratch, so they take `--policy.type` and no pretrained path. Swap `act` for `diffusion` to train the other. There is no pretrained backbone here, so nothing to freeze.
+These examples take `--policy.type` and no pretrained policy path. Swap `act` for `diffusion` to train the other.
 
-Diffusion requires every camera to share one resolution. On a robot whose cameras differ, such as AI Worker, record with a single camera selected.
+For Diffusion, supply training camera inputs with the same resolution, or select one camera in the training inputs. Closing a camera tile in Operate does not remove that stream from the dataset.
 
 ```bash
 lerobot-train \
@@ -155,16 +157,17 @@ lerobot-train \
 <details>
 <summary>SmolVLA</summary>
 
-Fine-tunes from the released base checkpoint. Pass it with `--policy.type` and `--policy.pretrained_path`, not `--policy.path`: `--policy.path` alone loads LeRobot's own config, which fixes the state dimension at 6 (AI Worker needs 16). Training still runs, but the checkpoint it writes does not load cleanly.
+This example uses `--policy.type` and `--policy.pretrained_path` to initialize from a base checkpoint. Verify the state/action dimensions against your dataset and selected channels; AI Worker configurations do not all have the same dimensions.
 
 **Trains the action expert only by default**, which is what keeps SmolVLA within a single consumer GPU. The two freeze flags below are those defaults, written out. Set both to `false` for a full fine-tune.
 
-Fine-tuning from the base checkpoint also needs `--rename_map`, because the base declares its own camera names: SmolVLA expects `camera1`, `camera2` and `camera3`.
+Fine-tuning from the base checkpoint also needs `--rename_map`, because the base declares its own camera names: SmolVLA expects `camera1`, `camera2` and `camera3`. The example below assumes head, left wrist and right wrist data. Replace the source keys with the actual feature keys in your dataset's `meta/info.json` and verify the view order.
 
 ```bash
 lerobot-train \
   --policy.type=smolvla \
   --policy.pretrained_path=lerobot/smolvla_base \
+  --rename_map='{"observation.images.rgb.cam_left_head":"observation.images.camera1","observation.images.rgb.cam_left_wrist":"observation.images.camera2","observation.images.rgb.cam_right_wrist":"observation.images.camera3"}' \
   --dataset.repo_id=${HF_USER}/my_dataset \
   --policy.freeze_vision_encoder=true \
   --policy.train_expert_only=true \
@@ -183,12 +186,13 @@ lerobot-train \
 
 **Defaults to a full fine-tune**, as shown below. Set either freeze flag to `true` to train less.
 
-XVLA only accepts `--policy.path`, because of its `vision_config`. That means the camera keys come from the base checkpoint, so map your own keys onto them with `--rename_map`. XVLA expects `image`, `image2` and `image3`.
+XVLA only accepts `--policy.path`, because of its `vision_config`. That means the camera keys come from the base checkpoint, so map your own keys onto them with `--rename_map`. XVLA expects `image`, `image2` and `image3`. Replace the source keys in the example with the camera features from your dataset and check the view order.
 
 ```bash
 lerobot-train \
   --dataset.repo_id=${HF_USER}/my_dataset \
   --policy.path=lerobot/xvla-base \
+  --rename_map='{"observation.images.rgb.cam_left_head":"observation.images.image","observation.images.rgb.cam_left_wrist":"observation.images.image2","observation.images.rgb.cam_right_wrist":"observation.images.image3"}' \
   --policy.freeze_vision_encoder=false \
   --policy.freeze_language_encoder=false \
   --policy.dtype=bfloat16 \
@@ -343,18 +347,18 @@ From the training machine, **push the checkpoint** you want to deploy to Hugging
 
 ![Hugging Face Download Model panel](/img/systems/_partials/cyclo_intelligence/data_tools_hf_download_model.png)
 
-For the LeRobot policies, select the exported `pretrained_model` directory:
+For LeRobot policies, **including the `--policy.type=groot` example above**, select the exported `pretrained_model` directory:
 
 ```text
 /workspace/model/lerobot/<run_name>/checkpoints/<step>/pretrained_model
 ```
 
-For GR00T N1.7, select the checkpoint folder:
+Only for a model trained with **native GR00T**, choose the native GR00T Worker and select its checkpoint folder:
 
 ```text
 /workspace/model/groot/<run_name>/checkpoint-<step>
 ```
 
-Cyclo Intelligence aims to expand this training flow to Green VLA, RLDX, PI, and other SOTA models from LeRobot and outside.
+When moving a checkpoint, also make any base weights referenced by its configuration available inside the selected Worker. A path that existed only on the training server will not resolve on the robot.
 
 </section>

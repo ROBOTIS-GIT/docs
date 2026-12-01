@@ -1,5 +1,5 @@
 import SectionCard from '@site/src/components/SectionCard';
-import {Clicks, ScreenshotBox, Shot, Shots, TutorialMedia} from '@site/src/components/Tutorial';
+import {Shot, Shots, TutorialMedia} from '@site/src/components/Tutorial';
 
 # Inference
 
@@ -15,7 +15,7 @@ We recommend placing the terminals like this, so that you can see all four at on
 
 :::warning
 - The follower moves by itself, and it can move in ways you do not expect. Keep its reach clear.
-- To stop: click **Stop** on the page, press **Ctrl + C** in Terminal 2, or pull the follower's 12 V plug.
+- **Stop** pauses inference; it is not an emergency stop. Before starting the real arm, know the hardware stop procedure for your setup. Stopping the follower program or removing power can let the arm go limp.
 :::
 
 <SectionCard>
@@ -52,11 +52,13 @@ cyclo_intelligence
 
 <SectionCard>
 
-## 2. Open the Inference Page
+<span id="2-open-the-inference-page" />
 
-Open [http://localhost:7080](http://localhost:7080), choose `omx_f`, click **Set Robot Type**, then click **Inference** on the left.
+## 2. Open Operate and Select Inference
 
-Copy this line. You paste it at point 3 in the next section.
+Open [http://localhost:7080](http://localhost:7080), choose `omx_f`, click **Set Robot Type**, then open **Operate → Inference**.
+
+Copy this line. You paste it in the Policy Path field in the next section.
 
 ```text
 /workspace/model/lerobot/act_stack_box/checkpoints/060000/pretrained_model
@@ -68,28 +70,9 @@ Copy this line. You paste it at point 3 in the next section.
 
 ## 3. Load the Model
 
-<ScreenshotBox
-  label="The Inference page. Point 1 is the Model list, point 2 the ON button of LeRobot Docker, with its state outlined, point 3 the Policy Path box."
-  src="/img/systems/omx/imitation_learning/model_inference/cyclo_full_inference_load.webp"
-  width={760}
-  height={386}
-  marks={[
-    {n: 1, x: 0.838, y: 0.139},
-    {n: 2, x: 0.77, y: 0.24},
-    {n: 3, x: 0.838, y: 0.53},
-  ]}
-  boxes={[{x: 0.929, y: 0.171, w: 0.051, h: 0.04}]}
->
-
-<Clicks>
-
-1. **Model**: choose `ACT`
-2. **LeRobot Docker** says `Running`. If it does not, click **ON** and wait
-3. **Policy Path**: paste the line
-
-</Clicks>
-
-</ScreenshotBox>
+1. Choose **LeRobot → ACT**.
+2. If the Worker shows **Image missing**, build it first. If it shows **Container outdated**, update the container. Click **ON** if needed and wait until the Worker is ready.
+3. Paste the checkpoint directory in **Policy Path**.
 
 </SectionCard>
 
@@ -101,25 +84,7 @@ Copy this line. You paste it at point 3 in the next section.
 Always run a new model in the 3D picture before the real arm. If the arm in the picture moves wildly, do not go on. Train again.
 :::
 
-<ScreenshotBox
-  label="The Inference page. 3D Sim Deploy and the 3D picture of the arm are outlined. Point 4 is the Start button at the top."
-  src="/img/systems/omx/imitation_learning/model_inference/cyclo_full_inference_load.webp"
-  width={760}
-  height={386}
-  marks={[{n: 4, x: 0.648, y: 0.063}]}
-  boxes={[
-    {x: 0.7789, y: 0.3556, w: 0.0979, h: 0.0563},
-    {x: 0.1769, y: 0.6341, w: 0.2353, h: 0.3499},
-  ]}
->
-
-<Clicks start={4}>
-
-4. **Start**. With **3D Sim Deploy** chosen (outlined), only the arm in the 3D picture (outlined) moves. Watch it there, then click **Stop**
-
-</Clicks>
-
-</ScreenshotBox>
+Select **3D Sim Deploy**, then click **Start** in the Inference tab. In **Robot Viewer**, choose **Action** to see the predicted moves rather than measured **State**. The preview does not command the physical arm. Click **Stop** before changing the deploy target.
 
 </SectionCard>
 
@@ -129,27 +94,9 @@ Always run a new model in the 3D picture before the real arm. If the arm in the 
 
 Put the two boxes in their places, as when you recorded.
 
-<ScreenshotBox
-  label="The Inference page set for the real arm. Point 5 is Real Robot Deploy, point 6 the Enable tick box of Slow Start, point 7 the Start button."
-  src="/img/systems/omx/imitation_learning/model_inference/cyclo_full_inference_real.webp"
-  width={760}
-  height={386}
-  marks={[
-    {n: 5, x: 0.876, y: 0.384},
-    {n: 6, x: 0.915, y: 0.822},
-    {n: 7, x: 0.649, y: 0.063},
-  ]}
->
-
-<Clicks start={5}>
-
-5. **Real Robot Deploy**
-6. **Slow Start**: tick **Enable**. The arm then goes slowly to its first pose
-7. **Start**. Now the real arm moves. Click **Stop** when it is done
-
-</Clicks>
-
-</ScreenshotBox>
+1. Select **Real Robot Deploy**. Check that only the follower bringup is controlling the arm and that its reach is clear.
+2. Enable **Slow Start** for the move to the first pose.
+3. Click **Start**. The real arm can move now. Click **Stop** when the task is done.
 
 The model does not know when the task is done, so it keeps running until you click **Stop**. To let it try again, put the boxes back in their places.
 

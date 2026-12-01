@@ -1,10 +1,8 @@
 import sectionStyles from '@site/src/components/SectionCard/styles.module.css';
 
-Use Data Tools after recording demonstrations. Work through the tools in this order:
+Use Data Tools after recording demonstrations. Review before conversion. Deleting and merging are optional:
 
 ![Data Tools Workflow](/img/systems/_partials/cyclo_intelligence/data_tools_workflow.svg)
-
-![Data Tools Tabs Overview](/img/systems/_partials/cyclo_intelligence/data_tools_tabs_overview.png)
 
 <section className={props.sectionCards ? sectionStyles.card : undefined}>
 
@@ -18,9 +16,9 @@ Click `Select Task` and choose the recorded rosbag2 task folder under `/workspac
 
 Open the task and replay each episode. Check the camera views and 3D viewer. Also review the joint data, task information, and playback timeline.
 
-![Review Episodes Player](/img/systems/_partials/cyclo_intelligence/data_tools_review_episode_player.png)
+![Review Episodes with the Episodes list open and Delete Episode 1 available for the selected episode.](/img/systems/_partials/cyclo_intelligence/data_tools_review_episode_player.png)
 
-Note the episode index when an episode has failed motion or missing camera data. Do the same for wrong task instructions or any other unusable data. Remove those episodes from `Delete Episodes`.
+If an episode is unusable, open **Episodes**, select it, click **Delete Episode** in Review and confirm the displayed episode. This deletes it and compacts the remaining episode indices immediately. Check the newly displayed episode before deleting another: its index may now refer to different data. Use the separate **Delete Episodes** tool for bulk deletion.
 
 </section>
 
@@ -68,21 +66,18 @@ The merged dataset is saved under `/workspace/rosbag2`.
 
 Use `Convert Dataset` after the rosbag2 dataset has been reviewed and cleaned. If needed, merge datasets before conversion.
 
-![Convert Dataset](/img/systems/_partials/cyclo_intelligence/data_tools_convert_dataset.png)
+1. Select the source task folder. **Output dataset name** defaults to the source folder name plus `_lerobot`. Keep it or enter a new name (not a path).
+2. Set the target **FPS** and select **LeRobot v2.1**, **LeRobot v3.0**, or both.
+3. Check the output paths, then click **Convert Dataset**. For an output name of `stack_box`, the selected outputs are `/workspace/lerobot/stack_box_v21` and/or `/workspace/lerobot/stack_box_v30`. If the destination is already populated, choose another name; conversion does not overwrite it.
 
-1. Select the task folder to convert.
-2. Set the target `FPS`.
-3. Select `LeRobot v2.1` or `LeRobot v3.0`. You can select both.
-4. Click `Convert Dataset`.
-
-Converted datasets are saved under `/workspace/lerobot`.
+![Convert Dataset showing the editable output name and both versioned output paths.](/img/systems/_partials/cyclo_intelligence/data_tools_convert_dataset.png)
 
 During conversion, Cyclo Data parses the recorded MCAP topics. It aligns actions and observations to the requested FPS. It also selects the matching MP4 frames using the camera timestamp files. Then it writes the LeRobot dataset output.
 
 <details>
   <summary>Choosing the FPS</summary>
 
-  Base the target FPS on the rate your cameras actually publish at, not on a preferred number. Conversion **downsamples** camera streams to the target by keeping every Nth frame, so it can go below the camera rate but cannot invent real frames above it.
+  Base the target FPS on the rate your cameras actually publish at, not on a preferred number. Conversion **downsamples** camera streams to the target using the recorded timestamps, so it can go below the camera rate but cannot invent real frames above it.
 
   | Your camera topics publish at | Use |
   | --- | --- |
@@ -90,7 +85,7 @@ During conversion, Cyclo Data parses the recorded MCAP topics. It aligns actions
   | 30 Hz | `30`, or `15` for a smaller dataset |
   | Different rates per camera | the rate of the slowest camera |
 
-  To read the actual rates, open the `Topic Monitor` on the Record page. It lists the measured Hz for every topic, including each image topic.
+  To read the actual rates, open **Topic Monitor** in **Operate**. Look up the configured camera keys under **Observation** and read their measured Hz while images are arriving.
 </details>
 
 </section>

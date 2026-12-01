@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1760" height="360" viewBox="0 0 1760 360" role="img" aria-labelledby="title desc">
   <title id="title">Model Inference Workflow</title>
-  <desc id="desc">A workflow diagram showing the model inference order: open the Inference page, select model and backend, configure policy settings, test in 3D simulation, and deploy to the real robot.</desc>
+  <desc id="desc">A workflow diagram showing the model inference order: open Operate and select the Inference tab, select model and backend, configure policy settings, test in 3D simulation, and deploy to the real robot.</desc>
   <defs>
     <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
       <path d="M2,2 L10,6 L2,10 Z" fill="#59606a" />
@@ -36,8 +36,8 @@
       <path class="icon" d="M29 33 H49" />
       <path class="icon" d="M29 44 H42" />
     </g>
-    <text class="label" x="140" y="174" text-anchor="middle">Open</text>
-    <text class="label" x="140" y="207" text-anchor="middle">Inference Page</text>
+    <text class="label" x="140" y="174" text-anchor="middle">Operate</text>
+    <text class="label" x="140" y="207" text-anchor="middle">Inference tab</text>
   </g>
 
   <line class="arrow" x1="345" y1="205" x2="380" y2="205" />

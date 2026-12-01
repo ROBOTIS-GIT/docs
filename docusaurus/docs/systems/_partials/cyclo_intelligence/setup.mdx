@@ -68,15 +68,16 @@ docker info | grep -i runtimes
 curl -fsSL https://raw.githubusercontent.com/ROBOTIS-GIT/cyclo_intelligence/main/install.sh | bash
 ```
 
-This clones the `cyclo_intelligence` repository and its submodules into `~/cyclo_intelligence`. No container starts yet.
+This clones Cyclo into `~/cyclo_intelligence` without downloading all model repositories. No container starts yet. For recording and Data Tools, the core image is enough. The current core and Worker images include the Zenoh ROS 2 SDK; you still need a reachable Zenoh daemon.
 
-If you already have a checkout, update it instead of reinstalling:
+For inference, initialize the source for the Worker you intend to build. For example, for LeRobot:
 
 ```bash
 cd ~/cyclo_intelligence
-git pull
-git submodule update --init --recursive
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
+
+For other Workers, use the path in `docker/README.md` under **Selective Source Checkout**. When updating an existing installation, finish or discard recording, Stop and Clear inference, and stop the launch before `git pull --ff-only`. Repeat the selected submodule update. When moving from 1.5.1 to the Operate release, rebuild the core (`./docker/container.sh start --build`) and selected Workers (for example, `./docker/container.sh start-lerobot --build`). External clients of the recording, command and conversion services also need the matching generated interfaces. Do not mix old images and new interfaces.
 
 </section>
 
@@ -164,7 +165,9 @@ If it runs on another machine, replace `localhost` with that machine's IP addres
   </div>
 )}
 
-Setup is done — you can now record demonstrations from the `Record` page.
+The shortcuts at the top of the sidebar use the same host as the current UI: the house opens Cyclo Apps (`:3000/app`), **M** opens Manager (`:3000/dashboard`), and **I** returns to Intelligence Home. Opening Operate does not require Manager.
+
+On **Home**, select the follower and click **Set Robot Type**. Open **Operate** in the sidebar. Use **Record** to configure a recording or **Inference** to configure a model. For the shared camera and monitor controls, see [Operate workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace).
 
 :::note
 `cyclo_intelligence` is an alias for `ros2 launch orchestrator cyclo_intelligence_bringup.launch.py`.

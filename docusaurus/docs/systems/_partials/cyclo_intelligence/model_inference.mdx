@@ -8,24 +8,14 @@ Use Model Inference to load a trained policy and test it in simulation mode befo
 <details>
   <summary>Cyclo Brain System Architecture</summary>
 
-  Cyclo Brain runs policy backends as separate Docker containers. The UI sends inference commands to the selected backend, the backend loads the model and computes action chunks, and Cyclo Brain publishes robot commands only when `Real Robot Deploy` is selected.
-
-  <a href="/img/systems/_partials/cyclo_intelligence/cyclo_brain_architecture.png" target="_blank" rel="noopener noreferrer">
-    <img src="/img/systems/_partials/cyclo_intelligence/cyclo_brain_architecture.png" alt="Cyclo Brain architecture. 1: the host sends a service call with LOAD, START or PAUSE into Main Runtime. 2: InferenceRequester sends EngineCmd to the EngineWorker in Engine Process. 3: Robot Client reads observations from the robot. 4: the InferenceEngine returns an action_list to ActionChunkProcessor. 5: RobotClient sends the command out to the robot." style={{width: '100%', display: 'block', margin: '14px 0'}} />
-  </a>
-
-  1. **Service Call** — the host sends `LOAD` / `START` / `PAUSE` into Main Runtime.
-  2. **EngineCmd** — `InferenceRequester` asks the `EngineWorker` for an action.
-  3. **Read** — the engine's `Robot Client` reads observations from the robot.
-  4. **action_list** — the `InferenceEngine` returns predicted actions to `ActionChunkProcessor`.
-  5. **Command Out** — `RobotClient` publishes the commands to the robot.
+  The UI sends the request to the Orchestrator. The common Runtime coordinates the selected model Worker, consumes its predicted action chunks, and uses RobotClient for command output. The Worker computes predictions; selecting **Real Robot Deploy** authorizes the Runtime to send them to the robot. In preview it publishes visualization data instead.
 </details>
 
 <section className={props.sectionCards ? sectionStyles.card : undefined}>
 
 ## Inference Workflow
 
-Use 3D Sim Deploy first to run one action chunk from the current robot state in simulation. This helps check whether the first policy motion is normal before sending commands to the real robot.
+Start with **3D Sim Deploy**. Open Robot Viewer and select **Action** to see predicted motions instead of measured **State**, then click **Stop**. Preview can request further chunks while running; it does not send commands to the physical robot.
 
 ![Model Inference Workflow](/img/systems/_partials/cyclo_intelligence/model_inference_workflow.svg)
 
@@ -33,15 +23,17 @@ Use 3D Sim Deploy first to run one action chunk from the current robot state in 
 
 <section className={props.sectionCards ? sectionStyles.card : undefined}>
 
-## Inference Page
+<span id="inference-page" />
 
-![Inference Page](/img/systems/_partials/cyclo_intelligence/inference_page.png)
+## Operate: Inference Tab
+
+Select the robot on **Home**, then open **Operate → Inference**. Set the policy path and, for language-conditioned models, the instruction. **Start** runs inference, **Stop** pauses it while keeping the model loaded, and **Clear** unloads it. None of these saves or discards a recording. See [Operate workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace) for the shared views.
 
 :::warning
-Before running inference on the real robot, stop the teleoperation node or any leader-follower bringup used during data recording. Teleoperation and model inference should not command the robot at the same time.
-
-Then launch the robot follower bringup from <strong><Link to={props.robotFollowerBringupGuide}>{props.robotFollowerBringupGuideLabel || 'Follower Bringup for Inference'}</Link></strong> before using `Real Robot Deploy`.
+For robots without configured handoff, including the OMX and OMY workflows, stop teleoperation before starting the follower for inference. Follow <strong><Link to={props.robotFollowerBringupGuide}>{props.robotFollowerBringupGuideLabel || 'the follower bringup guide'}</Link></strong>. Do not let two controllers command the robot at once.
 :::
+
+On AI Worker SG2, BG2, W1 and W2 configurations with inference handoff, keep the control source visible to the robot operator. Switching to teleop interrupts model output. A previously running session can resume with fresh observations when the controller reports a ready model mode, including an automatic return reported by the controller. **Stop** cancels pending automatic resume. A merely loaded model does not start on a mode change. If source or feedback is lost, check the controller and status before explicitly starting again. This handoff governs real robot output, not preview or recording.
 
 {props.robotSelectionGuide}
 
@@ -51,15 +43,11 @@ Then launch the robot follower bringup from <strong><Link to={props.robotFollowe
 
 ## Inference Settings
 
-### Select The Model And Pull Its Image
+### Select the Model and Prepare Its Worker
 
-Start by choosing the model you trained. Selecting the model also decides which policy backend has to run, and the panel then tells you whether that backend's Docker image is already on the machine.
+Select the Worker and policy that match the checkpoint. If the backend shows **Image missing**, initialize that Worker's pinned source as described in Setup and click **Build**. When the image is ready, click **ON** and wait for the Worker to be ready. If the panel reports **Container outdated**, use **Update Container** while inference is stopped. Building the image is separate from downloading model weights. Available Workers depend on the host architecture.
 
-When the selected policy Docker image has not been downloaded yet, the backend panel shows `Image missing`. Click `Pull` to download the policy Docker image that matches the selected model.
-
-![Policy Docker Image Pull Button](/img/systems/_partials/cyclo_intelligence/inference_policy_docker_pull.png)
-
-Pre-built ACT and GR00T policy Docker images are supported only on Blackwell-based `amd64` or `arm64` environments. If the host environment is not supported, use a compatible machine or prepare a policy backend image that matches the target hardware.
+![ACT selected in Operate with 3D Sim Deploy, Image missing and Build shown. Start is disabled until the Worker and model settings are ready.](/img/systems/_partials/cyclo_intelligence/operate_inference.png)
 
 ### Deploy Target
 
@@ -67,7 +55,7 @@ Pre-built ACT and GR00T policy Docker images are supported only on Blackwell-bas
   columns={['Target', 'What it does']}
   rows={[
     {name: '3D Sim Deploy', points: [
-      'Runs one action chunk from the robot\u2019s current state, in simulation.',
+      'Previews predicted actions using the current observations. Stop when finished.',
       'Blocks commands to the physical robot.',
     ]},
     {name: 'Real Robot Deploy', points: [
@@ -93,13 +81,17 @@ Pre-built ACT and GR00T policy Docker images are supported only on Blackwell-bas
   ]}
 />
 
+### Action Steps
+
+For a policy that returns chunks, choose **All** or enter how many steps to use from each chunk. For example, with a 15-step chunk, choosing 2 uses at most its first two steps; it does not change the model's chunk size. The displayed maximum comes from the latest observed chunk, not the selected count. This is independent of the rates below.
+
 ### Rates
 
 <SettingsTable
   columns={['Setting', 'What it controls']}
   rows={[
-    {name: 'Inference Hz', points: [
-      'How often the model generates a new set of actions.',
+    {name: 'Dataset FPS', points: [
+      'Frame rate of the training dataset. It sets the interval between predicted action waypoints, not the number of model calls per second.',
     ]},
     {name: 'Control Hz', points: [
       'How often commands are published to the robot.',
@@ -114,8 +106,6 @@ Pre-built ACT and GR00T policy Docker images are supported only on Blackwell-bas
 ## LeRobot Inference
 
 LeRobot inference supports multiple policy families, including `ACT`, `Diffusion`, `SmolVLA`, `XVLA`, `Pi0`, and `Pi0.5`.
-
-![LeRobot Task Information](/img/systems/_partials/cyclo_intelligence/inference_lerobot_task_information.png)
 
 Use this panel when the selected model belongs to the LeRobot group. The main input is `Policy Path`. If the selected policy uses language conditioning, also enter `Task Instruction`.
 
@@ -133,9 +123,7 @@ For LeRobot checkpoints, select the exported `pretrained_model` directory:
 
 GR00T N1.7 uses a task instruction and can optionally use TensorRT acceleration.
 
-![GR00T N1.7 Task Information](/img/systems/_partials/cyclo_intelligence/inference_groot_task_information.png)
-
-Use this panel for GR00T N1.7 checkpoints. GR00T uses `Task Instruction` as part of the inference input, so enter the task instruction before starting inference. Enable `TensorRT` only when using a TensorRT engine for the selected checkpoint.
+Use the native GR00T Worker for native GR00T N1.7 checkpoints. A checkpoint trained with LeRobot's `groot` policy instead requires the LeRobot Worker, its exported `pretrained_model` folder and access to the configured base model inside that Worker. GR00T uses `Task Instruction` as part of the inference input, so enter the task instruction before starting inference. Enable `TensorRT` only when using a TensorRT engine for the selected checkpoint.
 
 For GR00T checkpoints, select the checkpoint folder:
 

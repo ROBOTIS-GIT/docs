@@ -1,6 +1,7 @@
 import sectionStyles from '@site/src/components/SectionCard/styles.module.css';
 
 import CodeBlock from '@theme/CodeBlock';
+import {TutorialMedia} from '@site/src/components/Tutorial';
 import RecordPageAreas from '@site/src/components/cyclo_intelligence/RecordPageAreas';
 import SubtaskFigure from '@site/src/components/cyclo_intelligence/SubtaskFigure';
 import CycloDataArchitecture from '@site/src/components/cyclo_intelligence/CycloDataArchitecture';
@@ -32,10 +33,9 @@ For robot operation and camera setup, follow the <strong><Link to={props.robotBr
 
 ## Home Page
 
+On **Home**, select the robot type and click **Set Robot Type**. Then open **Operate**.
 
-![Robot Type Selection](/img/systems/_partials/cyclo_intelligence/robot_type_selection.png)
-
-Before opening the `Record` page, select the robot type from the `Home` page.
+![Home with ffw_sg2_rev1 selected in the Robot Type Selection panel, above the Set Robot Type button.](/img/systems/_partials/cyclo_intelligence/robot_type_selection.png)
 
 {props.robotSelectionGuide}
 
@@ -86,11 +86,17 @@ observation:
 
 <section className={props.sectionCards ? sectionStyles.card : undefined}>
 
-## Record Page
+<span id="record-page" />
 
-Use the Record page to collect robot demonstrations as rosbag2 episodes. Select an area to see what it is for:
+## Operate Workspace
+
+Open **Operate → Record** to set up the task and control recording. Switching tabs leaves an active recording running.
+
+Select an area to see where it appears in Operate and what it controls.
 
 <RecordPageAreas />
+
+During capture, the Cameras border turns green and the recording indicator is shown. **ST** tracks the subtask; **Episode** shows the current episode number. Closing the settings panel or either monitor frees space without changing the session. Use the speaker control to mute or enable recording announcements.
 
 </section>
 
@@ -100,34 +106,24 @@ Use the Record page to collect robot demonstrations as rosbag2 episodes. Select 
 
 Use the `Rosbag Recorder` panel to enter the recording information before starting data collection.
 
-<div style={{display: 'flex', flexWrap: 'wrap', gap: '24px', alignItems: 'flex-start', margin: '20px 0'}}>
-<div style={{flex: '0 0 260px', maxWidth: '100%'}}>
-
-![Rosbag Recorder Panel](/img/systems/_partials/cyclo_intelligence/rosbag_recorder_panel.png)
-
-</div>
-<div style={{flex: '1 1 320px', minWidth: 0}}>
+![Record tab with the task fields filled in, the session synced, and Number of SubTasks set to zero.](/img/systems/_partials/cyclo_intelligence/rosbag_recorder_panel.png)
 
 | Field | Description |
 | --- | --- |
 | Task Num | Task number or identifier for the dataset. |
 | Task Name | Short task name used to identify the dataset. |
 | Task Instruction | Natural-language instruction that describes the demonstration. |
-| Add License | Adds ROBOTIS dataset license information. Leave it unchecked for normal recording. |
 | Number of SubTasks | Set this to `0` when the episode does not need subtasks. |
 | Sub Task Instruction | Fill this in for each subtask when `Number of SubTasks` is greater than `0`. |
 
-</div>
-</div>
-
-After entering the required information, click `Record Start` to begin recording.
+Wait for the task information to sync before using the leader recording buttons.
 
 <details>
   <summary>When to use Number of SubTasks</summary>
 
   Leave `Number of SubTasks` at `0` for a single continuous demonstration. The whole recording is saved as one episode under one instruction.
 
-  Set it to the number of stages when one demonstration has distinct steps you want labelled separately — for example picking up a cup, then placing it in a bin. The episode is then recorded one stage at a time: record a subtask, save it, record the next, and so on. The episode is only complete once every subtask has been saved.
+  Set it to the number of stages when one demonstration has distinct steps you want labelled separately — for example picking up a cup, then placing it in a bin. The episode is then recorded one stage at a time: click **Save** at each boundary. Saving an intermediate subtask starts the next one. The episode is only complete once every subtask has been saved.
 
 <SubtaskFigure />
 
@@ -149,8 +145,8 @@ After entering the required information, click `Record Start` to begin recording
     <div className="alert alert--info" role="note">
       <p>When both hands are needed to operate the wearable skeletal leader device, use the leader buttons to control the recording state.</p>
       <ul>
-        <li><strong>Left button press</strong>: Cancel the current episode.</li>
-        <li><strong>Right button press</strong>: Start recording or save the current episode.</li>
+        <li><strong>Left button press</strong>: Cancel the active recording segment. In a multi-subtask episode this does not discard the whole episode. If nothing is recording, the button does nothing.</li>
+        <li><strong>Right button press</strong>: Start recording, or save the active segment. Saving the final segment finishes the episode.</li>
       </ul>
       <img src="/img/systems/aiworker/imitation_learning/dataset_preparation/recording/data_collection_button.png" alt="AI Worker leader buttons for data recording" style={{width: '70%', margin: '20px 0 0'}} />
     </div>
@@ -163,14 +159,29 @@ After entering the required information, click `Record Start` to begin recording
 
 ## Recording Sequence
 
-1. In the `Rosbag Recorder` panel, fill in `Task Num`, `Task Name`, `Task Instruction`, and subtask information if needed. Then click `Record Start`.
+1. On **Operate → Record**, enter the task information and optional subtask instructions. When the task is synced and **Record** is enabled, click it. Check the recording indicator before demonstrating.
 
-![Record episode start](/img/systems/_partials/cyclo_intelligence/record_episode_start.png)
+   <TutorialMedia
+     shape="free" width={1920} height={1080}
+     src="/img/systems/_partials/cyclo_intelligence/record_episode_start.png"
+     label="Ready to record. The orange outline marks the Record button at the top of the Record tab."
+     boxes={[{x: 1550/1920, y: 176/1080, w: 119/1920, h: 46/1080, color: '#f58220'}]}
+   />
 
-2. To save the episode being recorded, click the green `Save Episode` button. To cancel the episode being recorded, click `Discard Episode`.
+2. Click **Save** to keep the current segment. With no subtasks, or after the last subtask, wait for the episode to finish saving before starting the next one.
 
-![Record episode save and discard](/img/systems/_partials/cyclo_intelligence/record_episode_save_discard.png)
+   <TutorialMedia
+     shape="free" width={1920} height={1080}
+     src="/img/systems/_partials/cyclo_intelligence/record_episode_save_discard.png"
+     label="Recording in progress. The solid orange outline marks Save; the dashed outline marks Discard."
+     caption="Click Save (solid outline) to keep the recording. Discard (dashed outline) cancels the whole current episode instead."
+     boxes={[
+       {x: 1671/1920, y: 176/1080, w: 119/1920, h: 46/1080, color: '#f58220'},
+       {x: 1792/1920, y: 176/1080, w: 119/1920, h: 46/1080, color: '#f58220', dashed: true},
+     ]}
+   />
 
+3. To redo a subtask, use its segment discard control. Use **Discard** in the Record toolbar only to discard the **whole current episode**, including previously saved segments in that episode. To remove an already archived episode, use **Data Tools → Review Episodes**.
 
 </section>
 
@@ -178,12 +189,12 @@ After entering the required information, click `Record Start` to begin recording
 
 ## Recorded Dataset Location
 
-Recorded rosbag2 datasets are stored under `/workspace/rosbag2` inside the Cyclo Intelligence container.
+The task number and task name entered in **Record** determine the storage folder.
 
 Container path:
 
 ```text
-/workspace/rosbag2/<dataset_name>/<episode_index>/
+/workspace/rosbag2/Task_<task_num>_<task_name>_MCAP/<episode_index>/
 ```
 
 Host path:
@@ -198,7 +209,7 @@ Example:
 /workspace/rosbag2/Task_000081_RecycleBlackPlasticCup_MCAP/0/
 ```
 
-Each episode folder contains the recorded MCAP file, task metadata, camera videos, timestamp files, and camera calibration snapshots.
+Each episode folder contains the recorded MCAP file, task metadata, camera videos and timestamp files for the recorded streams. Calibration snapshots are included only for cameras from which valid calibration data was received.
 
 | File or folder | Purpose |
 | --- | --- |

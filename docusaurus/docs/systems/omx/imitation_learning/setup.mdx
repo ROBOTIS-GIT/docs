@@ -1,5 +1,5 @@
 import SectionCard from '@site/src/components/SectionCard';
-import {Clicks, MediaRow, ScreenshotBox, TutorialMedia} from '@site/src/components/Tutorial';
+import {MediaRow, TutorialMedia} from '@site/src/components/Tutorial';
 
 # Setup
 
@@ -100,9 +100,7 @@ The last lines also say that the model sources were not downloaded. Download the
 
 ```bash
 cd ~/cyclo_intelligence
-git submodule update --init -- \
-  cyclo_brain/sdk/zenoh_ros2_sdk \
-  cyclo_brain/policy/lerobot/lerobot
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
 The last line starts with `Submodule path 'cyclo_brain/policy/lerobot/lerobot': checked out`.
@@ -119,9 +117,7 @@ If it was downloaded before, update it:
 
 ```bash
 cd ~/cyclo_intelligence && git pull --ff-only
-git submodule update --init -- \
-  cyclo_brain/sdk/zenoh_ros2_sdk \
-  cyclo_brain/policy/lerobot/lerobot
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
 Then, in [3. Start the AI Program](/docs/systems/omx/imitation_learning/model_training#3-start-the-ai-program) of Training, start the AI program with this line the first time:
@@ -308,45 +304,11 @@ Wait for this line:
 
 ### The Web Page
 
-Open [http://localhost:7080](http://localhost:7080) in your browser. Then click three things.
+Open [http://localhost:7080](http://localhost:7080) on the Cyclo PC, or use the PC's address instead of `localhost` on a laptop.
 
-<ScreenshotBox
-  label="The Cyclo Intelligence home page. Point 1 is the robot type list, point 2 the Set Robot Type button, point 3 Record in the menu on the left."
-  src="/img/systems/omx/imitation_learning/setup/cyclo_full_home.webp"
-  width={760}
-  height={386}
-  marks={[
-    {n: 1, x: 0.534, y: 0.542},
-    {n: 2, x: 0.534, y: 0.61},
-    {n: 3, x: 0.062, y: 0.298},
-  ]}
->
-
-<Clicks>
-
-1. Choose `omx_f`
-2. **Set Robot Type**
-3. **Record**, in the menu on the left
-
-</Clicks>
-
-</ScreenshotBox>
-
-You should see the camera picture on the **Record** page.
-
-<ScreenshotBox
-  label="The picture from the OMX camera on the Record page of Cyclo Intelligence. The gripper and the table are in view."
-  src="/img/systems/omx/imitation_learning/setup/cyclo_record_camera.webp"
-  width={760}
-  height={434}
->
-
-Check that:
-
-- The camera picture is on the page. Wave your hand in front of the camera to be sure
-- Under it, **Topic Monitor** shows four green dots
-
-</ScreenshotBox>
+1. On **Home**, choose `omx_f` and click **Set Robot Type**.
+2. Open **Operate** in the sidebar and choose **Record** in the right panel.
+3. Wave a hand in front of the camera to check that its picture is live. Open **Topic Monitor** and check the configured observations and actions. Hover over a key to see its ROS topic.
 
 <details className="omx-fix">
   <summary>Something different?</summary>

@@ -1,11 +1,11 @@
 import SectionCard from '@site/src/components/SectionCard';
-import {Clicks, ScreenshotBox, TutorialMedia} from '@site/src/components/Tutorial';
+import {Clicks, TutorialMedia} from '@site/src/components/Tutorial';
 
 # Recording
 
 With the leader arm, pick up one box and put it on the other, at least 50 times. Cyclo Intelligence records every try, and the AI learns from them. Then you make a dataset from your tries.
 
-Before starting, complete [Setup](/docs/systems/omx/imitation_learning/setup). Everything from [4. Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence) must still be running: four terminals and the **Record** page.
+Before starting, complete [Setup](/docs/systems/omx/imitation_learning/setup). Everything from [4. Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence) must still be running: four terminals and **Operate → Record**.
 
 <SectionCard>
 
@@ -40,7 +40,7 @@ Set the two boxes and the follower as in the picture. Do not move the follower o
 This is how we set the table for this guide. At the start pose, our camera saw only the ends of the boxes nearest to OMX, at the bottom of its picture. Left and right are swapped in the camera picture.
 
 <TutorialMedia
-  label="Left: the table from above, with the follower at its start pose. Right: the camera picture on the Record page at the same time. The ends of the boxes nearest to OMX are outlined, the left box in orange and the right box in purple. In the camera picture, left and right are swapped."
+  label="Left: the table from above, with the follower at its start pose. Right: the camera picture in Operate at the same time. The ends of the boxes nearest to OMX are outlined, the left box in orange and the right box in purple. In the camera picture, left and right are swapped."
   src="/img/systems/omx/imitation_learning/data_recording/train_camera_start.webp"
   shape="free"
   width={820}
@@ -57,13 +57,13 @@ This is how we set the table for this guide. At the start pose, our camera saw o
     {text: 'Right box', x: 0.5476, y: 0.76},
     {text: 'Left box', x: 0.9357, y: 0.81},
   ]}
-  caption="Left image: the table from above. Right image: the camera picture on the Record page."
+  caption="Left image: the table from above. Right image: the camera picture in Operate."
 />
 
 When the left box was put on the right box, the camera saw one stack and an empty place.
 
 <TutorialMedia
-  label="The camera picture on the Record page after the left box was put on the right box. The stack is outlined in purple. The empty place where the left box was is outlined with an orange dashed line."
+  label="The camera picture in Operate after the left box was put on the right box. The stack is outlined in purple. The empty place where the left box was is outlined with an orange dashed line."
   src="/img/systems/omx/imitation_learning/data_recording/train_camera_stacked.webp"
   shape="free"
   width={720}
@@ -76,12 +76,12 @@ When the left box was put on the right box, the camera saw one stack and an empt
     {text: 'Stacked boxes', x: 0.13, y: 0.66},
     {text: 'Left box was here', x: 0.875, y: 0.81},
   ]}
-  caption="Image: the camera picture on the Record page after the boxes were stacked."
+  caption="Image: the camera picture in Operate after the boxes were stacked."
 />
 
 You do not have to match these pictures exactly. But it helps if a small part of each box shows at the start pose: our ACT model looked at this part of the picture to decide whether to start or to wait.
 
-The **Record** page zooms the camera picture a little to fill its frame, so the top and bottom edges of the picture are not shown there. You may see only a small part of each box on the page, but the model gets the whole picture.
+Operate fits the whole camera image inside its tile without cropping it. There can be empty space at the sides or above and below it. Resizing or hiding the tile changes only your view, not the recorded frames.
 
 Keep the same light for every try and when you run the model.
 
@@ -91,32 +91,11 @@ Keep the same light for every try and when you run the model.
 
 ## 2. Record One Try
 
-<ScreenshotBox
-  label="The whole Record page before the first try. The camera picture shows the two boxes, and Topic Monitor shows four green dots. Point 1 is the three task boxes, points 2 and 3 are the Record Start button. The outlined EP number counts the saved tries."
-  src="/img/systems/omx/imitation_learning/data_recording/cyclo_full_record.webp"
-  width={760}
-  height={386}
-  marks={[
-    {n: 1, x: 0.948, y: 0.27},
-    {n: 2, x: 0.79, y: 0.608},
-    {n: 3, x: 0.96, y: 0.608},
-  ]}
-  boxes={[{x: 0.5815, y: 0.027, w: 0.16, h: 0.071}]}
->
+1. In **Operate → Record**, enter **Task Num** `1`, **Task Name** `stack_box` and **Task Instruction** `Stack one box on the other`. Leave **Number of SubTasks** at `0`.
+2. Click **Record**. Once the Cameras border turns green, use the leader to stack the boxes and return the arm to its start pose.
+3. Click **Save** and wait for the episode to finish saving. The episode counter advances. If the try went wrong and has not been saved, click **Discard** instead.
 
-<Clicks>
-
-1. Fill in the three boxes: `1`, `stack_box`, `Stack one box on the other`
-2. **Record Start**. With the leader, pick up one box and put it on the other. Then put the arm back
-3. **Save Episode**. It is the same button, now green
-
-</Clicks>
-
-The number after **EP** goes up by one.
-
-</ScreenshotBox>
-
-One try, between points 2 and 3, looks like this. The follower copies the leader, picks up one box and puts it on the other.
+One try looks like this. The follower copies the leader, picks up one box and puts it on the other.
 
 <TutorialMedia
   label="A 3D clip of one try. A hand holds the leader arm by its two rings, as in Bringup. Both arms start almost folded. The hand lifts the leader, takes one box, carries it onto the other box, lets go, and brings the leader back to where it started. The follower arm copies each move and stacks the box."
@@ -134,24 +113,24 @@ One try, between points 2 and 3, looks like this. The follower copies the leader
 
 ## 3. Record at Least 50 Tries
 
-Repeat points 2 and 3 of [2. Record One Try](#2-record-one-try), at least 50 times, which is the start LeRobot suggests. Before each try, put the boxes back in their places.
+Repeat steps 2 and 3 of [2. Record One Try](#2-record-one-try), at least 50 times, which is the start LeRobot suggests. Before each try, put the boxes back in their places.
 
 - Start every try from the same arm pose
 - Pick up the same box every time, and grasp it the same way
 - Hold the leader with one hand and click with the other
-- A try went wrong? Click **Discard Episode** and do it again
+- A try went wrong? Click **Discard** and do it again
 
-When you are done, the number after **EP** is 50 or more.
+When you are done, the **Episode** number is 50 or more.
 
 <details className="omx-fix">
   <summary>Something different?</summary>
 
 | You see | Do this |
 | --- | --- |
-| **Record Start** stays grey | Fill in the first two boxes, `1` and `stack_box`. |
+| **Record** stays grey | Check the robot selection, task fields and session sync status. Wait for any previous save to finish. |
 | A red dot in **Topic Monitor** | Something is not running. Do the fix in [Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence). |
-| The number after **EP** does not go up | The try was not saved. Click **Save Episode** at the end of each try. |
-| No **EP** number on the page | Make the browser window wider. |
+| The **Episode** number does not go up | Check the recorder status. Click **Save** at the end of a try and wait for completion. If saving failed, read the error before trying again. |
+| Cannot see the episode number | Check the recording status at the top of Operate, next to **Episode**. |
 
 </details>
 
@@ -178,29 +157,10 @@ For every recording option, see **Data Recording** in the Cyclo manual.
 
 Turn your tries into a dataset for training, on the same web page.
 
-<ScreenshotBox
-  label="The Convert Dataset tab of Data Tools, with the task folder typed in. Point 1 is Data Tools in the menu on the left, point 2 the Convert Dataset tab at the top, point 3 the task folder box, point 4 the Convert Dataset button."
-  src="/img/systems/omx/imitation_learning/data_recording/cyclo_full_convert.webp"
-  width={760}
-  height={386}
-  marks={[
-    {n: 1, x: 0.062, y: 0.43},
-    {n: 2, x: 0.62, y: 0.088},
-    {n: 3, x: 0.12, y: 0.325},
-    {n: 4, x: 0.12, y: 0.601},
-  ]}
->
-
-<Clicks>
-
-1. **Data Tools**, in the menu on the left
-2. **Convert Dataset**, at the top
-3. Type `Task_1_stack_box_MCAP`
-4. **Convert Dataset**. Wait until it is done
-
-</Clicks>
-
-</ScreenshotBox>
+1. Open **Data Tools → Review Episodes** and select `Task_1_stack_box_MCAP`. You can delete a bad episode here. Confirm its current number first: the remaining episodes are renumbered after deletion.
+2. In **Convert Dataset**, select the same task and enable **LeRobot v3.0** for the training command in the next chapter.
+3. Leave **Output dataset name** as `Task_1_stack_box_MCAP_lerobot`, or enter another name and use the corresponding `_v30` path when training.
+4. Click **Convert Dataset** and wait for completion.
 
 For the other dataset tools, such as reviewing, deleting or merging episodes, see **Data Tools** in the Cyclo manual.
 
