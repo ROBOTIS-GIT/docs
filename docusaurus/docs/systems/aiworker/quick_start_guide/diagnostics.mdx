@@ -81,14 +81,27 @@ The s6 agent version must be compatible with Cyclo Manager. If it is incompatibl
 
 ## 3. Check Robot Devices
 
-1. Press **A** on the Remote E-STOP to release the safety lock. If the red E-STOP button is pressed, rotate it clockwise first. Then select the **Robot** tab, choose your robot type, and select **Start check**.
+1. Press **A** on the Remote E-STOP to release the safety lock. If the red E-STOP button is pressed, rotate it clockwise first.
+
+   ![Remote E-STOP controller](/img/systems/aiworker/quick_start_guide/setup_hardware/remote_e_stop.png)
+
+   Choose your robot type and select **Start check**.
+
+   ![Robot type selector and Start check button](/img/systems/aiworker/quick_start_guide/diagnostics/robot_start_check.png)
 
 2. Wait for the configured devices to respond. Check their status on **Robot map** or in **Device list**. Select a device to see its readings and any reported issue.
 
-   ![Robot map with device status markers](/img/systems/aiworker/quick_start_guide/diagnostics/robot_check.png)
+   ![Robot check demo showing devices responding with Healthy status](/img/systems/aiworker/quick_start_guide/diagnostics/robot_check.gif)
 
 3. Review any **Warning**, **Error**, **Communication Error**, **Unknown**, **Not checked**, or stale status. For example, check the port and device connections if a device does not respond. See [Device Status](/docs/software/cyclo/manager/diagnostics#device-status) for the meaning of each status.
+
+   Many DYNAMIXEL errors may be reset when bringup starts. However, issues such as disconnected cables and multi-turn errors require separate action. Check the connections or follow [Clear Multi-turn](/docs/software/cyclo/manager/diagnostics#clear-multi-turn) for a multi-turn error.
+
+   ![Robot device details showing a multi-turn hardware error](/img/systems/aiworker/quick_start_guide/diagnostics/robot_hardware_error.png)
+
 4. Select **Stop check** when finished.
+
+   <img src="/img/systems/aiworker/quick_start_guide/diagnostics/robot_stop_check.png" alt="Stop check button for robot diagnostics" style={{width: '487px', maxWidth: '100%', height: 'auto'}} />
 
 </SectionCard>
 
@@ -117,9 +130,13 @@ Connect the leader to the robot and turn on its power before checking it. For mo
 1. Select the **Robot** tab and choose your leader type: **A1 leader**, **A2 leader**, or **LG2 leader**. Select **Start check**.
 2. Wait for the configured devices to respond. Check their status on **Robot map** or in **Device list**. Select a device to see its readings and any reported issue.
 
-   ![Leader check showing device statuses and details](/img/systems/aiworker/quick_start_guide/diagnostics/leader_check.png)
+   ![Leader check showing device statuses](/img/systems/aiworker/quick_start_guide/diagnostics/leader_check.gif)
 
 3. Review any device that is not **Healthy**. If a device does not respond, check its power, connection, and port settings. See [Device Status](/docs/software/cyclo/manager/diagnostics#device-status) for status meanings.
+
+   If a cable is disconnected along the device chain, devices beyond that point may all fail to respond to PING, as shown below. Check the connection near the first unresponsive device.
+
+   ![Leader devices beyond a disconnected cable reporting communication errors](/img/systems/aiworker/quick_start_guide/diagnostics/leader_connection_error.png)
 4. Select **Stop check** when finished.
 
 </SectionCard>
