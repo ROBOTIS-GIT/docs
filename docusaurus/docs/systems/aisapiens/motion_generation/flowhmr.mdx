@@ -199,5 +199,12 @@ For K1 retargeting, one option is [UMR](/docs/systems/aisapiens/motion_generatio
 
 This page is an independent integration guide based on the [official FlowHMR project and documentation](https://github.com/flowhmr/flowhmr).
 
-- FlowHMR code is released under [Apache-2.0](https://github.com/flowhmr/flowhmr/blob/main/LICENSE). Its model weights have a [separate license](https://huggingface.co/fafsaf1/flowhmr-0.46B/blob/main/LICENSE), limited to non-commercial educational, research, and non-profit use.
-- Third-party models and assets, including SMPL-H and SAM 3D Body, remain subject to their own licenses and access terms.
+### Third-Party Software and Model Licensing
+
+This guide describes how to install and run FlowHMR locally. Users obtain the software, model weights, and other assets from the sources listed in the installation instructions and must comply with the applicable licenses and access terms.
+
+ROBOTIS does not redistribute the Ultralytics YOLO software or model weights through this guide. The `ultralytics` package and the YOLO26m weights referenced here are available under AGPL-3.0. See the [Ultralytics software license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) and the [YOLO26 model card](https://huggingface.co/Ultralytics/YOLO26).
+
+The [FlowHMR source code](https://github.com/flowhmr/flowhmr/blob/main/LICENSE) is available under Apache-2.0. The [FlowHMR model weights](https://huggingface.co/fafsaf1/flowhmr-0.46B/blob/main/LICENSE) are licensed separately for non-commercial educational, research, and non-profit use only.
+
+The [Pi4 model weights](https://huggingface.co/yyfz233/Pi4) are licensed under CC BY-NC 4.0. Review the applicable terms for the [SMPL-H body model](https://mano.is.tue.mpg.de/license.html), the [SAM 3D Body model and its access requirements](https://huggingface.co/facebook/sam-3d-body-dinov3), and the [joint regressor obtained from GVHMR](https://github.com/zju3dv/GVHMR/blob/main/hmr4d/utils/body_model/smpl_neutral_J_regressor.pt). Before using this workflow for a commercial purpose, confirm that each required component permits your intended use.
