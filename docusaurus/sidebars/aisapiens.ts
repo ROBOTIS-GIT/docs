@@ -71,9 +71,31 @@ const aisapiensSidebar: SidebarsConfig[string] = [
     label: 'Motion Generation',
     collapsed: false,
     items: [
-      {type: 'doc', id: 'systems/aisapiens/motion_generation/gem-x', label: 'GEM-X'},
-      {type: 'doc', id: 'systems/aisapiens/motion_generation/flowhmr', label: 'FlowHMR'},
-      {type: 'doc', id: 'systems/aisapiens/motion_generation_retargeting/kimodo/kimodo', label: 'Kimodo'},
+      {
+        type: 'category',
+        label: 'Video to Motion',
+        collapsed: false,
+        items: [
+          {type: 'doc', id: 'systems/aisapiens/motion_generation/gem-x', label: 'GEM-X'},
+          {type: 'doc', id: 'systems/aisapiens/motion_generation/flowhmr', label: 'FlowHMR'},
+        ],
+      },
+      {
+        type: 'category',
+        label: 'Text to Motion',
+        collapsed: false,
+        items: [
+          {type: 'doc', id: 'systems/aisapiens/motion_generation_retargeting/kimodo/kimodo', label: 'Kimodo'},
+        ],
+      },
+      {
+        type: 'category',
+        label: 'Motion Capture',
+        collapsed: false,
+        items: [
+          {type: 'doc', id: 'systems/aisapiens/motion_generation/movin-tracin', label: 'MOVIN TRACIN'},
+        ],
+      },
     ],
   },
   {

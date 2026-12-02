@@ -1,0 +1,53 @@
+.credit {
+  margin: .65rem 0 0;
+  text-align: right;
+  font-size: .8rem;
+}
+.credit a, .product {
+  display: inline-flex;
+  align-items: center;
+}
+.credit a {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .15rem .55rem;
+  padding: .4rem 1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #404348;
+  line-height: 1.4;
+  text-align: center;
+  transition: background-color 150ms ease;
+}
+.credit a:any-link, .credit a:any-link:hover, .credit a:any-link:focus-visible {
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .credit a:hover { background: #f7f7f8; }
+}
+.credit a:active {
+  background: #eeeef0;
+}
+.credit a:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .credit a { transition: none; }
+}
+.product {
+  align-items: baseline;
+  gap: .32rem;
+  color: #202124;
+  font-weight: 600;
+}
+.product svg {
+  /* The wordmark capitals occupy 136 of the SVG’s 158 viewBox units. */
+  height: .84em;
+  height: 1.16cap;
+  width: auto;
+  transform: translateY(.07cap);
+}
