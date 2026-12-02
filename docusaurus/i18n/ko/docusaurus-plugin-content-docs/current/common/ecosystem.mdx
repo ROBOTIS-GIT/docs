@@ -29,6 +29,18 @@ DYNAMIXEL 생태계는 사용자들의 창의성과 혁신으로 성장합니다
 
 <div className="ecosystem-project-grid">
   <div className="ecosystem-project-card">
+    {/* Image source: https://raw.githubusercontent.com/forgevolt/Hexapod/main/docs/hexapod.jpg */}
+    <img src="/img/common/ecosystem/hexapod.jpg" alt="Hexapod project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>Hexapod</h3>
+    <p><strong>개발:</strong> Forgevolt</p>
+    <p>DYNAMIXEL <strong>XC430-T240BB-T</strong> 액추에이터 18개를 사용하는 6족 로봇입니다. ESP32-S3에서 역기구학을 계산하고 보행 방식을 전환합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://github.com/forgevolt/Hexapod" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+      <a href="https://circuitdigest.com/news/this-18-servo-hexapod-changes-its-walk-mid-stride-with-all-the-leg-math-on-one-esp32-s3" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Article</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
     {/* Image source: https://phonebot.dev/assets/Hero2.png */}
     <img src="/img/common/ecosystem/phonebot.png" alt="PhoneBot 프로젝트 이미지" className="ecosystem-project-image" loading="lazy" />
     <h3>PhoneBot</h3>
@@ -123,6 +135,41 @@ DYNAMIXEL 생태계는 사용자들의 창의성과 혁신으로 성장합니다
 ## 로봇 핸드·그리퍼 \{#robot-hands}
 
 <div className="ecosystem-project-grid">
+  <div className="ecosystem-project-card">
+    {/* Image source: https://www.pathon.ai/opensource/robots/dexterous-hand-v3.png */}
+    <img src="/img/common/ecosystem/pathon_hand.png" alt="PathOn Dexterous Hand V3 project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>PathOn Dexterous Hand V3</h3>
+    <p><strong>개발:</strong> PathOn Robotics</p>
+    <p>DYNAMIXEL <strong>XL330-M288-T</strong> 4개로 세 손가락의 굽힘과 손가락 간격을 구동하는 핸드입니다. 출력용 부품과 조립 가이드를 공개합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://www.pathon.ai/opensource/robots/dexterous-hand-v3" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://arxiv.org/html/2606.10244v2/teaser_v4_compressed.png */}
+    <img src="/img/common/ecosystem/yubi.png" alt="YUBI project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>YUBI</h3>
+    <p><strong>개발:</strong> AIRoA, Toyota, AIST</p>
+    <p>휴대형 그리퍼와 VR 트래킹으로 조작 시연 데이터를 수집하는 시스템입니다. 같은 그리퍼 설계를 UR, Franka, Toyota ELEY 플랫폼에 적용하며, 로봇 장착형 그리퍼 1개당 DYNAMIXEL <strong>XM430-W350-R</strong> 1개를 사용합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://arxiv.org/html/2606.10244v2" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+      <a href="https://github.com/Toyota/yubi-hw" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://open-jaws.github.io/static/images/system_overview.png */}
+    <img src="/img/common/ecosystem/openjaws.png" alt="OpenJaws project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>OpenJaws</h3>
+    <p><strong>개발:</strong> NVIDIA</p>
+    <p>스테레오 카메라가 달린 3D 프린팅 그리퍼로 손으로 시연을 수집하고 UR10에 장착해 학습한 조작을 검증합니다. DYNAMIXEL <strong>XC430-W150-T</strong> 1개와 <strong>OpenRB-150</strong> 제어 보드를 사용합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://open-jaws.github.io/" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+      <a href="https://arxiv.org/html/2610.36598v1" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+    </div>
+  </div>
+
   <div className="ecosystem-project-card">
     <img src="/img/common/ecosystem/midas_hand.png" alt="MIDAS Hand 프로젝트 이미지" className="ecosystem-project-image" style={{objectFit: 'contain'}} />
     <h3>MIDAS Hand</h3>
@@ -243,6 +290,28 @@ DYNAMIXEL 생태계는 사용자들의 창의성과 혁신으로 성장합니다
 
 <div className="ecosystem-project-grid">
   <div className="ecosystem-project-card">
+    {/* Image source: https://arxiv.org/html/2611.24554v1/figures/conceptualPic.png */}
+    <img src="/img/common/ecosystem/tinyarm7.png" alt="TinyARM-7 project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>TinyARM-7</h3>
+    <p><strong>개발:</strong> 루이빌 대학교</p>
+    <p>그리퍼를 포함해 DYNAMIXEL <strong>XL330-M288-T</strong> 8개를 사용하는 7자유도 데스크톱 로봇팔입니다. 전류 제어에 토크 모델과 중력·마찰 보상을 적용해 관절 토크 센서 없이 접촉 힘을 제어하며, MR 원격조작과 MuJoCo 햅틱 피드백을 시연했습니다. 논문 기준 부품비는 $346.65입니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://arxiv.org/html/2611.24554v1#S2.SS1" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://files.bcart.jp/fuzzrobo-shop/uploads/fuzzy/ToPoDualArm-Max/Max_color_dimensions_no_payload.png */}
+    <img src="/img/common/ecosystem/topodualarm_max.png" alt="ToPoDualArm-Max project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>ToPoDualArm-Max</h3>
+    <p><strong>개발:</strong> FuzzRoBo</p>
+    <p>좌우 각 7축 로봇팔과 YUBI 호환 ToPoGripper를 갖춘 연구용 판매 제품입니다. 팔 관절에는 DYNAMIXEL <strong>XM430</strong>·<strong>XM540</strong> 계열, 그리퍼에는 <strong>XM430-W350-R</strong>을 사용합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://fuzzrobo-shop.i17.bcart.jp/product.php?id=137" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
     {/* Image source: https://mertcookimg.github.io/images/uloha/video/three-panel-overview.jpg */}
     <img src="/img/common/ecosystem/uloha.jpg" alt="ULOHA 수중 양팔 원격조작과 로봇 학습" className="ecosystem-project-image" loading="lazy" />
     <h3>ULOHA</h3>
@@ -326,6 +395,28 @@ DYNAMIXEL 생태계는 사용자들의 창의성과 혁신으로 성장합니다
 ## 원격조작·시연 데이터 수집 장치 \{#teleoperation}
 
 <div className="ecosystem-project-grid">
+  <div className="ecosystem-project-card">
+    {/* Image source: https://trimi-hand.github.io/videos/teleop-midas.jpg */}
+    <img src="/img/common/ecosystem/trimi.jpg" alt="TriMI의 MIDAS Hand 원격조작 시연" className="ecosystem-project-image" loading="lazy" />
+    <h3>TriMI</h3>
+    <p><strong>개발:</strong> UCLA, UC 버클리</p>
+    <p>직접 시연 데이터 수집, 관절 단위 햅틱 원격조작과 로봇 조작에 활용하는 손가락 4개, 13자유도의 착용형 인터페이스입니다. DYNAMIXEL <strong>XM335-T323-T</strong>를 사용하는 MIDAS Hand의 원격조작을 시연했습니다. 전체 오픈소스 공개는 예정되어 있습니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://trimi-hand.github.io/#top" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://raw.githubusercontent.com/molanocortes/takto-one/main/docs/media/hero.jpg */}
+    <img src="/img/common/ecosystem/takto_one.jpg" alt="TAKTO ONE project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>TAKTO ONE</h3>
+    <p><strong>개발:</strong> molanocortes</p>
+    <p>DYNAMIXEL <strong>XC330-M181-T</strong>로 텐던을 당겨 손가락을 구동하는 오픈소스 손 외골격 연구 시제품입니다. CAD, PCB 설계, 펌웨어와 부품표를 공개합니다.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://github.com/molanocortes/takto-one" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+    </div>
+  </div>
+
   <div className="ecosystem-project-card">
     {/* Image source: https://nicks-robots.com/wp-content/uploads/2025/10/apex.png?w=768 */}
     <img src="/img/common/ecosystem/apex_glove.png" alt="APEX-Glove의 손가락 추적과 로봇 핸드 힘 피드백" className="ecosystem-project-image" loading="lazy" />
