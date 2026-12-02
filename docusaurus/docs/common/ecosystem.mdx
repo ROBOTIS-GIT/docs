@@ -29,6 +29,18 @@ You can also explore more DYNAMIXEL projects at the links below:
 
 <div className="ecosystem-project-grid">
   <div className="ecosystem-project-card">
+    {/* Image source: https://raw.githubusercontent.com/forgevolt/Hexapod/main/docs/hexapod.jpg */}
+    <img src="/img/common/ecosystem/hexapod.jpg" alt="Hexapod project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>Hexapod</h3>
+    <p><strong>Developed by:</strong> Forgevolt</p>
+    <p>A six-legged robot with eighteen DYNAMIXEL <strong>XC430-T240BB-T</strong> actuators. An ESP32-S3 computes inverse kinematics and controls its changing gaits.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://github.com/forgevolt/Hexapod" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+      <a href="https://circuitdigest.com/news/this-18-servo-hexapod-changes-its-walk-mid-stride-with-all-the-leg-math-on-one-esp32-s3" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Article</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
     {/* Image source: https://phonebot.dev/assets/Hero2.png */}
     <img src="/img/common/ecosystem/phonebot.png" alt="PhoneBot project image" className="ecosystem-project-image" loading="lazy" />
     <h3>PhoneBot</h3>
@@ -123,6 +135,41 @@ You can also explore more DYNAMIXEL projects at the links below:
 ## Robotic Hands & Grippers \{#robot-hands}
 
 <div className="ecosystem-project-grid">
+  <div className="ecosystem-project-card">
+    {/* Image source: https://www.pathon.ai/opensource/robots/dexterous-hand-v3.png */}
+    <img src="/img/common/ecosystem/pathon_hand.png" alt="PathOn Dexterous Hand V3 project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>PathOn Dexterous Hand V3</h3>
+    <p><strong>Developed by:</strong> PathOn Robotics</p>
+    <p>A three-fingered hand with four DYNAMIXEL <strong>XL330-M288-T</strong> actuators: one for each finger and one for finger spread. Printable parts and assembly instructions are available.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://www.pathon.ai/opensource/robots/dexterous-hand-v3" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://arxiv.org/html/2606.10244v2/teaser_v4_compressed.png */}
+    <img src="/img/common/ecosystem/yubi.png" alt="YUBI project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>YUBI</h3>
+    <p><strong>Developed by:</strong> AIRoA, Toyota, AIST</p>
+    <p>A hand-operated gripper and VR tracking interface for collecting manipulation demonstrations. The same gripper design is deployed on UR, Franka, and Toyota ELEY platforms; each robot-mounted gripper uses one DYNAMIXEL <strong>XM430-W350-R</strong>.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://arxiv.org/html/2606.10244v2" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+      <a href="https://github.com/Toyota/yubi-hw" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://open-jaws.github.io/static/images/system_overview.png */}
+    <img src="/img/common/ecosystem/openjaws.png" alt="OpenJaws project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>OpenJaws</h3>
+    <p><strong>Developed by:</strong> NVIDIA</p>
+    <p>A 3D-printed stereo-camera gripper for collecting handheld demonstrations and deploying learned manipulation on a UR10. It uses one DYNAMIXEL <strong>XC430-W150-T</strong> actuator and an <strong>OpenRB-150</strong> controller.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://open-jaws.github.io/" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+      <a href="https://arxiv.org/html/2610.36598v1" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+    </div>
+  </div>
+
   <div className="ecosystem-project-card">
     <img src="/img/common/ecosystem/midas_hand.png" alt="MIDAS Hand Project Image" className="ecosystem-project-image" style={{objectFit: 'contain'}} />
     <h3>MIDAS Hand</h3>
@@ -243,6 +290,28 @@ You can also explore more DYNAMIXEL projects at the links below:
 
 <div className="ecosystem-project-grid">
   <div className="ecosystem-project-card">
+    {/* Image source: https://arxiv.org/html/2611.24554v1/figures/conceptualPic.png */}
+    <img src="/img/common/ecosystem/tinyarm7.png" alt="TinyARM-7 project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>TinyARM-7</h3>
+    <p><strong>Developed by:</strong> University of Louisville</p>
+    <p>A seven-DOF desktop arm with eight DYNAMIXEL <strong>XL330-M288-T</strong> actuators, including the gripper. Current control with torque modeling and gravity and friction compensation enables contact force control without joint torque sensors; mixed-reality teleoperation and MuJoCo haptic feedback are demonstrated. The paper lists $346.65 in parts.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://arxiv.org/html/2611.24554v1#S2.SS1" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">arXiv</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://files.bcart.jp/fuzzrobo-shop/uploads/fuzzy/ToPoDualArm-Max/Max_color_dimensions_no_payload.png */}
+    <img src="/img/common/ecosystem/topodualarm_max.png" alt="ToPoDualArm-Max project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>ToPoDualArm-Max</h3>
+    <p><strong>Developed by:</strong> FuzzRoBo</p>
+    <p>A commercial research platform with two seven-axis arms and YUBI-compatible ToPoGrippers. The arm joints use DYNAMIXEL <strong>XM430</strong> and <strong>XM540</strong> series actuators, and each gripper uses an <strong>XM430-W350-R</strong>.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://fuzzrobo-shop.i17.bcart.jp/product.php?id=137" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
     {/* Image source: https://mertcookimg.github.io/images/uloha/video/three-panel-overview.jpg */}
     <img src="/img/common/ecosystem/uloha.jpg" alt="ULOHA underwater bimanual teleoperation and robot learning" className="ecosystem-project-image" loading="lazy" />
     <h3>ULOHA</h3>
@@ -326,6 +395,28 @@ You can also explore more DYNAMIXEL projects at the links below:
 ## Teleoperation & Demonstration Devices \{#teleoperation}
 
 <div className="ecosystem-project-grid">
+  <div className="ecosystem-project-card">
+    {/* Image source: https://trimi-hand.github.io/videos/teleop-midas.jpg */}
+    <img src="/img/common/ecosystem/trimi.jpg" alt="TriMI teleoperating the MIDAS Hand" className="ecosystem-project-image" loading="lazy" />
+    <h3>TriMI</h3>
+    <p><strong>Developed by:</strong> UCLA, UC Berkeley</p>
+    <p>A four-finger, 13-DOF wearable interface for direct demonstrations, joint-level haptic teleoperation, and robotic execution. It has been demonstrated teleoperating the MIDAS Hand, which uses DYNAMIXEL <strong>XM335-T323-T</strong> actuators. The full open-source release is planned.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://trimi-hand.github.io/#top" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">Website</a>
+    </div>
+  </div>
+
+  <div className="ecosystem-project-card">
+    {/* Image source: https://raw.githubusercontent.com/molanocortes/takto-one/main/docs/media/hero.jpg */}
+    <img src="/img/common/ecosystem/takto_one.jpg" alt="TAKTO ONE project image" className="ecosystem-project-image" loading="lazy" />
+    <h3>TAKTO ONE</h3>
+    <p><strong>Developed by:</strong> molanocortes</p>
+    <p>An open-source hand exoskeleton research prototype that uses DYNAMIXEL <strong>XC330-M181-T</strong> actuators to drive fingers through tendons. CAD, PCB designs, firmware, and a bill of materials are available.</p>
+    <div className="ecosystem-project-actions">
+      <a href="https://github.com/molanocortes/takto-one" target="_blank" rel="noopener noreferrer" className="ecosystem-project-btn">GitHub</a>
+    </div>
+  </div>
+
   <div className="ecosystem-project-card">
     {/* Image source: https://nicks-robots.com/wp-content/uploads/2025/10/apex.png?w=768 */}
     <img src="/img/common/ecosystem/apex_glove.png" alt="APEX-Glove finger tracking and force feedback for robot hands" className="ecosystem-project-image" loading="lazy" />
