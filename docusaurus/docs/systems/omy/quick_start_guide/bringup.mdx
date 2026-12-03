@@ -1,0 +1,237 @@
+import SectionCard from '@site/src/components/SectionCard';
+import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
+
+# Bringup Guide
+
+{/* Title "Bringup Guide" as on the AI Worker and OMX Bringup pages (user, 2026-12-03); it was "Bringup the Robot". */}
+
+If this is a new OMY, complete [Software Setup](/docs/systems/omy/quick_start_guide/setup_software) first. If it has already been set up, start here.
+
+{/* 2026-12-03 (user OK): this line was "Complete Software Setup before continuing.". Software Setup is done once, so a
+    person who uses an OMY that someone else has set up starts on this page. */}
+
+Use the **System** page in [Cyclo Manager](/docs/software/cyclo/cyclo_manager) to start and stop the OMY robot stack.
+From this page, you can bring up the Zenoh daemon, OMY robot services, and related processes while checking logs and ROS 2 status from the browser.  
+In OMY SBC, there is no cyclo intelligence container, so cyclo intelligence server button is not available.
+
+![System Page](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/system_page.png)
+
+<SectionCard>
+
+## 1. Connect to the Network
+
+{/* Added on 2026-12-03 (user OK), as on the AI Worker Bringup page (1. Network Connection): a person who did not do
+    Software Setup starts here. The two lines and the picture are the official text of Software Setup › 1. Connect to
+    the Network. The direct-cable line is not in the official manual: it is the ROBOTIS staff answer on Discord, in the
+    same words as Troubleshooting › I Cannot Connect to the Robot PC › 1. */}
+
+Start by connecting the `ROBOT PC` to the same network as the `USER PC` using a LAN cable, then power on the OMY (press and release the power button until it turns white).
+Each time OMY OS boots, it sets the SBC’s hostname to the serial number (SN) written on the product (e.g., SNPR44B9999).
+
+![omy_serial_number](/img/systems/omy/quick_start_guide/setup_guide/omy_serial_number.png)
+
+If you connect OMY directly to the PC with one LAN cable, set the PC's wired connection to **Link-Local Only**. On Ubuntu, this is in **Settings → Network → Wired → IPv4**.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Open the Cyclo Manager Web UI
+
+Open the Cyclo Manager **web UI** on **port 3000** in your browser.
+
+:::info
+Connect using the robot IP address or the mDNS hostname. Replace `SNPR44B9999` with your robot's serial number.
+http://omy-SNPR44B9999.local:3000
+:::
+
+![Cyclo Manager App Page](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/app_page.png)
+
+From the main page, open the Cyclo Manager dashboard.
+
+![Dashboard Page](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/dashboard.png)
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Start the Zenoh Daemon
+
+{/* As on the AI Worker Bringup page, the RMW_ZENOH notice sits in this step, right above the button, and not at
+    the top of the page; at the top it sent readers to start Zenoh by hand before opening Cyclo Manager. The original first line
+    of this step ("Start the Zenoh daemon before bringing up the robot stack for ROS 2 communication.") was dropped
+    because the notice says the same. */}
+
+:::info[RMW_ZENOH NOTIFICATION]
+OMY uses Zenoh for ROS 2 communication in the Cyclo Manager environment.
+Start the Zenoh daemon before bringing up the robot stack.
+For more information about Zenoh, see [Software Architecture › Middleware](/docs/systems/omy/specifications/software#middleware).
+:::
+
+The **Zenoh Daemon** control box controls the `zenoh-daemon` Docker container.
+When you start this container, the Zenoh daemon process starts automatically inside it.
+
+Click the arrow icon in the **Zenoh Daemon** control box to start the Zenoh daemon.
+Click the log icon if you need to inspect daemon logs.
+
+{/* Added GIF (official close-up below is kept): real Chrome capture of Cyclo Manager 1.2.1 on an OMY, 2026-12-01,
+    main page → System → Start in the Zenoh Daemon box → green light. Source frames and the composer script are kept
+    outside the repo (omy_docs_overhaul/media/zenoh_start). */}
+
+![Starting the Zenoh daemon: open Cyclo Manager, click System, then click the arrow icon in the Zenoh Daemon box. The light turns green.](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/zenoh_daemon_start.gif)
+
+![Zenoh Daemon](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/zenoh_daemon.png)
+
+:::info
+- Red light indicates the Zenoh daemon is not running. Green light indicates the Zenoh daemon is running.
+- The Zenoh daemon runs in the **zenoh-daemon** container, which is created only for the Zenoh daemon.
+- If the Zenoh daemon is running, it keeps running even after you power the robot off and on, unless you stop the **zenoh-daemon** container.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Unpack the Arm
+
+{/* Added on 2026-12-02 (user OK): Software Setup says to start from Bringup each time, and the unpack may run only
+    in the packed posture. It stays in Bringup because it needs the Zenoh daemon of step 3. */}
+
+Do this step only the first time, while OMY is folded in the packed position. Otherwise, go to [5. Bring Up OMY](#5-bring-up-omy).
+
+<EStopWarning />
+
+{/* The official DANGER and WARNING boxes of this step are merged into one box: same words, bold added on the key words. */}
+
+:::danger
+- Following initial setup, the **Unpacking script must be executed** to prevent **self-collision**.
+- **Run this script ONLY in the packed posture, running it in any other orientation may cause damage.**
+- Executing the code will cause OMY to **move immediately**. Please **stay clear** and be cautious.
+:::
+
+When you first receive the OMY, the manipulator is folded as shown in the image below.
+
+![omy_pack](/img/systems/omy/quick_start_guide/setup_guide/omy_pack.png)
+> _Packed Position_
+
+{/* The commands to reach the robot container are copied here from Software Setup steps 2 and 3, so readers do not
+    have to jump back to another page. Only `enter` is needed: after the first `./docker/container.sh start` in
+    Software Setup, the container starts again by itself at every boot (docker-compose.yml: restart: always). */}
+
+Connect to the robot PC and enter the robot container. Replace `SNPR44B9999` with the serial number printed on the robot. No password is required.
+If you are already inside the robot container, skip these commands. Its prompt looks like `root@omy-SNPR44B9999:~/ros2_ws#`.
+
+{/* 2026-12-03: the whole prompt is shown because each half alone misleads. On the robot PC outside the container it is
+    root@omy-…:~# (checked on SNPR44B9041), and the open_manipulator container of the user PC also ends with
+    ~/ros2_ws# (network_mode: host, so it shows the name of the PC; checked). */}
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+Then enter the robot container:
+
+```bash
+cd /data/docker/open_manipulator
+./docker/container.sh enter
+```
+
+You can move it to the initial position by running the following command for **UNPACKING**:
+
+```bash
+ros2 launch open_manipulator_bringup omy_3m_unpack.launch.py
+```
+
+The image below shows the initial position after **UNPACKING**.
+
+![omy_unpack](/img/systems/omy/quick_start_guide/setup_guide/omy_unpack.png)
+> _Initial Position_
+
+{/* Added on 2026-12-03 (user OK). omy_3m_unpack.launch.py includes omy_3m.launch.py (the whole bringup, with
+    init_position:=true), so it keeps controlling the arm until it is stopped, and step 5 starts another bringup of the
+    same arm from Cyclo Manager. The brake sentence is the same as in Teleoperation, seen on the office OMY on 12-01
+    and 12-02 after Ctrl + C; the unpack command itself was not run again for this line. */}
+
+When the arm stops at the initial position, press **Ctrl + C** in this terminal before you go to [5. Bring Up OMY](#5-bring-up-omy): the unpack command keeps controlling the arm until you stop it. The arm stays where it is: its brakes hold it.
+
+{/* As in the original Setup Guide, Packing comes right after Unpacking (official text). The same section also stays
+    on In-depth Guide → Set Pack Position, next to the Cyclo Manager way. */}
+
+### Packing
+
+To return to the packed pose, simply run the following command:
+```bash
+ros2 launch open_manipulator_bringup omy_3m_pack.launch.py
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Bring Up OMY
+
+<EStopWarning />
+
+Select the OMY profile to bring up and click the **Robot Bringup** button.
+The launch parameters are set to default values. You can change them by clicking the **Parameter Setup** button.
+
+{/* Added GIF (official close-up below is kept): real Chrome capture of Cyclo Manager 1.2.1 on an OMY, 2026-12-01,
+    System → gear icon (launch arguments, defaults kept) → Close → ▶ in the Robot box → green light; the 3D view shows
+    the arm going up straight, then to the ready pose (initial_positions.yaml: home, then ready) → how to stop.
+    Source frames and the composer script are kept outside the repo (omy_docs_overhaul/media/zenoh_start). */}
+
+![Bringing up OMY: check that OMY is selected, check the launch arguments with the gear icon and click Close, then click the arrow icon in the Robot box. The light turns green and the arm moves to the ready pose.](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/robot_bringup_start.gif)
+
+![Robot Bringup Button](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/robot_bringup_button.png)
+
+The control box provides:
+
+- **Robot Type Selection**: Selects the OMY profile.
+- **Bringup / Stop Button**: Starts or stops the selected bringup service.
+- **Parameter Setup**: Opens launch arguments before start.
+- **Logs**: Opens live service logs.
+- **Status Light**: Shows whether the service is running.
+
+:::caution
+Cyclo Manager and the OMY container must use the same `ROS_DOMAIN_ID` for 3D model display, joint states, and ROS 2 topic status.
+See [Change ROS_DOMAIN_ID](/docs/systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings#change-ros_domain_id).
+:::
+
+After the robot stack starts, the 3D model and robot status panels update automatically.
+If the model or joint states do not update, check `ROS_DOMAIN_ID`, the robot bringup logs, and the relevant ROS 2 topics.
+
+![System Bringup](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/system_page_bringup.png)
+
+### Configure Launch Arguments
+
+Click the gear icon to configure launch arguments before starting a service.
+Cyclo Manager stores the selected values in the browser and sends them to the container agent when you start the bringup service.
+
+![Parameter setup dialog](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/parameter_setup.png)
+
+Common arguments include:
+
+- **Start RViz**: Starts RViz inside the robot stack when enabled.
+- **Use Simulation**: Uses simulation mode instead of real hardware.
+- **Use Mock Hardware**: Starts ros2_control with mock hardware.
+- **Init Position**: Moves the robot to the configured initial position during bringup.
+- **Init Position File**: Selects the YAML file used for the initial position.
+
+Use default values unless you have a specific setup reason to change them.
+
+</SectionCard>
+
+{/* Added on 2026-12-02 (user): the related guides at the bottom, as on the Imitation Learning pages. The list is the
+    Bringup group of the Troubleshooting page, plus the multi-turn error guide (its log shows while running bringup). */}
+
+<SectionCard>
+
+## Troubleshooting
+
+- [I Cannot Connect to the Robot PC](/docs/systems/omy/support/troubleshooting/connection/robot_pc_connection)
+- [Cyclo Manager Does Not Work as Expected](/docs/systems/omy/support/troubleshooting/software/cyclo_manager)
+- [Motors Are Not Found](/docs/systems/omy/support/troubleshooting/motors/motor_not_found)
+- [Multi-turn error — clearing procedure (OMY)](/docs/systems/omy/support/troubleshooting_guide)
+- [ROS 2 Topics or the 3D Model Do Not Update](/docs/systems/omy/support/troubleshooting/communication/ros_topics)
+
+</SectionCard>

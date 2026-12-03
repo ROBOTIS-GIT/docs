@@ -1,0 +1,303 @@
+import SectionCard from '@site/src/components/SectionCard';
+
+# Software Setup Guide
+
+This guide prepares the robot PC and the user PC after [Hardware Setup](/docs/systems/omy/quick_start_guide/setup_hardware).
+
+:::info[You only need to do this once]
+After the first setup, start from [Bringup](/docs/systems/omy/quick_start_guide/bringup) each time you use OMY.
+:::
+
+- Steps 1 to 5 prepare the **robot PC**. The robot PC included with OMY comes pre-configured with the robot software.
+- Steps 6 and 7 prepare the **user PC**. You need them to run the camera node for demonstration recording.
+
+{/* Steps 1-7 keep the order and text of the original Setup Guide. Step 5 is the original Cyclo Manager Install page.
+    Lines changed or added later have their own comment (2026-12-03: the direct-cable line of step 1, step 5 › 4, the
+    first line of step 6, and cyclo_intelligence in place of physical_ai_tools). */}
+
+<SectionCard>
+
+## 1. Connect to the Network
+
+Start by connecting the `ROBOT PC` to the same network as the `USER PC` using a LAN cable, then power on the OMY (press and release the power button until it turns white). The OMY OS uses mDNS technology to discover its IP address.
+Each time OMY OS boots, it sets the SBC’s hostname to the serial number (SN) written on the product (e.g., SNPR44B9999).
+In environments where UDP Multicast is available (such as being on the same router), you can connect directly to the `ROBOT PC` using the hostname. Static IP assignment and other network settings for more advanced connection options are supported through the Manager.
+
+![omy_serial_number](/img/systems/omy/quick_start_guide/setup_guide/omy_serial_number.png)
+
+{/* Added on 2026-12-03 (user OK): the official text covers only a shared router. The direct-cable line is the ROBOTIS
+    staff answer on Discord, in the same words as Troubleshooting › I Cannot Connect to the Robot PC › 1 and Bringup › 1. */}
+
+If you connect OMY directly to the PC with one LAN cable, set the PC's wired connection to **Link-Local Only**. On Ubuntu, this is in **Settings → Network → Wired → IPv4**.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Connect to the Robot PC
+
+(Assuming the SN is `SNPR44B9999`)
+To access via SSH over the local network from a Linux environment, use the following command:
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+:::tip
+No password is required for SSH access. If you have connection issues, please double-check that you have entered the command correctly, especially the **username** `root`.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Start the Robot Container
+
+1. Connect to the OMY via SSH.
+2. open_manipulator package is located in `/data/docker/open_manipulator`. Navigate to this location using `cd`:
+```bash
+cd /data/docker/open_manipulator
+```
+3. Update the package and recreate the container with the latest docker image:
+```bash
+git checkout jazzy
+git pull
+./docker/container.sh start
+```
+4. Access the container:
+```bash
+./docker/container.sh enter
+```
+
+:::tip
+The `/workspace` folder inside the container is volume mapped (a feature that links file systems) to `/data/docker/open_manipulator/workspace` on the host. All other areas are volatile and will be lost if the container is damaged or deleted. For more details, see the [Docker Volume Configuration](#docker-volume-configuration) section.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Set the ROS 2 Domain ID
+
+To allow ROS 2 nodes to communicate properly within the same network and avoid conflicts with other systems, you should set a consistent `ROS_DOMAIN_ID`.
+```bash
+echo 'export ROS_DOMAIN_ID=30' >> ~/.bashrc
+source ~/.bashrc
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Install Cyclo Manager
+
+:::info
+After Cyclo Manager is installed and set up once, it starts automatically when the robot boots.
+When you power on the robot later, you only need to open Cyclo Manager from your browser.
+:::
+
+**[Cyclo Manager](/docs/software/cyclo/cyclo_manager)** runs inside Docker containers. The Python package **`cyclo-manager`** on PyPI provides the **`cyclo_manager`** CLI, which uses Docker images and Compose to bring up and configure the container stack.
+
+### How to Install
+
+:::info
+**Cyclo Manager** runs on the **OMY robot PC**. Install it on the robot PC.
+Run these commands on the robot PC, not inside the container. Open a new terminal and connect with SSH, or type `exit` to leave the container first.
+:::
+
+1. Connect to OMY via SSH.
+
+Replace `SNPR44B9999` with the serial number printed on the robot.
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+2. Install the Python package `cyclo-manager` on the OMY robot PC.
+
+```bash
+pip3 install cyclo-manager
+```
+
+3. Add the CLI to your `PATH` and set up the Cyclo Manager environment.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+cyclo_manager up
+```
+
+:::info
+After you run **`cyclo_manager up`** once to set up the environment, Cyclo Manager keeps running unless you run **`cyclo_manager down`**.
+You do not need to run **`cyclo_manager up`** again after powering the robot off and on.
+:::
+
+:::note[CLI commands]
+Use the **`cyclo_manager`** CLI from your terminal:
+
+```bash
+cyclo_manager up   # optional: --pull to fetch the latest images from the registry
+cyclo_manager down
+cyclo_manager update
+```
+
+- `cyclo_manager up`:
+  - Registers a **host-agent** systemd service so it always runs.
+  - Creates and starts the **cyclo_manager** API and **cyclo_manager_ui** containers.
+  - Creates the **zenoh-daemon** and **novnc-server** containers.
+
+- `cyclo_manager down`:
+  - Stops and removes the containers created by `cyclo_manager up`.
+  - Removes the **host-agent** service from systemd.
+
+- `cyclo_manager update`:
+  - Upgrades the **`cyclo-manager`** package with **pip**.
+  - Stops the running containers and starts new ones with the updated stack.
+  - Restarts the **host-agent** service.
+:::
+
+{/* Step 4 added on 2026-12-03 (user): how to open Cyclo Manager, right above the s6 agent check that needs the
+    dashboard. Same address and words as Bringup › 2. Open the Cyclo Manager Web UI. */}
+
+4. Open Cyclo Manager. In a browser on your PC, open `http://omy-SNPR44B9999.local:3000`, replacing `SNPR44B9999` with the serial number printed on the robot. From the main page, open the Cyclo Manager dashboard.
+
+### Update the s6 Agent
+
+After the first installation, the s6 agent inside a managed container may not match the installed Cyclo Manager version.
+If the container agent and Cyclo Manager are not compatible, some Cyclo Manager operations may not work as expected.
+
+Check the **Container Agents** section in Version Management after opening the dashboard.
+If an agent update is available, update the s6 agent before using Cyclo Manager for regular operation.
+For details, see [Agent Update](/docs/systems/omy/quick_start_guide/in_depth_guide/software_update#agent-update).
+
+</SectionCard>
+
+<SectionCard>
+
+## 6. Prepare the User PC
+
+{/* Added on 2026-12-03 (user OK): steps 1-5 end inside an SSH session on OMY, and the next commands are for the PC. */}
+
+Run the commands of steps 6 and 7 in a new terminal on your PC (**Ctrl + Alt + T**), not in a terminal connected to OMY.
+
+:::warning
+This setup is intended for development on the **user PC**. The **robot PC** included with OMY comes pre-configured with the same software stack.
+:::
+
+### Software Setup for OMY
+
+The **ROBOTIS OMY** robotic arm utilizes two key software packages to enable intelligent manipulation through **Physical AI**:
+
+- **[open_manipulator](https://github.com/ROBOTIS-GIT/open_manipulator)**: Provides control of the **6-DOF OMY arm** via ros2_control using **DYNAMIXEL-Y** actuators. Supports teleoperation and low-level control.
+- **[cyclo_intelligence](https://github.com/ROBOTIS-GIT/cyclo_intelligence)**: A toolkit for **imitation learning**, with a web UI for demonstration recording, dataset preparation, policy training, and model inference. You install it in [Imitation Learning › Setup](/docs/systems/omy/imitation_learning/setup#1-install-cyclo-intelligence).
+
+{/* physical_ai_tools was replaced by Cyclo Intelligence in the list above (user, 2026-12-03): the Imitation Learning
+    pages use Cyclo Intelligence, and the physical_ai_tools pages are legacy. Words from the Open Source page and the
+    Cyclo manual. */}
+
+### Prerequisites
+
+* **Operating System**: Any Linux distribution
+
+  * The container runs **Ubuntu 24.04 + ROS 2 Jazzy**
+  * The Host OS version does **not** need to match.
+
+* **Docker Engine**
+
+  * Install using the [official Docker guide](https://docs.docker.com/engine/install/)
+  * After installation:
+
+    ```bash
+    sudo usermod -aG docker $USER
+    sudo systemctl enable docker
+    docker run hello-world
+    ```
+
+* **Git**
+
+  ```bash
+  sudo apt install git
+  ```
+
+* **NVIDIA Container Toolkit**
+  * Follow the [official installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#with-apt-ubuntu-debian)
+    * Required steps:
+      1. Configure the production repository
+      2. Install `nvidia-container-toolkit`
+      3. Configure Docker runtime using `nvidia-ctk`
+      4. Restart Docker daemon
+
+    * For detailed configuration, see the [Docker configuration guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker)
+
+### Docker Volume Configuration
+
+The Docker container uses volume mappings for **hardware access**, **development**, and **data persistence**:
+
+```bash
+volumes:
+  # Hardware and system access
+  - /dev:/dev
+  - /tmp/.X11-unix:/tmp/.X11-unix:rw
+  - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+
+  # Development and data directories
+  - ./workspace:/workspace
+  - ../:/root/ros2_ws/src/open_manipulator/
+```
+
+:::tip
+Store your development code in `/workspace` to preserve your codes.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 7. Start the User PC Container
+
+### Initial Setup
+
+```bash
+# Clone the open_manipulator repository
+cd ~
+git clone -b jazzy https://github.com/ROBOTIS-GIT/open_manipulator.git
+cd open_manipulator
+```
+
+### Starting and Managing the Container
+
+```bash
+# Start container
+./docker/container.sh start
+
+# Enter the running container
+./docker/container.sh enter
+```
+
+```bash
+# Stop the container
+./docker/container.sh stop
+```
+:::warning
+Stopping the container with `./container.sh stop` will remove the container. Any files that are not located in the volume-mapped directories (such as `/workspace` or other mapped paths) will be permanently deleted. Make sure to save your important files in the appropriate volume-mapped locations to avoid data loss. For more details, see the [Docker Volume Configuration](#docker-volume-configuration) section.
+:::
+### Docker Command Reference
+
+| Command            | Description                    |
+| ------------------ | ------------------------------ |
+| `help`             | Display usage help             |
+| `start`    | Start container     |
+| `enter`            | Enter the running container    |
+| `stop`             | Stop and remove the container             |
+
+### Example Usage
+
+```bash
+./container.sh help
+./container.sh start
+./container.sh enter
+```
+
+```bash
+./container.sh stop
+```
+
+</SectionCard>
