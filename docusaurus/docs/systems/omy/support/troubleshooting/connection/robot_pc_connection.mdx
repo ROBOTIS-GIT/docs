@@ -1,0 +1,63 @@
+---
+title: I Cannot Connect to the Robot PC
+description: Check the network and the SSH command, and what to do when SSH refuses to connect or stops working.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# I Cannot Connect to the Robot PC
+
+`ssh root@omy-SNPR44B9999.local` does not connect, or the Cyclo Manager web UI does not open. Replace `SNPR44B9999` with the serial number on your robot.
+
+<SectionCard>
+
+## 1. Check the network
+
+ROBOTIS recommends connecting OMY and the user PC to the same router with LAN cables. The robot PC name `omy-<serial number>.local` then works, as in [Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network).
+
+If you connect OMY directly to the PC with one LAN cable, set the PC's wired connection to **Link-Local Only**. On Ubuntu, this is in **Settings → Network → Wired → IPv4**.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Check the SSH command
+
+No password is required for SSH access. Check that you entered the command correctly, especially the username `root`:
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. After an OS update
+
+If SSH refuses to connect with a `REMOTE HOST IDENTIFICATION HAS CHANGED!` warning, the OS image changed, and so did the host key. Remove the old host key, then connect again:
+
+```bash
+ssh-keygen -R omy-SNPR44B9999.local
+```
+
+See [OS Update](/docs/systems/omy/support/os_update) for the whole update procedure.
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. SSH stops working after a while
+
+If SSH works right after the robot starts but stops later, check:
+
+- whether the robot's IP address changed,
+- whether `ping` to the robot still works,
+- whether the robot is still connected to the network.
+
+If the robot keeps running (for example, bringup goes on) and only your terminal stops, the router is the likely cause.
+
+</SectionCard>

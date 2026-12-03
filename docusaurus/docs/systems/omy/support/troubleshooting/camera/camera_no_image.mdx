@@ -1,0 +1,47 @@
+---
+title: The Camera Is Not Found or Shows No Image
+description: Connect the wrist camera through the included USB hub, what the USB 2.1 message means, and how to check the image topics.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# The Camera Is Not Found or Shows No Image
+
+The wrist camera (Intel RealSense D405) is not found on the user PC, its image stutters, or the camera node runs but shows no image.
+
+<SectionCard>
+
+## 1. Connect it through the included USB hub
+
+Connect the OMY **CAMERA ONLY** port to the `USER PC` using the USB-C to USB-A cable, through the included USB 3.0 hub, as in [Camera Connection](/docs/systems/omy/quick_start_guide/setup_hardware#camera-connection). If you do not use the hub, the camera may not be detected depending on your setup.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. The USB 2.1 message is normal
+
+When the camera node starts, it may say that the camera is connected with USB 2.1 and that `Reduced performance is expected`. This is normal.
+
+The cable from the base to the camera supports up to USB 2.1, so the CAMERA ONLY port cannot run at USB 3.0. The message does not mean that the camera or the cable is faulty.
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Check that the robot network sees the image
+
+In the standard OMY setup, the camera node runs in the open_manipulator container on the `USER PC`, and the robot runs on the robot PC. The two PCs must be on the same network, and the `USER PC` container must connect to the Zenoh daemon of the robot. See [External PC Control](/docs/systems/omy/specifications/software#external-pc-control).
+
+Then check that the camera image topics are listed:
+
+```bash
+ros2 topic list
+```
+
+If topics appear but no images arrive, follow [Quick Checks](/docs/systems/omy/specifications/software#quick-checks).
+
+</SectionCard>

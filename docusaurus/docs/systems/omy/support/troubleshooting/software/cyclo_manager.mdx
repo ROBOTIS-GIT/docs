@@ -1,0 +1,43 @@
+---
+title: Cyclo Manager Does Not Work as Expected
+description: Update the container agent, update Cyclo Manager over SSH, and restart it after changing the ROS_DOMAIN_ID.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# Cyclo Manager Does Not Work as Expected
+
+Some [Cyclo Manager](/docs/software/cyclo/cyclo_manager) operations fail or behave unexpectedly, or an update fails.
+
+<SectionCard>
+
+## 1. Update the container agent
+
+The s6 agent inside each robot container handles service control, log streaming, and status reporting, so a version mismatch with Cyclo Manager can cause operations to fail.
+
+Open the dashboard and check the **Container Agents** section in Version Management. If it shows an **Update** button, click it. See [Agent Update](/docs/systems/omy/quick_start_guide/in_depth_guide/software_update#agent-update).
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. The update fails in the web UI
+
+If the update fails from the web UI, connect to the robot over SSH and run the update manually:
+
+```bash
+cyclo-manager update
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. After you change the ROS_DOMAIN_ID
+
+If you change the `ROS_DOMAIN_ID` for Cyclo Manager, you must **restart** the Cyclo Manager container. Cyclo Manager is already running, so the new value takes effect only after a restart.
+
+</SectionCard>

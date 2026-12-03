@@ -1,0 +1,41 @@
+---
+title: ROS 2 Topics or the 3D Model Do Not Update
+description: Check the Zenoh daemon, use the same ROS_DOMAIN_ID, and check the Zenoh settings.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# ROS 2 Topics or the 3D Model Do Not Update
+
+ROS 2 nodes do not see each other, topics are missing, or the 3D model and joint states in Cyclo Manager do not update.
+
+<SectionCard>
+
+## 1. Check that a Zenoh daemon is running
+
+At least one **Zenoh daemon** must be running in the communication network. If no Zenoh daemon is running, ROS 2 nodes cannot discover or communicate with each other.
+
+Start it as in [Start the Zenoh Daemon](/docs/systems/omy/quick_start_guide/bringup#3-start-the-zenoh-daemon).
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Use the same ROS_DOMAIN_ID
+
+Cyclo Manager and the OMY container must use the same `ROS_DOMAIN_ID` for 3D model display, joint states, and ROS 2 topic status. [Software Setup](/docs/systems/omy/quick_start_guide/setup_software#4-set-the-ros-2-domain-id) sets it to `30`.
+
+To change it, see [Change ROS_DOMAIN_ID](/docs/systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings#change-ros_domain_id). If you change the `ROS_DOMAIN_ID` for Cyclo Manager, restart the Cyclo Manager container.
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Check the Zenoh settings
+
+If topics appear but messages are not flowing, follow [Quick Checks](/docs/systems/omy/specifications/software#quick-checks). It checks the robot's IP address in `ZENOH_CONFIG_OVERRIDE`, the network, port `7447`, the container network, and old ROS 2 daemon state.
+
+</SectionCard>
