@@ -1,25 +1,235 @@
 ---
-title: Data Recording
-description: Cyclo Intelligence data recording documentation for OMY.
+title: Recording
+description: Record at least 50 tries of putting a cube into a box with the OMY leader, then make a dataset.
 ---
 
-import CycloIntelligenceDataRecording from '../../_partials/cyclo_intelligence/data_recording.mdx';
+import SectionCard from '@site/src/components/SectionCard';
+import {Clicks, ScreenshotBox, TutorialMedia} from '@site/src/components/Tutorial';
+import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
 
-<CycloIntelligenceDataRecording
-  robotName="OMY"
-  robotBringupGuide="/docs/systems/omy/quick_start_guide/operation_guide/teleoperation"
-  robotPreparationGuideLabel="OMY Teleoperation guide"
-  cameraBringupCommands={`# check which device the camera is on
-v4l2-ctl --list-devices
+{/* Rewritten on 2026-12-01 in the OMX pattern, from a hands-on run on an OMY-AI3M with Cyclo Intelligence 1.5.1:
+    51 tries of about 15 s, converted at 10 FPS. The old page only wrapped the shared Cyclo Data Recording page, which
+    stays in the Cyclo manual and is linked at the end of section 3. The camera pictures in section 1 are frames of
+    that run. */}
 
-# USB camera
-ros2 run usb_cam usb_cam_node_exe --ros-args \
-  --remap __node:=camera2 \
-  -p video_device:=/dev/video6 \
-  -r image_raw:=camera2/image_raw \
-  -r image_raw/compressed:=camera2/image_raw/compressed \
-  -r camera_info:=camera2/camera_info
+# Recording
 
-# RealSense camera
-ros2 launch realsense2_camera rs_launch.py camera_name:=camera2`}
+With the leader, put the cube into the box at least 50 times. Cyclo Intelligence records every try, and the AI learns from them. Then you make a dataset from your tries.
+
+Before starting, complete [Setup](/docs/systems/omy/imitation_learning/setup). Everything from [4. Start the Camera Node, Teleoperation and Cyclo Intelligence](/docs/systems/omy/imitation_learning/setup#4-start-the-camera-node-teleoperation-and-cyclo-intelligence) must still be running: four terminals and the **Record** page.
+
+<SectionCard>
+
+## 1. Set the Table
+
+At the start pose, the wrist camera looks forward, not down at the table. So you set up two things: what the camera sees at the start, and where the cube and the box go.
+
+<Clicks>
+
+1. **A plain board in front of OMY.** Put it where the gripper points at the start pose, about 1 m from the base, out of reach of the arm. Then the camera sees the same plain picture at the start of every try, with no people or lights in it. A white board or a plain wall works.
+2. **The cube.** Put it in front of OMY, 30 to 40 cm from the base, with the same face up every time.
+3. **The box.** Put it to one side, about as far from the base.
+
+</Clicks>
+
+{/* 2026-12-02 (user): tape is how we did it, not a rule; the point is the same places every time. */}
+
+**Put the cube and the box in the same places in every try, and when the model runs.** At the start pose the camera cannot see the cube, so the model goes to where the cube was in your tries. We marked their places on the table with tape, so that we could put them back in the same places each time.
+
+{/* Photo of the office table, 2026-12-01 (cube_box_setup.jpg). The numbers stand next to the cube and the box, not on
+    them. Media kit: ~/Downloads/omy_docs_overhaul/media/review_1202 (_build/make_stills.py). */}
+
+<TutorialMedia
+  label="Our table, seen from behind OMY. Point 1 is the plain white wall the gripper points at. Point 2 is the cube on its mark, point 3 the box on its mark. The leader stands on the right."
+  src="/img/systems/omy/imitation_learning/data_recording/table_setup.webp"
+  shape="free"
+  width={900}
+  height={538}
+  marks={[
+    {n: 1, x: 0.49, y: 0.1097},
+    {n: 2, x: 0.5933, y: 0.4442},
+    {n: 3, x: 0.1622, y: 0.4535},
+  ]}
 />
+
+Keep OMY, the board and the light the same for every try, and when you run the model.
+
+This is what our camera saw at the start and at the end of a try:
+
+<TutorialMedia
+  label="Two camera pictures, both turned on their side as on the Record page. Left: at the start of a try, the camera sees the gripper and the plain white board. Right: at the end of a try, the camera looks down into the box and sees the cube in it."
+  src="/img/systems/omy/imitation_learning/data_recording/cube_camera_start_end.webp"
+  shape="free"
+  width={852}
+  height={236}
+  caption="Left image: the start of a try. Right image: the end of a try."
+/>
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Record One Try
+
+<EStopWarning />
+
+{/* Picture: the Record page on the user's PC, 2026-12-02 18:09 (the three boxes filled in by the user, Record Start not
+    clicked), right part only, so that the Topic Monitor of a stopped robot is cut away. Marks drawn by the page: 1 the
+    task boxes, 2 and 5 the Record Start button (it turns into the green Save Episode while a try is recorded), outline
+    on the EP number. As in the OMX Recording 2 ScreenshotBox. Media kit: ~/Downloads/omy_docs_overhaul/media/review_1202
+    (stills/marks.json, _src/record_page_screen_1809.png). */}
+
+<ScreenshotBox
+  label="The Record page of Cyclo Intelligence before a try. Point 1 is the three Task Information boxes, filled in with 1, cube_to_box and Put the cube in the box. Points 2 and 5 are the red Record Start button, which turns into the green Save Episode button while a try is recorded. The outlined EP number counts the saved tries; ours shows 51."
+  src="/img/systems/omy/imitation_learning/data_recording/record_page.webp"
+  width={720}
+  height={560}
+  marks={[
+    {n: 1, x: 0.4306, y: 0.3839},
+    {n: 2, x: 0.4306, y: 0.9321},
+    {n: 5, x: 0.9514, y: 0.9321},
+  ]}
+  boxes={[{x: 0.2639, y: 0.0304, w: 0.1056, h: 0.0679}]}
+>
+
+<Clicks>
+
+1. Fill in **Task Num** `1`, **Task Name** `cube_to_box` and **Task Instruction** `Put the cube in the box`
+2. With the handle of the leader on its holder, click **Record Start**, and start moving right away
+3. With the leader, pick up the cube from above, and set it down near the bottom of the box (see the clip below)
+4. Lift the gripper a little above the box, so that the camera sees the cube in the box (see the clip below)
+5. **Save Episode**, while the gripper is still above the box. It is the same button, now green
+6. Only now, rest the handle of the leader on its holder, and put the cube back on its mark. This part is not recorded
+
+</Clicks>
+
+The number after **EP** goes up by one.
+
+</ScreenshotBox>
+
+{/* Step 4 changed on 2026-12-02 (user): "hold it still for about 1 second" read as a time to keep. Clip: phone video
+    dataset_record.mov of 2026-12-02, filmed from behind the leader (a diagonal view, so that the cube going into the
+    box is not hidden), square crop. It ends above the box; the way back to the holder is not in it. */}
+
+One try, from step 2 to step 5, looks like this:
+
+<TutorialMedia
+  label="One try, filmed from behind the leader. A hand lifts the handle of the leader off its holder. The follower picks up the cube from above, sets it down in the box and lifts the gripper a little. The try ends there: click Save Episode."
+  src="/img/systems/omy/imitation_learning/data_recording/record_one_try.webm"
+  poster="/img/systems/omy/imitation_learning/data_recording/record_one_try.webp"
+  shape="square"
+  width={560}
+/>
+
+:::info[Why end the try above the box?]
+ACT looks only at the current camera picture and the angles of the arm. With the handle of the leader on its holder, the camera sees the same board at the start and at the end of a try, so the AI could not tell "start" from "done". Ending the try above the box, with the cube in view, makes the end look different.
+
+The time between **Save Episode** and the next **Record Start** is not recorded. LeRobot records in the same way: a try, then a reset that is not recorded.
+:::
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| A red box under **Task Instruction** that says `Local draft differs` | Cyclo Intelligence still has a task you used before. Click the button with the new name, `Task_1_cube_to_box_MCAP`. Do not click **Use server info** with an old name. |
+| **Record Start** stays grey | Fill in **Task Num** and **Task Name**, `1` and `cube_to_box`. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Record at Least 50 Tries
+
+Repeat points 2 to 6 of [2. Record One Try](#2-record-one-try), at least 50 times, which is the start LeRobot suggests.
+
+- Start every try with the handle of the leader on its holder
+- Pick up the cube from above in the same way, and put it back on its mark with the same face up
+- Move at about the same speed every time. Our tries took about 15 seconds each
+- Keep people out of the view of the camera
+- A try went wrong? Click **Discard Episode** and do it again
+
+When you are done, the number after **EP** is 50 or more.
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| A red dot or `0.0` in **Topic Monitor** | Something is not running. Do the fix in [Start the Camera Node, Teleoperation and Cyclo Intelligence](/docs/systems/omy/imitation_learning/setup#4-start-the-camera-node-teleoperation-and-cyclo-intelligence). |
+| The number after **EP** does not go up | The try was not saved. Click **Save Episode** at the end of each try. |
+| No **EP** number on the Record page | Make the browser window wider. |
+
+</details>
+
+Your tries are saved on your PC, so this is a good place for a break. To go on later, start everything as in [Start the Camera Node, Teleoperation and Cyclo Intelligence](/docs/systems/omy/imitation_learning/setup#4-start-the-camera-node-teleoperation-and-cyclo-intelligence).
+
+<details>
+  <summary>How does it work?</summary>
+
+  Each try is saved as one episode: the camera video, the moves of the leader and the moves of the follower. The AI later learns to turn what the camera sees into the moves you made, so try to make the same clear move every time.
+
+</details>
+
+For every recording option, see **Data Recording** in the Cyclo manual.
+
+<a href="/docs/software/cyclo/intelligence/data_recording" class="button-shortcut">
+<span>Cyclo Intelligence Data Recording</span>
+</a>
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Make the Dataset
+
+Turn your tries into a dataset for training, in the same web UI.
+
+1. **Data Tools**, in the menu on the left
+2. **Convert Dataset**, at the top
+3. Type `Task_1_cube_to_box_MCAP`
+4. Change **FPS** from 15 to **10**. The camera of OMY sends 10 pictures a second
+5. **Convert Dataset**. Wait until it is done
+
+{/* Clip of 2026-12-02 (user asked): Cyclo Intelligence 1.5.1 in a hidden Chrome on the office PC (1100 x 560 CSS px,
+    2x), steps 1 to 5; the Convert Dataset button was not clicked, so the clip ends with the pointer on it. Both output
+    formats are ticked by default. Media kit: ~/Downloads/omy_docs_overhaul/media/review_1202 (_build/capture_convert.py
+    and make_convert.py). */}
+
+<TutorialMedia
+  label="The Data Tools page of Cyclo Intelligence. Data Tools is clicked in the menu on the left, then Convert Dataset at the top. Task_1_cube_to_box_MCAP is typed in the task folder box, FPS is changed from 15 to 10, and the pointer goes to the green Convert Dataset button."
+  src="/img/systems/omy/imitation_learning/data_recording/convert_dataset.webm"
+  poster="/img/systems/omy/imitation_learning/data_recording/convert_dataset.webp"
+  shape="free"
+  width={760}
+  height={435}
+/>
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| A message that the dataset already exists | The dataset is already made. Go on to [Training](/docs/systems/omy/imitation_learning/model_training). |
+
+</details>
+
+For the other dataset tools, such as reviewing, deleting or merging episodes, see **Data Tools** in the Cyclo manual.
+
+<a href="/docs/software/cyclo/intelligence/data_tools" class="button-shortcut">
+<span>Cyclo Intelligence Data Tools</span>
+</a>
+
+</SectionCard>
+
+<SectionCard>
+
+## Troubleshooting
+
+- [The Leader Does Not Work or the Follower Jumps](/docs/systems/omy/support/troubleshooting/teleoperation/leader_follower)
+- [The Camera Is Not Found or Shows No Image](/docs/systems/omy/support/troubleshooting/camera/camera_no_image)
+- [FAQ: How Do I Add More Cameras for Recording?](/docs/systems/omy/support/faq#more-cameras)
+
+</SectionCard>
