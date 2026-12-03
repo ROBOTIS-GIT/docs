@@ -1,4 +1,9 @@
-# Software Overview
+import SectionCard from '@site/src/components/SectionCard';
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import ZenohDaemonWays from '@site/docs/systems/omy/_partials/zenoh_daemon_ways.mdx';
+
+# Software Architecture
 
 **OMY** is a 6-DOF robotic manipulator designed for real-world **Physical AI** research.  
 It supports teleoperation, trajectory learning, and deployment of AI policies through a unified ROS 2 control architecture.
@@ -14,7 +19,33 @@ This system is designed for:
 
 OMY provides an efficient and compact platform for Physical AI research in both academic and industrial environments.
 
-## System Architecture
+<SectionCard>
+
+## System Overview
+
+OMY runs its ROS 2 software in the `open_manipulator` Docker container on the robot PC, a Raspberry Pi 5 in the OMY base. The container uses host-mounted source and workspace directories, runs the robot drivers and controllers, and exchanges commands and state through ROS 2 with [Zenoh RMW](#middleware). A user PC joins that ROS 2 network for Cyclo Intelligence, the wrist camera, operation, and visualization.
+
+<ThemedImage
+  alt="OMY system overview: the open_manipulator Docker container on the robot PC (Raspberry Pi 5), a Zenoh router, host storage, the user PC, and the OMY hardware."
+  sources={{
+    light: useBaseUrl('/img/systems/omy/specifications/software/system_overview.svg'),
+    dark: useBaseUrl('/img/systems/omy/specifications/software/system_overview_dark.svg'),
+  }}
+  width={1080}
+  height={700}
+  style={{width: '100%', height: 'auto'}}
+/>
+
+</SectionCard>
+
+<SectionCard>
+
+## Control Flow
+
+### Control Architecture
+
+<div id="system-architecture" style={{scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)'}} />
+
 :::info
  The diagram below illustrates the overall control structure of OMY.
  Teleoperation or AI-generated commands are processed through `ros2_control`, translated by the hardware interface, and executed by DYNAMIXEL actuators via RS‑485.
@@ -31,8 +62,9 @@ OMY provides an efficient and compact platform for Physical AI research in both 
 | **Networking** | Ethernet | Remote access |
 | **Sensors (optional)** | Intel RealSense D405 | Mounted on wrist (F3M only) |
 
+On the follower, the robot PC reaches the actuators through the Base Unit board (ID 200). The board handles packets sent to ID 200 itself and passes all other packets to the actuators (Bypass mode). See [Control Table](/docs/systems/omy/specifications/control_table).
 
-## Why `ros2_control`?
+#### Why `ros2_control`?
 
 OMY uses `ros2_control` for modular, real-time control of its joints.
 
@@ -42,25 +74,20 @@ OMY uses `ros2_control` for modular, real-time control of its joints.
 
 This makes it easy to switch between manual, scripted, or learned motion strategies.
 
-## Motion Execution Pipeline
+### Motion Execution Pipeline
 
-```
-Input Source (Teleoperation / AI Policy)
-      ↓
-ROS 2 JointTrajectory / Command Topics
-      ↓
-controller_manager (400Hz loop)
-      ↓
-OMY Controllers
-      ↓
-DynamixelHardwareInterface
-      ↓
-RS‑485 Bus
-      ↓
-DYNAMIXEL-Y Actuators
-```
+<ThemedImage
+  alt="Motion execution from leader or AI policy inputs, and Cyclo Control where selected, through ROS 2 controllers to the DYNAMIXEL-Y actuators and the gripper, with joint-state feedback and wrist camera input."
+  sources={{
+    light: useBaseUrl('/img/systems/omy/specifications/software/motion_execution_pipeline.svg'),
+    dark: useBaseUrl('/img/systems/omy/specifications/software/motion_execution_pipeline_dark.svg'),
+  }}
+  width={1080}
+  height={1000}
+  style={{width: '100%', height: 'auto'}}
+/>
 
-## Controller Configuration & Joint Mapping
+### Controller Configuration & Joint Mapping
 
 | Controller                | Segment             | DOF | Input Topic                                    |
 |---------------------------|---------------------|-----|------------------------------------------------|
@@ -72,70 +99,9 @@ DYNAMIXEL-Y Actuators
 :::
 - All actuators operate in **position mode** by default.
 
----
+### Debugging & Safety
 
-## Controller YAML Example ([link](https://github.com/ROBOTIS-GIT/open_manipulator/blob/main/open_manipulator_bringup/config/omy_f3m_follower_ai/hardware_controller_manager.yaml))
-
-```yaml
-/**:
-  controller_manager:
-    ros__parameters:
-      use_sim_time: False
-      update_rate: 400  # Hz
-      thread_priority: 40
-      cpu_affinity: [1, 2, 3]
-
-      joint_state_broadcaster:
-        type: joint_state_broadcaster/JointStateBroadcaster
-
-      arm_controller:
-        type: joint_trajectory_controller/JointTrajectoryController
-
-      gpio_command_controller:
-        type: gpio_controllers/GpioCommandController
-
-/**:
-  arm_controller:
-    ros__parameters:
-      joints:
-        - joint1
-        - joint2
-        - joint3
-        - joint4
-        - joint5
-        - joint6
-        - rh_r1_joint
-
-      interface_name: position
-
-      command_interfaces:
-        - position
-
-      state_interfaces:
-        - position
-        - velocity
-
-      allow_partial_joints_goal: true
-
-/**:
-  gpio_command_controller:
-    ros__parameters:
-      type: gpio_controllers/GpioCommandController
-      gpios:
-        - omy_end
-      command_interfaces:
-        omy_end:
-          - interfaces:
-            - R LED
-            - G LED
-            - B LED
-      state_interfaces:
-        omy_end:
-          - interfaces:
-            - Button Status
-```
-
-## Debugging & Visualization Tools
+#### Debugging & Visualization Tools
 
 | Tool / Topic | Description |
 |--------------|-------------|
@@ -143,10 +109,109 @@ DYNAMIXEL-Y Actuators
 | `ros2 topic echo /joint_states` | Monitor joint position/velocity |
 | Rviz2 | 3D view of robot model (URDF), TF, and movement |
 
-
-## Safety & Limits
+#### Safety & Fault Handling
 
 - Joint limits are defined in the URDF and enforced at the controller layer
 - Velocity/position clamping can be configured per joint
 - Communication errors are detected by the Dynamixel hardware interface
 
+</SectionCard>
+
+<SectionCard>
+
+## Middleware
+
+<div className="zenoh-intro">
+  <img src="/img/systems/omy/specifications/zenoh_communication/zenoh-dragon-light.png" alt="Zenoh logo" className="zenoh-intro__logo" />
+  <div className="zenoh-intro__text"><strong>Starting from OPENMANIPULATOR package version 5.0.0, OMY changes its default ROS 2 middleware from Fast DDS to Zenoh RMW.</strong> This enables more stable communication between robot-side nodes, Docker containers, and external PCs. This page explains how to connect an external PC to the robot and how <code>rmw_zenoh</code> fits into the ROS 2 communication stack.</div>
+</div>
+
+:::info
+At least one **Zenoh daemon** must be running in the communication network. If no Zenoh daemon is running, ROS 2 nodes cannot discover or communicate with each other.
+
+<ZenohDaemonWays />
+:::
+
+{/* 2026-12-03 (user OK): the official lines "For OMY, we recommend running the Zenoh daemon inside the robot-side
+    container. This requirement is noted at the top of each operation manual." and "To start the Zenoh daemon
+    manually, run `zenohd` in a terminal inside the robot-side container." are now the two ways of the shared partial
+    (also on MoveIt 2), with Cyclo Manager first because the Quick Start uses it. The official :::warning is now :::info
+    (user), like the other Zenoh notices: it says how to run the daemon, not a danger. */}
+
+### What is rmw_zenoh?
+
+`rmw_zenoh` is the ROS 2 RMW (ROS Middleware) implementation for Zenoh. The implementation package is `rmw_zenoh_cpp`, and it maps the ROS 2 middleware API onto Zenoh APIs. Existing ROS 2 publishers, subscribers, services, clients, parameters, and command-line tools can keep using normal ROS 2 interfaces while Zenoh handles discovery and transport.
+
+Zenoh is a pub/sub/query protocol designed to move data efficiently across local processes, robot networks, edge computers, and cloud systems. For OMY, this means the robot control software can use normal ROS 2 topics while Zenoh provides a lightweight communication layer that is easier to route across containers and hosts than multicast-heavy DDS discovery.
+
+### Main Components
+
+| Component | Role |
+| --- | --- |
+| `rmw_zenoh_cpp` | ROS 2 RMW implementation selected by `RMW_IMPLEMENTATION=rmw_zenoh_cpp`. |
+| `rmw_zenohd` | Zenoh router executable packaged with `rmw_zenoh_cpp`. It provides discovery information and host-to-host routing. |
+| Zenoh session | Communication session used internally by ROS 2 contexts. Publishers, subscribers, services, and clients share the session. |
+| Zenoh router configuration | Controls how routers listen, connect, and bridge communication between containers, the robot, and remote PCs. |
+
+### How Communication Works
+
+- ROS 2 nodes continue to publish and subscribe to normal topics such as `/joint_states`, `/tf`, or controller command topics.
+- `rmw_zenoh_cpp` converts the ROS 2 middleware calls into Zenoh operations.
+- A local Zenoh router is normally started so nodes can discover each other.
+- On the same host, message data can use direct peer-to-peer paths instead of forcing every sample through the router.
+- Across multiple hosts, configure the external PC container as a Zenoh client connected to the robot's Zenoh router endpoint.
+
+### External PC Control
+
+To control OMY from an external PC, set up the `open_manipulator` Docker container on the external PC. Then connect the container's Zenoh client to the Zenoh router running on the robot.
+
+Inside the external PC's `open_manipulator` container, set the following environment variable:
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/robot_ip:7447"]'
+```
+
+Replace `robot_ip` with the real IP address of the OMY robot. Use the robot's Wi-Fi IP address when both devices are connected over Wi-Fi, or use the robot's LAN IP address when the external PC is connected through Ethernet.
+
+For example, if the robot's IP address is `192.168.0.42`:
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+```
+
+The `open_manipulator` Docker image enables Zenoh RMW by default. You can check or manually set it with:
+
+```bash
+export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+```
+
+Keep `ROS_DOMAIN_ID` consistent across terminals and containers when the OMY environment expects a specific ROS domain. Even though Zenoh does not rely on DDS multicast discovery, the ROS 2 process environment should remain consistent across the robot-side stack.
+
+### Quick Checks
+
+Use these commands inside the `open_manipulator` container to confirm that Zenoh RMW is active and that the ROS graph is visible:
+
+```bash
+echo $RMW_IMPLEMENTATION
+echo $ZENOH_CONFIG_OVERRIDE
+ros2 node list
+ros2 topic list
+ros2 topic echo /joint_states
+```
+
+If topics appear but messages are not flowing, check that:
+
+- `ZENOH_CONFIG_OVERRIDE` uses the robot's real IP address.
+- The robot and external PC are on the same reachable network.
+- Port `7447` is reachable from the external PC.
+- The `open_manipulator` container is running with the expected network configuration.
+- Old ROS 2 daemon state has been stopped with `ros2 daemon stop`.
+
+### References
+
+- [ros2/rmw_zenoh](https://github.com/ros2/rmw_zenoh)
+- [rmw_zenoh design document](https://github.com/ros2/rmw_zenoh/blob/rolling/docs/design.md)
+- [Zenoh overview](https://zenoh.io/docs/overview/what-is-zenoh/)
+- [Zenoh website](https://zenoh.io/)
+
+</SectionCard>
