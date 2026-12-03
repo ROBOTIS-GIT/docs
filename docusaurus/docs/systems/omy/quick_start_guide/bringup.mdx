@@ -14,7 +14,8 @@ Use the **System** page in [Cyclo Manager](/docs/software/cyclo/cyclo_manager) t
 From this page, you can bring up the Zenoh daemon, OMY robot services, and related processes while checking logs and ROS 2 status from the browser.  
 In OMY SBC, there is no cyclo intelligence container, so cyclo intelligence server button is not available.
 
-![System Page](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/system_page.png)
+{/* 2026-12-03 (user OK): the official System page picture that stood here was removed. Steps 3 and 5 show the same
+    page in their clips, at the moment it is used, and here it came before 1. Connect to the Network. */}
 
 <SectionCard>
 
@@ -174,6 +175,13 @@ ros2 launch open_manipulator_bringup omy_3m_pack.launch.py
 
 Select the OMY profile to bring up and click the **Robot Bringup** button.
 The launch parameters are set to default values. You can change them by clicking the **Parameter Setup** button.
+
+{/* 2026-12-03 (user OK): said in the text, not only in the emergency stop box and in the alt text of the clip. The Robot
+    box runs omy_f3m_follower_ai.launch.py (s6 service open_manipulator_bringup), whose use_sim and use_mock_hardware
+    are false. With the default arguments (init_position true, initial_positions.yaml: home, then ready) the office
+    OMY went straight up, then to the ready pose (12-01). */}
+
+The real arm moves now: it goes to its home pose (straight up), then to its ready pose. The 3D view shows the pose of the real arm.
 
 {/* Added GIF (official close-up below is kept): real Chrome capture of Cyclo Manager 1.2.1 on an OMY, 2026-12-01,
     System → gear icon (launch arguments, defaults kept) → Close → ▶ in the Robot box → green light; the 3D view shows
