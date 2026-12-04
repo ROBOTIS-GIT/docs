@@ -39,13 +39,32 @@ conda activate flowhmr
 pip install -r requirements.txt -r tools/web/requirements.txt
 ```
 
-Check that PyTorch can use the GPU:
+:::info[Blackwell GPUs — RTX 50 series]
+For Blackwell GPUs such as the RTX 5090, run the following command after installing the requirements above:
 
 ```bash
-python -c "import torch, ultralytics; print(torch.__version__, torch.cuda.is_available())"
+python -m pip install torch==2.7.1+cu128 torchvision==0.22.1+cu128 \
+  --index-url https://download.pytorch.org/whl/cu128
 ```
 
-Expected: `2.5.1+cu118 True`. If it prints `False`, resolve GPU access before continuing.
+:::
+
+Check the installed versions and GPU operation:
+
+```bash
+python - <<'PY'
+import torch, torchvision
+
+print(torch.__version__, torchvision.__version__)
+print((torch.ones(4, device="cuda") + 1).cpu())
+PY
+```
+
+The installed versions are printed first. A successful GPU test ends with:
+
+```text
+tensor([2., 2., 2., 2.])
+```
 
 #### Default detector and camera
 
@@ -71,6 +90,24 @@ python tools/setup_pi4_camera.py
 huggingface-cli download yyfz233/Pi4 model.safetensors --local-dir ckpts/pi4
 huggingface-cli download facebook/sam-3d-body-dinov3 --local-dir ckpts/sam-3d-body-dinov3
 ```
+
+#### Optional post-processing
+
+If the reconstructed feet float or slide, try the bundled RGBMocap correction. It adjusts floor contact and body pose using flat-ground defaults; results depend on the motion. Correction is **off by default** in both CLI and web runs.
+
+Install a C++17 compiler and CMake ≥ 3.15, then the correction packages. On Ubuntu:
+
+```bash
+conda activate flowhmr
+cd "$HOME/k1-motion/FlowHMR"
+sudo apt update
+sudo apt install -y build-essential cmake
+python -m pip install pybind11==2.11.1
+python -m pip install --no-build-isolation --no-deps ./third_party/KimodoMotionCorrection
+python -m pip install --no-build-isolation --no-deps ./third_party/RGBMocapCorrection
+```
+
+See the [official post-processing setup](https://github.com/flowhmr/flowhmr/blob/main/docs/install.md#optional-post-processing) for offline build requirements. Enable correction when running CLI or web inference as described below.
 
 ### Data
 
@@ -137,7 +174,7 @@ pip install pycolmap==3.12.6
 python run_v2m_demo_generation.py assets/example/example.mp4 --camera simplevo
 ```
 
-For optional post-processing, alternative backends, and FBX export, see the [official installation guide](https://github.com/flowhmr/flowhmr/blob/main/docs/install.md).
+For alternative backends and FBX export, see the [official installation guide](https://github.com/flowhmr/flowhmr/blob/main/docs/install.md).
 
 ## 2. Command-Line Inference
 
@@ -150,6 +187,23 @@ python run_v2m_demo_generation.py /path/to/your_video.mp4
 ```
 
 For a fixed-camera video, add `--static_camera`. If you used SimpleVO in the installation check, add `--camera simplevo`.
+
+After installing the [optional post-processing](#optional-post-processing), add `--postprocess`:
+
+```bash
+python run_v2m_demo_generation.py /path/to/your_video.mp4 --postprocess
+```
+
+:::info[What post-processing does]
+
+- **Floor height:** estimated automatically.
+- **Contact detection:** identifies when each foot is in contact with the ground and should be locked or released.
+- **Foot locking:** holds feet in place during detected ground contact to reduce sliding.
+- **Pose correction:** adjusts pelvis position and leg joints to reduce floating and improve contact.
+
+**Defaults:** flat ground · hand locking off.
+
+:::
 
 ### Output
 
@@ -191,6 +245,8 @@ python app.py --port 8080 --device cuda:0
 3. Start reconstruction. When detection pauses for a choice, select and confirm the person to reconstruct.
 4. Wait for reconstruction to finish, then play the video and reconstructed motion in the viewer.
 
+After installing the [optional post-processing](#optional-post-processing), enable **Settings → Post-processing** before starting reconstruction. To correct an existing result, enable it and re-run the job.
+
 Web results are saved separately as `output/web_jobs/<job_id>/motion.npz`. If you used SimpleVO in the installation check, select **Settings → Camera → SimpleVO** before starting. See the [official web guide](https://github.com/flowhmr/flowhmr/blob/main/docs/web_demo.md) for other settings.
 
 For K1 retargeting, one option is [UMR](/docs/systems/aisapiens/motion_generation_retargeting/umr), which accepts the generated SMPL-H motion NPZ.
@@ -199,5 +255,12 @@ For K1 retargeting, one option is [UMR](/docs/systems/aisapiens/motion_generatio
 
 This page is an independent integration guide based on the [official FlowHMR project and documentation](https://github.com/flowhmr/flowhmr).
 
-- FlowHMR code is released under [Apache-2.0](https://github.com/flowhmr/flowhmr/blob/main/LICENSE). Its model weights have a [separate license](https://huggingface.co/fafsaf1/flowhmr-0.46B/blob/main/LICENSE), limited to non-commercial educational, research, and non-profit use.
-- Third-party models and assets, including SMPL-H and SAM 3D Body, remain subject to their own licenses and access terms.
+### Third-Party Software and Model Licensing
+
+This guide describes how to install and run FlowHMR locally. Users obtain the software, model weights, and other assets from the sources listed in the installation instructions and must comply with the applicable licenses and access terms.
+
+ROBOTIS does not redistribute the Ultralytics YOLO software or model weights through this guide. The `ultralytics` package and the YOLO26m weights referenced here are available under AGPL-3.0. See the [Ultralytics software license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) and the [YOLO26 model card](https://huggingface.co/Ultralytics/YOLO26).
+
+The [FlowHMR source code](https://github.com/flowhmr/flowhmr/blob/main/LICENSE) is available under Apache-2.0. The [FlowHMR model weights](https://huggingface.co/fafsaf1/flowhmr-0.46B/blob/main/LICENSE) are licensed separately for non-commercial educational, research, and non-profit use only.
+
+The [Pi4 model weights](https://huggingface.co/yyfz233/Pi4) are licensed under CC BY-NC 4.0. Review the applicable terms for the [SMPL-H body model](https://mano.is.tue.mpg.de/license.html), the [SAM 3D Body model and its access requirements](https://huggingface.co/facebook/sam-3d-body-dinov3), and the [joint regressor obtained from GVHMR](https://github.com/zju3dv/GVHMR/blob/main/hmr4d/utils/body_model/smpl_neutral_J_regressor.pt). Before using this workflow for a commercial purpose, confirm that each required component permits your intended use.

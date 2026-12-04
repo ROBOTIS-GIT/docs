@@ -21,7 +21,7 @@ Use `humanoid_retarget_robotis_ai_sapiens_k1_example.json` for ROBOTIS AI Sapien
 ## Prerequisites
 
 - Git, conda, and Python 3.12 for UMR.
-- A compatible NVIDIA GPU and driver for the documented PyTorch 2.4.1 CUDA 12.1 environment.
+- An NVIDIA GPU and driver compatible with the PyTorch CUDA build installed below.
 - The AI Sapiens K1 MJCF and meshes from the [robot-description repository](https://github.com/ROBOTIS-GIT/ai_sapiens).
 - Motion data and body-model assets for **your selected input source**; see step 3. FlowHMR is required only for the FlowHMR path.
 - A graphical display for optional MuJoCo playback. Retargeting can run without it using `--skip-view`.
@@ -51,6 +51,33 @@ conda create -n umr python=3.12 pip -y
 conda activate umr
 python -m pip install --index-url https://download.pytorch.org/whl/cu121 torch==2.4.1
 python -m pip install -r requirements-umr.txt
+```
+
+:::info[Blackwell GPUs — RTX 50 series]
+For Blackwell GPUs such as the RTX 5090, run the following command in the `umr` environment after installing the requirements above:
+
+```bash
+python -m pip install torch==2.7.1+cu128 \
+  --index-url https://download.pytorch.org/whl/cu128
+```
+
+:::
+
+Check the installed version and GPU operation:
+
+```bash
+python - <<'PY'
+import torch
+
+print(torch.__version__)
+print((torch.ones(4, device="cuda") + 1).cpu())
+PY
+```
+
+The installed version is printed first. A successful GPU test ends with:
+
+```text
+tensor([2., 2., 2., 2.])
 ```
 
 :::info
