@@ -1,0 +1,489 @@
+---
+title: "AI Worker x NVIDIA GR00T N1.7: Learning Screw Fastening with RL Tokens"
+description: "How a frozen vision-language-action model, a learned RL Token, and a compact RL actor–critic form a training pipeline for bimanual screw fastening."
+slug: ai-worker-gr00t-rl-training
+date: 2026-11-26
+tags: [ai-worker]
+image: /img/systems/aiworker/resources/technical_story/gr00t_rl_training/robot_scene.png
+toc_max_heading_level: 3
+---
+
+Vision-language-action (VLA) models can perform a broad range of robotic tasks, but they often fall short of the reliability that contact-rich manipulation demands. Reinforcement learning (RL) can close this gap, yet both common routes are costly: training in simulation requires accurate models of the robot, tools, and contact dynamics that take substantial effort to build and validate, while fine-tuning the full VLA with RL on a real robot is slow and computationally expensive. We instead keep a pretrained VLA, NVIDIA GR00T N1.7, frozen and train only a compact RL policy on top of it, following the RL Token approach: a learned token compresses the VLA's internal representation, and a small actor–critic uses this token, the robot state, and the VLA's proposed action chunk to refine the actions. Both data collection and training run on board: the policy is trained on the robot's NVIDIA Orin from experience collected on the physical robot, without a task-specific simulator. On bimanual screw fastening with AI Worker, the success rate rises from approximately 10% with GR00T N1.7 alone to 60.4% (29 of 48 trials).
+
+{/* truncate */}
+
+<style>{`
+.groot-story-table {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.groot-story-table > table {
+  display: table !important;
+  width: 100% !important;
+  max-width: 100%;
+  margin: 0 !important;
+  table-layout: auto;
+  box-sizing: border-box;
+}
+.groot-story-table th,
+.groot-story-table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.groot-story-table--terms th:first-child,
+.groot-story-table--terms td:first-child {
+  width: 28%;
+}
+.groot-figure-caption,
+.groot-table-caption {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5c7180;
+  text-align: left;
+}
+.groot-figure-caption { margin: 8px 0 0; }
+.groot-table-caption { margin: 0 0 8px; }
+`}</style>
+
+### Full Demo
+
+<video controls playsInline preload="metadata" width={944} height={720} poster="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/robot_front.png?v=3" style={{display: 'block', width: '100%', height: 'auto', aspectRatio: '59 / 45', objectFit: 'cover', borderRadius: '8px', margin: '20px 0'}}>
+  <source src="/videos/technical-story/ai-worker-gr00t-rl-training/full_task.mp4?v=3" type="video/mp4" />
+  Your browser does not support embedded video.
+</video>
+
+**Task instruction**
+
+> Pick up the right Dynamixel motor and fasten the screw using a power drill.
+
+**Evaluation:** 48 trials · 29 successes · 19 failures · **60.4% success** (approximately 10% with GR00T N1.7 alone). Mean contact-to-withdrawal time: **approximately 4.1 s**, measured across successful attempts.
+
+<details>
+<summary>Overview and contact close-up</summary>
+
+<video controls playsInline preload="metadata" poster="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/contact_photo.png" style={{width: '100%', borderRadius: '8px', margin: '16px 0'}}>
+  <source src="/videos/technical-story/ai-worker-gr00t-rl-training/overview.mp4" type="video/mp4" />
+  <track kind="subtitles" src="/videos/technical-story/ai-worker-gr00t-rl-training/overview.en.vtt" srcLang="en" label="English" />
+</video>
+
+The overview includes Before/After and contact views. Playback-speed labels apply to this overview; engagement times use original real-time footage.
+
+</details>
+
+---
+
+## 1. Task Setup
+
+In this task, AI Worker holds a DYNAMIXEL motor in one hand and a power drill in the other, and uses the drill to fasten a screw on the motor. Fastening succeeds only if the motor stays steady and the drill's driver bit stays aligned with the screw throughout driving. Because the pose of the driver relative to the screw depends on both grasps, small errors in either grasp add up at the point of contact.
+
+<figure id="figure-1" style={{margin: '24px 0'}}>
+  <img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/robot_scene.png" alt="AI Worker holding a DYNAMIXEL motor in one hand and a power drill in the other" style={{width: '100%', borderRadius: '8px'}} />
+  <figcaption className="groot-figure-caption"><strong>Figure 1. Bimanual Fastening Setup.</strong> One arm holds the motor steady while the other operates the drill.</figcaption>
+</figure>
+
+<h3 id="task-sequence">Task sequence</h3>
+
+<ol aria-label="Task sequence" style={{margin: '12px 0 20px', paddingLeft: '24px', lineHeight: 1.6}}>
+  <li style={{margin: 0, padding: '4px 0 4px 6px'}}>Pick up the motor and hold it steady.</li>
+  <li style={{margin: 0, padding: '4px 0 4px 6px'}}>Grasp the power drill.</li>
+  <li style={{margin: 0, padding: '4px 0 4px 6px'}}>Align the driver bit with the screw.</li>
+  <li style={{margin: 0, padding: '4px 0 4px 6px'}}>Drive the screw while keeping the bit engaged.</li>
+  <li style={{margin: 0, padding: '4px 0 4px 6px'}}>Withdraw the drill from the screw.</li>
+</ol>
+
+<figure id="figure-2" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/contact_task.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/contact_task.svg" alt="Five task phases from motor pickup and drill grasp to alignment, fastening, and withdrawal, with conceptual contact geometry" style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 2. Screw-Fastening Sequence.</strong> The task proceeds from motor pickup and drill grasp to alignment, fastening, and withdrawal.</figcaption>
+</figure>
+
+---
+
+## 2. System Architecture
+
+We use [NVIDIA GR00T N1.7](https://github.com/NVIDIA/Isaac-GR00T) as a frozen VLA backbone; the GR00T family couples vision-language understanding with action generation. <sup><a href="#ref-groot" aria-label="Reference 1: GR00T N1">[1]</a></sup> On top of this backbone, we build on RL Token (RLT), which attaches a compact actor–critic to a frozen VLA through a single learned token. <sup><a href="#ref-rlt" aria-label="Reference 2: RL Token">[2]</a></sup> Model inference, training, robot-experience recording, and replay preparation all run through `cyclo_intelligence`.
+
+<h3 id="inputs-and-action-prediction">Inputs and action prediction</h3>
+
+- **Vision:** head, left-wrist, and right-wrist RGB images.
+- **Language:** the fastening instruction.
+- **State:** 16 channels covering both arms and their grippers.
+
+<figure id="figure-3" style={{margin: '24px 0'}}>
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', margin: '20px 0'}}>
+  <div style={{margin: 0}}><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/head_observation.png" alt="Original recorded head-camera view of the work area" style={{width: '100%', height: '230px', objectFit: 'contain', background: '#f3f6f8', borderRadius: '8px'}} /><p style={{fontSize: '14px', textAlign: 'center'}}>Head: scene context</p></div>
+  <div style={{margin: 0}}><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/left_wrist_observation.png" alt="Original recorded left-wrist view near screw contact" style={{width: '100%', height: '230px', objectFit: 'contain', background: '#f3f6f8', borderRadius: '8px'}} /><p style={{fontSize: '14px', textAlign: 'center'}}>Left wrist: contact region</p></div>
+  <div style={{margin: 0}}><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/right_wrist_observation_mosaic.png" alt="Right-wrist view of the drill grasp with the background face anonymized" style={{width: '100%', height: '230px', objectFit: 'contain', background: '#f3f6f8', borderRadius: '8px'}} /><p style={{fontSize: '14px', textAlign: 'center'}}>Right wrist: tool grasp</p></div>
+</div>
+<figcaption className="groot-figure-caption"><strong>Figure 3. Camera Observations.</strong> Head and wrist views provide scene, contact, and grasp information.</figcaption>
+</figure>
+
+At action chunk step $t$, the input $O_t$ consists of the three camera images and the language instruction. GR00T's vision-language model (VLM) encodes $O_t$ into contextualized image and language features $\hat O_t$. <sup><a href="#ref-groot" aria-label="Reference 1: GR00T N1">[1]</a></sup> The RL Token encoder $\Pi_\phi$ takes selected features from $\hat O_t$ (Section 4.1) and compresses them into a single token $z_t$.
+
+In parallel, GR00T's action head combines the same VLM features with the robot state to generate the VLA action chunk $A_t$. The RL Token encoder sees only VLM features; it does not receive actions.
+
+The RL action policy $\pi_\theta$ takes the RL Token $z_t$, the robot state $s_t$, and the VLA action chunk $A_t$, and predicts a full RL action chunk $\hat A_t$. It is an MLP (the Action MLP) with two 256-unit ReLU hidden layers. The VLA chunk serves as a reference, but the policy outputs all ten steps itself rather than a residual correction. At inference, $\hat A_t$ is the policy's mean output.
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+z_t=\Pi_\phi(\hat O_t),\qquad
+\hat A_t=\pi_\theta(z_t,s_t,A_t),\qquad
+\hat A_t\in\mathbb R^{10\times16}.
+$$
+
+</div>
+
+GR00T stays frozen throughout. The RL Token encoder is first trained by feature reconstruction and then frozen while the RL action policy and critics are trained. The critics are used only during training to estimate action values; inference needs only GR00T, the encoder, and the policy.
+
+At inference, we use Training-Time Real-Time Chunking (TT-RTC): each new action chunk is conditioned on the prefix of actions already committed for execution, which keeps consecutive chunks continuous without inference-time inpainting. <sup><a href="#ref-tt-rtc" aria-label="Reference 3: Training-Time RTC">[3]</a></sup>
+
+<figure id="figure-4" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/inference_pipeline.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/inference_pipeline.svg" alt="VLM features O-hat feed the RL Token encoder Pi and the GR00T action head; the RL action policy pi combines the token, state, and VLA action A to predict the RL action chunk A-hat" style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 4. VLA and RL Action Architecture.</strong> VLM features feed two parallel branches: the RL Token encoder and the GR00T action head.</figcaption>
+</figure>
+
+<div className="groot-story-table groot-story-table--terms">
+
+<p className="groot-table-caption" id="table-1"><strong>Table 1. Model Notation.</strong> Symbols used for observations, actions, and learned modules.</p>
+
+| Symbol | Meaning |
+|---|---|
+| $t$ | Action chunk step |
+| $O_t$ | Image and language inputs at action chunk step $t$ |
+| $\hat O_t$ | VLM representation of the image and language inputs |
+| $\Pi_\phi$ | RL Token encoder, parameterized by $\phi$ |
+| $z_t$ | Single RL Token produced by the encoder |
+| $s_t$ | Current 16-channel robot state |
+| $A_t$ | VLA action chunk from GR00T |
+| $\pi_\theta$ | RL action policy, parameterized by $\theta$ |
+| $\hat A_t$ | RL action chunk predicted by the RL action policy |
+| $A^{\mathrm{data}}_{t}$ | Recorded action chunk from the dataset, used in the training objectives |
+| $Q_{\omega_i}$ | Critic $i$, which estimates discounted return for a state and action chunk |
+| $Q_{\bar\omega_i}$ | Target critic $i$, a Polyak-averaged copy of $Q_{\omega_i}$ used in Bellman targets |
+
+</div>
+
+The index $t$ counts action chunk steps, and $k$ indexes the ten action slots within a chunk, each with 16 action channels. The hat on $\hat O_t$ marks the VLM representation of $O_t$; the hat on $\hat A_t$ marks the RL action, distinguishing it from the VLA action $A_t$. Finally, $A^{\mathrm{data}}_{t}$ denotes the recorded action chunk, not a model output.
+
+
+---
+
+## 3. Dataset
+
+Robot executions are recorded as episodes in the LeRobot dataset format. Each episode stores the camera images, robot states, executed commands, and task instruction; actions are recorded at **15 Hz**.
+
+<div className="groot-story-table">
+
+<p className="groot-table-caption" id="table-2"><strong>Table 2. Dataset Contents.</strong> Recorded data labels and their dimensions or values.</p>
+
+| Data label | Dimension or value |
+|---|---|
+| Camera images | 3 RGB views: head, left wrist, and right wrist |
+| Robot state | 16 values: 7 arm joints + 1 gripper per side |
+| Commanded action | 16 values per time step; final commands sent to the robot |
+| Training action chunk | 10 steps × 16 channels = 160 values |
+| Task instruction | Text: “Pick up the right Dynamixel motor and fasten the screw using a power drill.” |
+| Action source | Human / VLA / MLP (the controller that produced each command) |
+| Episode outcome | Success / Failure |
+| Recording metadata | Checkpoint, encoder, codec, and dataset identifiers |
+
+</div>
+
+**Success criterion:** an episode succeeds only when fastening is completed; reaching the screw without completing fastening counts as a failure.
+
+<h3 id="bimanual-observation-and-action-schema">Bimanual observation and action schema</h3>
+
+Each observation contains the three RGB views, the task instruction, and **16 robot-state channels**: **seven arm joints and one gripper on each side**. Actions use the same 16-channel layout, so a ten-step chunk contains **160 values**. The head, lift, and mobile base are not part of the learned action vector.
+
+<figure id="figure-5" style={{margin: '24px 0'}}>
+  <img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/action_schema.svg" alt="Sixteen learned channels: seven arm joints and one gripper on each side" style={{width: '100%'}} />
+  <figcaption className="groot-figure-caption"><strong>Figure 5. Bimanual Action Schema.</strong> Each ten-step chunk contains 16 joint and gripper channels per step.</figcaption>
+</figure>
+
+Camera order, state and action channel order, units, and codecs are kept identical across recordings, replay data, model checkpoints, and the runtime, so that training targets and deployed actions refer to the same joints and grippers.
+
+---
+
+## 4. On-board Training
+
+Our on-board training pipeline is based on RL Token (RLT), and all training runs on the robot's NVIDIA Orin. <sup><a href="#ref-rlt" aria-label="Reference 2: RL Token">[2]</a></sup> Training proceeds in four stages: we train the RL Token encoder, warm up the RL action policy, warm up the critics, and then improve the policy with reinforcement learning on recorded robot experience. GR00T stays frozen throughout.
+
+<div className="groot-story-table">
+
+<p className="groot-table-caption" id="table-3"><strong>Table 3. Training Stages.</strong> Training signals, updated modules, and outputs for the four stages.</p>
+
+| Stage | Training signal | Updated modules | Output |
+|---|---|---|---|
+| 1. RL Token | Frozen-feature reconstruction | Encoder; training-only decoder and reconstruction head | Compact representation encoder |
+| 2. Actor warmup | Eligible human actions | Action MLP | Initialized action policy |
+| 3. Critic warmup | Recorded transitions and outcomes | Twin critics | Initialized value estimates |
+| 4. RL training | Critic values and successful-action constraint | Actor and twin critics | Updated action policy |
+
+</div>
+
+<figure id="figure-6" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/training_phases.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/training_phases.svg" alt="Four-stage matrix marking frozen GR00T and encoder boundaries and trainable reconstruction, actor, and critic modules" style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 6. Training Stages and Updated Modules.</strong> The matrix shows which modules are frozen or trained at each stage.</figcaption>
+</figure>
+
+1. **RL Token training:** train the encoder, decoder, and reconstruction head on frozen GR00T features, then keep only the encoder.
+2. **Actor warmup:** fit the RL action policy to eligible human actions.
+3. **Critic warmup:** train the twin critics on recorded transitions and outcomes with the policy held fixed.
+4. **RL training:** update the RL action policy and the twin critics together.
+
+---
+
+### 4.1. RL Token Training
+
+**Goal:** compress frozen vision-language features into one token.
+
+The token gives the RL action policy and critics a compact interface to GR00T's representation. Training it by reconstruction makes the token retain the information in those features before any task outcome is used for action learning. <sup><a href="#ref-rlt" aria-label="Reference 2: RL Token">[2]</a></sup>
+
+#### Training procedure
+
+1. Select the valid frozen features (by default, the contextualized image and language tokens).
+2. Add positional encodings and encode the sequence with a Transformer, using a learned readout token to produce $z$.
+3. Reconstruct the selected features from $z$ with an autoregressive decoder trained with teacher forcing.
+4. Update the encoder, decoder, and reconstruction head jointly; keep only the encoder for action learning.
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+z=\Pi_\phi(\hat O),\qquad
+\tilde O^{(i)}=D_\psi\big(z,\hat O^{(1:i-1)}\big),
+$$
+
+$$
+L_{\mathrm{repr}}=\frac1N\sum_{b=1}^{N}\sum_i
+m^{(i)}_{b}\big\|\tilde O^{(i)}_{b}-\hat O^{(i)}_{b}\big\|_2^2.
+$$
+
+</div>
+
+<div className="groot-story-table groot-story-table--terms">
+
+<p className="groot-table-caption" id="table-4"><strong>Table 4. Representation-Learning Terms.</strong> Notation for feature reconstruction and its loss.</p>
+
+| Term | Definition |
+|---|---|
+| $\hat O$ | Frozen VLM representation; gradients do not propagate into GR00T |
+| $\tilde O$ | Decoder reconstruction of the VLM representation |
+| $z$ | Encoded RL Token |
+| $D_\psi$ | Training-only decoder and reconstruction head, parameterized by $\psi$ |
+| $\hat O^{(1:i-1)}$ | Ground-truth feature sequence from position 1 through $i-1$, supplied to the decoder when reconstructing feature $i$ |
+| $m^{(i)}_{b}$ | Valid-token mask; excludes padded or invalid features |
+| $N$ | Batch size |
+
+</div>
+
+Here, the superscript $(i)$ indexes feature tokens and the subscript $b$ indexes batch samples; the action chunk step $t$ is omitted. The first feature is reconstructed from $z$ alone. The loss sums feature errors within each sample and averages over the batch, and it needs only observations, not task-outcome labels.
+
+<figure id="figure-7" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/representation_learning.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/representation_learning.svg" alt="Frozen GR00T features flow through an encoder into one RL Token; a training-only decoder reconstructs the features for the reconstruction loss" style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 7. RL Token Training.</strong> The encoder is trained through feature reconstruction; the decoder and reconstruction head are then discarded.</figcaption>
+</figure>
+
+
+---
+
+### 4.2. Actor Warmup
+
+**Goal:** initialize the Action MLP from recorded human behavior.
+
+The RL action policy is trained to reproduce the actions the operator executed, with the GR00T action chunk as an additional input. This keeps useful corrections: when the operator fixes a misaligned approach, the recorded correction becomes the supervised target.
+
+#### Supervised objective
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+L_{\mathrm{BC}}=
+\frac{\sum_{b,k}h_{bk}\|\pi_\theta(z_b,s_b,A_b)_k-A^{\mathrm{data}}_{bk}\|_2^2}
+{16\sum_{b,k}h_{bk}}.
+$$
+
+</div>
+
+- **Inputs:** RL Token, robot state, and VLA action chunk.
+- **Target:** the recorded action chunk $A^{\mathrm{data}}_{t}$; in the loss, $b$ indexes sampled chunks and $k$ their action slots.
+- **Mask:** $h_{bk}=1$ for eligible human-command slots, applied to all 16 channels.
+- **Updated module:** RL action policy only; GR00T and the encoder remain frozen.
+
+Only successful human demonstrations are used at this stage. Successful VLA/MLP rollouts are not treated as human demonstrations here; they enter later as successful rows in RL training (Section 4.4).
+
+
+---
+
+### 4.3. Critic Warmup
+
+**Goal:** learn discounted-return estimates from successful and failed executions, with the initialized RL action policy held fixed.
+
+#### Reward and discount
+
+<div className="groot-story-table">
+
+<p className="groot-table-caption" id="table-5"><strong>Table 5. Reward and Discount Settings.</strong> Critic targets come from sparse terminal outcomes and temporal discounting.</p>
+
+| Setting | Value / interpretation |
+|---|---|
+| Terminal success reward | $+1$ |
+| Terminal failure reward | $0$ |
+| Intermediate reward | $0$ |
+| Per-action-step discount | $\gamma=0.99$ |
+| Ten-step chunk discount | $\gamma^{10}\approx0.904$ |
+| Critic value | Discounted return; not a calibrated success probability |
+
+</div>
+
+Successful and failed episodes together teach the critics which action sequences lead to completion. Because of discounting, the critics also favor earlier completion, so a lower value can reflect either a higher failure risk or a slower completion. The reward contains no dense alignment or torque terms.
+
+#### Bellman target
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+y_t=G_t+\beta_t\min_{i\in\{1,2\}}Q_{\bar\omega_i}(z_{t+1},s_{t+1},\hat A_{t+1}+\sigma\epsilon'),
+$$
+
+$$
+L_Q=\mathbb E\!\left[\sum_{i=1}^{2}
+\left(Q_{\omega_i}(z_t,s_t,A^{\mathrm{data}}_{t})-y_t\right)^2\right].
+$$
+
+</div>
+
+Each critic evaluates the recorded action chunk $A^{\mathrm{data}}_{t}$. The chunk reward $G_t=\sum_{k=1}^{10}\gamma^{k-1}r_{t,k}$ accumulates the discounted per-slot rewards $r_{t,k}$, and $\beta_t=\gamma^{10}$ discounts the next chunk; terminal transitions use $\beta_t=0$. At the next action chunk step $t+1$, the current RL action policy predicts $\hat A_{t+1}$, and Gaussian noise $\sigma\epsilon'$, with fixed scale $\sigma$ and $\epsilon'\sim\mathcal N(0,I)$, is added before the target critics evaluate it.
+
+Transitions come from recorded episodes, but the target is not computed from recorded data alone: it bootstraps from the target critics evaluated at the current RL action policy's next action. The critics therefore estimate the return of taking the recorded chunk and then following the current RL action policy.
+
+Taking the minimum over the two target critics limits overestimation in the backup, following the off-policy action-chunk value learning of RLT. <sup><a href="#ref-rlt" aria-label="Reference 2: RL Token">[2]</a></sup>
+
+---
+
+### 4.4. On-board RL
+
+**Goal:** improve the RL action policy with the learned values while keeping it close to successful recorded behavior.
+
+#### Actor objective
+
+The policy update follows the value-learning design of RLT and adapts its behavior regularization. <sup><a href="#ref-rlt" aria-label="Reference 2: RL Token">[2]</a></sup> RLT anchors the actor to the VLA reference action, whereas this implementation anchors it to successful recorded actions. Successful rows include human demonstrations and successful VLA/MLP rollouts collected during earlier rounds; failed rollouts are retained for value learning.
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+\hat A_t=\pi_\theta(z_t,s_t,A^{\mathrm{drop}}_t),\qquad
+\epsilon\sim\mathcal N(0,I),
+$$
+
+$$
+L_\pi=-\mathbb E[Q_{\mathrm{policy}}(z_t,s_t,\hat A_t+\sigma\epsilon)]
++\lambda\,\mathbb E\!\left[
+\mathbf1_{\mathrm{success}}\sum_{k,j}
+\left(\hat A_{t,kj}-A^{\mathrm{data}}_{t,kj}\right)^2
+\right].
+$$
+
+</div>
+
+<div className="groot-story-table groot-story-table--terms">
+
+<p className="groot-table-caption" id="table-6"><strong>Table 6. RL Policy Objective.</strong> Value maximization is constrained by successful recorded actions.</p>
+
+| Term | Role |
+|---|---|
+| Sampled RL action $\hat A_t+\sigma\epsilon$ | RL action policy output plus fixed-scale Gaussian noise during updates |
+| $Q_{\mathrm{policy}}$ | Critic used in the actor objective: $Q_{\omega_1}$ by default, or $\min_i Q_{\omega_i}$ as an option |
+| Value objective | Prefer chunks with higher estimated return |
+| Successful-action constraint | Keep the policy mean close to successful recorded chunks |
+| Failure rows | Contribute to value learning and to the value term of the actor objective; no imitation penalty |
+
+</div>
+
+The value term can push the RL action policy away from recorded actions; the successful-action constraint keeps this update close to behavior that actually completed the task, while failed episodes still inform the value estimates.
+
+**Q aggregation:** the actor objective uses $Q_{\mathrm{policy}}$ (Table 6), whereas Bellman targets always use the minimum of the two target critics.
+
+<figure id="figure-8" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/learning_objectives.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/learning_objectives.svg" alt="Three action-learning stages: imitate human actions, learn values from successes and failures, then improve the actor using values and successful actions" style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 8. Action-Learning Objectives.</strong> Imitation, value learning, and policy improvement use different training signals.</figcaption>
+</figure>
+
+#### Reference dropout and target updates
+
+- **Input dropout:** $A^{\mathrm{drop}}_t$ is the VLA action chunk $A_t$ after reference dropout; the policy output is still $\hat A_t$.
+- **Non-success rows:** reference dropout may replace the reference input with zeros. The VLA reference on these rows may be the proposal that led to failure; dropping it prevents the actor from copying that proposal and leaves the value term to drive the update.
+- **Success rows:** retain the reference so that the supervised anchor is learned with the same inputs available at inference. Dropout is applied only during training.
+- **Update schedule:** two critic updates per actor update by default.
+- **Target critics:** apply Polyak averaging with coefficient $\tau$ after an actor update.
+
+<div style={{maxWidth: '100%', overflowX: 'auto'}}>
+
+$$
+\bar\omega_i\leftarrow(1-\tau)\bar\omega_i+\tau\omega_i,\qquad i\in\{1,2\}.
+$$
+
+</div>
+
+---
+
+#### RL Pipeline
+
+Each round turns robot experience into an updated policy: collect executions, prepare replay, update the actor and critics, and evaluate the candidate before the next round.
+
+<figure id="figure-9" style={{margin: '24px 0'}}>
+  <a href="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/verified_replay_loop.svg" target="_blank" rel="noopener noreferrer"><img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/verified_replay_loop.svg" alt="Four-stage RL pipeline in one reading direction: collect executions, prepare replay by verifying and combining data, update the actor and critics, and evaluate the candidate. A return arrow sends the selected policy to the next collection round." style={{width: '100%'}} /></a>
+  <figcaption className="groot-figure-caption"><strong>Figure 9. RL Pipeline.</strong> Robot executions feed replay, policy updates, and evaluation.</figcaption>
+</figure>
+
+1. **Collect:** run the current policy (the checkpoint selected in the previous round) and record final commands with Success/Failure labels.
+2. **Prepare replay:** verify the recorded commands, the policy that produced them, and the outcomes, then add the verified successes and failures to the existing replay.
+3. **Update policy:** resume from the current actor and critics, train on the combined replay, and save a new checkpoint.
+4. **Evaluate:** measure task success on the robot and compare with previous checkpoints to select the policy for the next round.
+
+**Training schedule:** data collection and policy updates alternate in rounds. The robot collects experience with a fixed policy; the actor and critics are then updated off-policy on all accumulated replay, so each round reuses previously recorded data. Policy updates run between collection rounds, not concurrently with robot interaction.
+
+---
+
+## 5. Evaluation Results
+
+<figure id="figure-10" style={{margin: '24px 0'}}>
+  <img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/contact_photo.png" alt="Original close-up of driver contact with the motor screw" style={{width: '100%', borderRadius: '8px'}} />
+  <figcaption className="groot-figure-caption"><strong>Figure 10. Driver-to-Screw Contact.</strong> Close-up of the driver bit engaging the screw during fastening.</figcaption>
+</figure>
+
+<h3 id="task-outcomes">Task outcomes</h3>
+
+<figure id="figure-11" style={{margin: '24px 0'}}>
+  <img src="/img/systems/aiworker/resources/technical_story/gr00t_rl_training/evaluation_results.svg" alt="48 attempts, 29 successes, 19 failures, 60.4 percent success, and about 4.1 seconds mean successful engagement" style={{width: '100%'}} />
+  <figcaption className="groot-figure-caption"><strong>Figure 11. Results of Bimanual Screw Fastening.</strong> 29 of 48 trials succeeded, with a mean engagement time of about 4.1 s in successful trials.</figcaption>
+</figure>
+
+<div className="groot-story-table">
+
+<p className="groot-table-caption" id="table-7"><strong>Table 7. Bimanual Screw-Fastening Results.</strong> Task outcomes and engagement time from the recorded evaluation.</p>
+
+| Measure | Result |
+|---|---:|
+| Trials | **48** |
+| Successful fastenings | **29** |
+| Failures | **19** |
+| Success rate (after RL training) | **60.4%** |
+| Success rate (GR00T N1.7 alone, before RL) | **Approximately 10%** |
+| Mean engagement time (successful trials) | <strong style={{whiteSpace: 'nowrap'}}>Approximately 4.1 s</strong> |
+
+</div>
+
+A trial counts as a success only when the robot completes the fastening; reaching the screw without completing it counts as a failure (Section 3). Under this criterion, the policy after RL training succeeded in 29 of 48 trials (60.4%), compared with approximately 10% for GR00T N1.7 alone.
+
+---
+
+## References
+
+<p id="ref-groot"><strong>[1]</strong> NVIDIA et al. (2025). <a href="https://arxiv.org/abs/2503.14734" target="_blank" rel="noopener noreferrer">GR00T N1: An Open Foundation Model for Generalist Humanoid Robots</a>. arXiv:2503.14734.</p>
+
+<p id="ref-rlt"><strong>[2]</strong> Charles Xu, Jost Tobias Springenberg, Michael Equi, Ali Amin, Adnan Esmail, Sergey Levine, and Liyiming Ke. (2026). <a href="https://www.pi.website/download/rlt.pdf" target="_blank" rel="noopener noreferrer">RL Token: Bootstrapping Online RL with Vision-Language-Action Models</a>. <a href="https://arxiv.org/abs/2604.23073" target="_blank" rel="noopener noreferrer">arXiv:2604.23073</a>.</p>
+
+<p id="ref-tt-rtc"><strong>[3]</strong> Kevin Black, Allen Z. Ren, Michael Equi, and Sergey Levine. (2025). <a href="https://arxiv.org/abs/2512.05964" target="_blank" rel="noopener noreferrer">Training-Time Action Conditioning for Efficient Real-Time Chunking</a>. arXiv:2512.05964.</p>
