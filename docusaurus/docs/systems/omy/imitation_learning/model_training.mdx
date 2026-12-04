@@ -1,8 +1,225 @@
 ---
-title: Model Training Guide
-description: Cyclo Intelligence model training guide for OMY.
+title: Training
+description: Train an ACT model on your OMY dataset with the NVIDIA graphics card in your PC.
 ---
 
-import CycloIntelligenceModelTraining from '../../_partials/cyclo_intelligence/model_training.mdx';
+import SectionCard from '@site/src/components/SectionCard';
 
-<CycloIntelligenceModelTraining />
+{/* Rewritten on 2026-12-01 in the OMX pattern. Sections 1 and 3 are copied from the OMX Training page. The command in
+    section 4 is the one run on 2026-12-01 for the OMY dataset (51 tries, 7,673 frames at 10 FPS). It differs from the
+    OMX command only in the names and in chunk_size / n_action_steps 30 (about 3 s at 10 FPS, close to the 3.3 s of
+    the OMX command: 50 at 15 FPS). Added on 2026-12-02 from that run: about 57 minutes for 60,000 steps on the
+    RTX 4090; Ctrl + C (meant as copy) stopped it once, and the resume command went on from checkpoint 040000. */}
+
+# Training
+
+Train ACT on your dataset. From this page on, the NVIDIA graphics card is needed, so check it first. Most of this page is waiting.
+
+Before starting, complete [Recording](/docs/systems/omy/imitation_learning/data_recording).
+
+<SectionCard>
+
+## 1. Check the Graphics Card
+
+In a terminal on your PC:
+
+```bash
+nvidia-smi
+docker info | grep -i runtimes
+```
+
+Look for these two lines: your NVIDIA card, and `nvidia` in the `Runtimes` list. Only the left part of the card's line is shown. Your words and numbers can be different.
+
+```text
+|   0  NVIDIA GeForce RTX 4090        Off |
+ Runtimes: runc io.containerd.runc.v2 nvidia
+```
+
+Both lines like this? Go on to the next section. If not, open the box below first.
+
+<details>
+  <summary>Only if the check shows <code>not found</code>, <code>failed</code>, or no <code>nvidia</code></summary>
+
+#### Install the graphics driver
+
+Do this if `nvidia-smi` says `not found` or `failed`. Use these steps from [Ubuntu's guide](https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/), not the command the terminal suggests. First bring Ubuntu up to date.
+
+```bash
+sudo apt update && sudo apt upgrade
+```
+
+If it asks `Do you want to continue? [Y/n]`, press **Enter**. Restart the PC. Then install the driver that fits your card.
+
+```bash
+sudo ubuntu-drivers install
+```
+
+Restart the PC again. Then do the check at the top of this section again.
+
+#### Let Docker use the card
+
+Do this if `nvidia` is not in the `Runtimes` line. It installs the NVIDIA Container Toolkit with the commands of [NVIDIA's guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html). Paste one box at a time, and wait until you can type again.
+
+```bash
+sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+   ca-certificates \
+   curl \
+   gnupg2
+```
+
+```bash
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
+  && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+```
+
+```bash
+sudo apt-get update
+sudo apt-get install -y nvidia-container-toolkit
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+```
+
+Then do the check at the top of this section again.
+
+</details>
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| `NVIDIA-SMI has failed` after installing the driver | Restart the PC once more. If it stays, see [Ubuntu's guide](https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/). |
+| `permission denied`, or no `Runtimes` line | Docker does not run without sudo yet. Do [Manage Docker as a non-root user](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) in Docker's guide. Then log out of Ubuntu and log in again. |
+| `Could not get lock` | Ubuntu is updating itself. Wait a few minutes, then paste the same lines again. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Stop the Arms
+
+The arms are not needed while the AI learns. You can leave them running, or stop them:
+
+1. Rest the handle of the leader on its holder
+2. Press **Ctrl + C** in Terminals 4, 3, 2 and 1
+
+The follower stays where it is: its brakes hold it.
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Start lerobot_server
+
+`lerobot_server` is the part of Cyclo Intelligence that trains the model and later runs it. It runs in its own container on your PC, next to the Cyclo Intelligence container. The Inference page shows it as **LeRobot Docker**.
+
+Open a new terminal on your PC with **Ctrl + Alt + T**, and paste. The first time, this builds `lerobot_server` on your PC. Many lines go by, and it takes a long while. Wait until you can type again.
+
+```bash
+cd ~/cyclo_intelligence
+./docker/container.sh start-lerobot
+```
+
+When you can type again, ask whether it is running.
+
+```bash
+docker ps --filter name=lerobot_server --format "{{.Names}}: {{.Status}}"
+```
+
+Look for `Up`. The time can be different.
+
+```text
+lerobot_server: Up 1 minute (healthy)
+```
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| `Error: initialize cyclo_brain/policy/lerobot submodules` | The LeRobot source is not downloaded. Paste the `git submodule` command of [1. Install Cyclo Intelligence](/docs/systems/omy/imitation_learning/setup#1-install-cyclo-intelligence) in Setup, then do this section again. |
+| A line that ends with `no space left on device` | The build needs more free disk. Free some, then do this section again. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Train
+
+In the same terminal, enter the `lerobot_server` container.
+
+```bash
+./docker/container.sh enter-lerobot
+```
+
+Then paste the training command. You do not need to change anything in it.
+
+```bash
+lerobot-train \
+  --dataset.repo_id=local/cube_to_box \
+  --dataset.root=/workspace/lerobot/Task_1_cube_to_box_MCAP_lerobot_v30 \
+  --policy.type=act \
+  --policy.chunk_size=30 \
+  --policy.n_action_steps=30 \
+  --policy.device=cuda \
+  --policy.push_to_hub=false \
+  --wandb.enable=false \
+  --batch_size=8 \
+  --steps=60000 \
+  --save_freq=20000 \
+  --output_dir=/workspace/model/lerobot/act_cube_to_box \
+  --job_name=act_cube_to_box
+```
+
+Lines with `step:` go by while it learns. Wait until it ends. How long it takes depends on your graphics card.
+
+:::warning
+To copy text from this terminal, use **Ctrl + Shift + C**. **Ctrl + C** stops the training.
+:::
+
+You should see `End of training` in the last line. Your date and time are different.
+
+```text
+INFO 2026-11-12 14:02:11 ot_train.py:651 Checkpoint policy after step 60000
+INFO 2026-11-12 14:02:12 ot_train.py:737 End of training
+```
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| `lerobot_server is not running` | [3. Start lerobot_server](#3-start-lerobot_server) did not finish. Do it again. |
+| `No such file or directory` with `lerobot_v30` | The dataset is not there. Do [4. Make the Dataset](/docs/systems/omy/imitation_learning/data_recording#4-make-the-dataset) in Recording again and wait until it is done. |
+| `already exists and resume is False` | You trained before. Paste the training command again with `act_cube_to_box` changed to `act_cube_to_box_2`, in both places. Change it in the model path of [Inference › 2. Open the Inference Page](/docs/systems/omy/imitation_learning/model_inference#2-open-the-inference-page) too. |
+| `CUDA out of memory` | Close other programs that use the graphics card, then paste the training command again. |
+| The training stopped before `End of training`, for example after **Ctrl + C** | Go on from the last saved checkpoint. It is saved every 20,000 steps. In the same terminal, paste `lerobot-train --config_path=/workspace/model/lerobot/act_cube_to_box/checkpoints/last/pretrained_model/train_config.json --resume=true` |
+
+</details>
+
+<details>
+  <summary>How does it work?</summary>
+
+  The graphics driver lets Ubuntu use the card. The NVIDIA Container Toolkit lets the programs inside Docker use it too. `lerobot_server` runs in Docker, so it needs both. The commands in the box of section 1 are copied from Ubuntu's and NVIDIA's guides. If they change their commands, their pages linked above have the new ones.
+
+  The model is named ACT. It looks at the camera picture and the angles of the arm, and learns which moves you made next. It goes through your tries many times: 60,000 small learning steps.
+
+  `chunk_size=30` means that the model plans 30 steps of moves at a time. The camera of OMY sends 10 pictures a second, so that is about 3 seconds of moves.
+
+  The result is saved in `~/cyclo_intelligence/docker/workspace/model/lerobot/act_cube_to_box`.
+
+</details>
+
+For other models and every training option, see **Model Training Guide** in the Cyclo manual.
+
+<a href="/docs/software/cyclo/intelligence/model_training" class="button-shortcut">
+<span>Cyclo Intelligence Model Training Guide</span>
+</a>
+
+</SectionCard>

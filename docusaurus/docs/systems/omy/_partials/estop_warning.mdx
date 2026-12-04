@@ -1,0 +1,21 @@
+import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+{/* Shared warning at the top of every OMY step or page that moves the robot (Bringup, Teleoperation, the Imitation
+    Learning pages and MoveIt 2).
+    Photo: the emergency stop switch used with the office OMY, taken 2026-12-01.
+    The link to the FAQ item (what happens, the terminal lines, how to start again) was added on 2026-12-02. */}
+
+:::danger[Keep the emergency stop switch ready]
+
+<div style={{display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap'}}>
+  <img src={useBaseUrl('/img/systems/omy/quick_start_guide/emergency_stop.jpg')} alt="Emergency stop switch: a red push button under a yellow guard" width="110" />
+  <div style={{flex: '1 1 16rem'}}>
+    <strong>This step moves the robot.</strong> Always keep the emergency stop switch beside you and be ready to press it.
+    If the robot moves in a way you do not expect, press the switch at once.
+    To release it later, turn the red button in the direction of the arrows.
+    {' '}<Link to="/docs/systems/omy/support/faq#emergency-stop">What happens when you press it, and how to start again</Link>
+  </div>
+</div>
+
+:::

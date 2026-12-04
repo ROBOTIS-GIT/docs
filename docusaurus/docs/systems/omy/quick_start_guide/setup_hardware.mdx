@@ -1,0 +1,85 @@
+import SectionCard from '@site/src/components/SectionCard';
+import {TutorialMedia} from '@site/src/components/Tutorial';
+
+# Hardware Setup Guide
+
+This guide covers the physical setup before operating OMY: how each model is connected, the emergency stop switch, the power connection, and the camera connection.
+
+<SectionCard>
+
+## Hardware Setup
+
+The pictures below show how each OMY model is connected. For the differences between the models, see [OMY Lineup Overview](/docs/systems/omy/introduction#omy-lineup-overview).
+
+### OMY-3M
+![OMY-3M connections: the SMPS and the E-stop connect to the robot base, and the user PC connects to the robot base with a LAN (Ethernet) cable.](/img/systems/omy/quick_start_guide/setup_guide/hardware_setup_OMY-3M.jpg)
+
+Connect the SMPS and the E-stop to the robot base, and connect the user PC to the robot base with a LAN (Ethernet) cable.
+
+### OMY-F3M
+![OMY-F3M connections: the SMPS and the E-stop connect to the robot base, and the user PC connects to the robot base with a LAN (Ethernet) cable.](/img/systems/omy/quick_start_guide/setup_guide/hardware_setup_OMY-F3M.jpg)
+
+Connect it the same way as OMY-3M.
+
+### OMY-L100
+![OMY-L100 connections: the SMPS connects to the leader, and the leader connects to the user PC with a USB cable.](/img/systems/omy/quick_start_guide/setup_guide/hardware_setup_OMY-L100.jpg)
+
+Connect the leader's SMPS, and connect the leader to the user PC with a USB cable.
+
+### OMY-AI3M
+![OMY-AI3M connections: the follower is connected as in OMY-F3M, and the leader connects to the follower base with a USB cable.](/img/systems/omy/quick_start_guide/setup_guide/hardware_setup_OMY-AI3M.jpg)
+
+Connect the follower (OMY-F3M) as above. Connect the leader (OMY-L100) to the follower base with a USB cable, and connect the leader's SMPS.
+
+</SectionCard>
+
+<SectionCard>
+
+## Emergency Stop Switch
+
+{/* Added on 2026-12-02 (user): how to use the switch belongs at the start, before OMY first moves (Bringup 3). Clip:
+    phone video of 2026-12-01 (office OMY), the same file as in the FAQ. Motors not found while the switch is pressed:
+    Motors Are Not Found (ROBOTIS answer on Discord; base board EMG Power Off in the control table). What happens and how
+    to start again: FAQ (tested on 2026-12-01). */}
+
+The emergency stop switch connects to the robot base, as in the pictures above. Keep it beside you whenever OMY runs.
+
+- **To stop OMY at once**, press the red button. It stays down.
+- **To release it**, turn the red button the way the arrows show, until it comes up.
+
+<TutorialMedia
+  label="The emergency stop switch, a red button in a yellow guard. It is pressed down and stays down. Then it is turned the way the arrows show, and it comes up again."
+  src="/img/systems/omy/quick_start_guide/emergency_stop_press_release.webm"
+  poster="/img/systems/omy/quick_start_guide/emergency_stop_press_release.webp"
+  shape="free"
+  width={640}
+  height={554}
+/>
+
+Before you turn OMY on, check that the switch is released. While it is pressed, OMY cannot find its motors ([Motors Are Not Found](/docs/systems/omy/support/troubleshooting/motors/motor_not_found)).
+
+What happens when you press it, and how to start again: [FAQ](/docs/systems/omy/support/faq#emergency-stop).
+
+</SectionCard>
+
+<SectionCard>
+
+## Power Connection
+![Wiring of the robot power cable to the SMPS](/img/systems/omy/quick_start_guide/setup_guide/omy_power.png)
+
+</SectionCard>
+
+<SectionCard>
+
+## Camera Connection
+![The CAMERA ONLY USB-C port on the OMY base](/img/systems/omy/quick_start_guide/setup_guide/omy_camera.png)
+
+Connect the OMY `Camera` port to the `USER PC` using a USB-C to USB-A cable through the included USB 3.0 hub shown below.
+
+:::warning[Camera detection without a USB hub]
+If you do not use a USB hub, the camera may not be detected depending on your setup.
+
+<img src="/img/systems/omy/quick_start_guide/setup_guide/omy_camera_usb_hub.jpg" alt="Included USB 3.0 hub for connecting the OMY camera" style={{display: 'block', width: '100%', maxWidth: '360px', height: 'auto', margin: '1rem 0'}} />
+:::
+
+</SectionCard>

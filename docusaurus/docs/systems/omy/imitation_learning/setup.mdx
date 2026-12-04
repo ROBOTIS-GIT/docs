@@ -1,11 +1,411 @@
 ---
 title: Setup
-description: Cyclo Intelligence setup documentation for OMY.
+description: Install Cyclo Intelligence on your PC, connect it to OMY, and start the camera node, teleoperation and Cyclo Intelligence.
 ---
 
-import CycloIntelligenceSetup from '../../_partials/cyclo_intelligence/setup.mdx';
+import SectionCard from '@site/src/components/SectionCard';
+import {TutorialMedia} from '@site/src/components/Tutorial';
+import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
 
-<CycloIntelligenceSetup
-  robotName="OMY"
-  zenohGuide="/docs/systems/omy/quick_start_guide/zenoh_communication"
+{/* Rewritten on 2026-12-01 in the OMX pattern (Setup / Recording / Training / Inference), from a hands-on run on an
+    OMY-AI3M with Cyclo Intelligence 1.5.1. The old page only wrapped the shared Cyclo Setup page, which stays in the
+    Cyclo manual and is linked at the end of section 1. Sections 1 and 2 are copied from the OMX Setup page, where they
+    were tested; sections 3 and 4 were tested on OMY on 2026-12-01. */}
+
+# Setup
+
+<SectionCard>
+
+## Before You Begin
+
+This Imitation Learning section shows the simplest way to try imitation learning with OMY, using **[Cyclo Intelligence](/docs/software/cyclo/cyclo_intelligence)**. Cyclo Intelligence is the ROBOTIS software that connects recording, dataset preparation, training and running the model.
+
+You teach OMY one task, putting a cube into a box, and train ACT, a small imitation learning model, on your tries.
+
+You do it in four steps, one on each page of this section:
+
+1. **[Setup](/docs/systems/omy/imitation_learning/setup)** (this page): install Cyclo Intelligence on your PC, connect it to OMY, then start the camera node, teleoperation and Cyclo Intelligence.
+2. **[Recording](/docs/systems/omy/imitation_learning/data_recording)**: with the leader, put the cube into the box at least 50 times. Cyclo Intelligence records every try. Then you make a dataset from your tries.
+3. **[Training](/docs/systems/omy/imitation_learning/model_training)**: train an ACT model on your dataset, with the NVIDIA graphics card in your PC.
+4. **[Inference](/docs/systems/omy/imitation_learning/model_inference)**: run the model. OMY tries the task by itself.
+
+Before starting, complete [Teleoperation](/docs/systems/omy/quick_start_guide/operation_guide/teleoperation).
+
+{/* Clip as in the OMX Setup page: a run of 2026-12-02 on an office OMY (phone 10fps.mov 41.3-57.8 s, Dataset FPS 10,
+    real speed), with the wrist camera of the Inference page at the same moment as an inset (screen recording 12:19:22,
+    16.5 s later than the phone, measured on the arm moves on 12-03; 1 s more than the Return clips, which pair the Return button with the arm, because the page shows the camera picture late). The same file is in Inference 5. */}
+
+<TutorialMedia
+  label="One of our runs. The follower picks up the cube and puts it in the box by itself. No hand is on the leader. At the top right, the picture of the wrist camera at the same moment, as the Inference page shows it."
+  src="/img/systems/omy/imitation_learning/model_inference/run_by_itself.webm"
+  poster="/img/systems/omy/imitation_learning/model_inference/run_by_itself.webp"
+  shape="free"
+  width={900}
+  height={624}
 />
+
+The clip shows one of our runs that worked. Your result can be different: it depends on your tries, the camera and the light.
+
+:::info[What is ACT?]
+ACT is an imitation learning model. It looks at the camera picture and the arm's angles, and plans the next moves in the way your tries showed it.
+
+ACT is a good model for a first dataset. It is small, so it can learn on one graphics card.
+:::
+
+### Requirements
+
+- **OMY-AI3M**: the follower with its wrist camera, and the leader, set up as in the Quick Start.
+{/* 2026-12-02 (user): no card model here; the official OMX Setup only says that an NVIDIA graphics card is needed. */}
+
+- **A PC with an NVIDIA graphics card.** Training and running the AI model need it. Cyclo Intelligence and the camera node also run on this PC. The computer inside OMY, a Raspberry Pi 5, runs the arms only.
+- **The USB hub that comes with OMY**, for the camera.
+- **Something to pick up, and a box to put it in.** This guide uses a Rubik's cube and a shallow basket.
+
+{/* Rewritten on 2026-12-02 (user): the old lines (a Rubik's cube or a firm block of 5 to 6 cm, a low box, a plain board
+    or wall) read as if they were required. The reasons are those of Recording 1; the two points are the usual reasons
+    of the Improve table on the Inference page (LeRobot guide). */}
+
+:::tip[Your setup can be different]
+We used a Rubik's cube because it is firm and easy to grip, a shallow basket so that the camera can see the cube in it, and a plain wall in front of OMY so that every try starts with the same picture. You can use other things, and you do not need a white board. For the model to learn well:
+
+- Use the same object and box, in the same places, in every try and when the model runs.
+- Keep the light the same, and keep people and moving things out of the camera's view.
+
+[Recording › 1. Set the Table](/docs/systems/omy/imitation_learning/data_recording#1-set-the-table) shows how we set our table.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 1. Install Cyclo Intelligence
+
+Cyclo Intelligence records what you show OMY, and later runs the AI model. You install it once, **on your PC**, not on OMY.
+
+In a terminal on your PC:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ROBOTIS-GIT/cyclo_intelligence/main/install.sh | bash
+```
+
+When it is done, it shows where it put Cyclo Intelligence. On your PC, your user name is in place of `robotis`.
+
+<TutorialMedia
+  label="The terminal after the install command. The lines in the middle, where git downloads Cyclo Intelligence, are left out and shown as three dots. The line [install] Installed Cyclo Intelligence at: /home/robotis/cyclo_intelligence is marked in red. The last lines say how to start it, and that the model sources were not downloaded."
+  src="/img/systems/omx/imitation_learning/setup/install_cyclo_intelligence.webp"
+  shape="free"
+  width={760}
+  height={285}
+/>
+
+The last lines also say that the model sources were not downloaded. Download the one this guide uses, LeRobot. [Training](/docs/systems/omy/imitation_learning/model_training) builds `lerobot_server`, the program that trains and runs the model, from it.
+
+```bash
+cd ~/cyclo_intelligence
+git submodule update --init -- \
+  cyclo_brain/sdk/zenoh_ros2_sdk \
+  cyclo_brain/policy/lerobot/lerobot
+```
+
+The last line starts with `Submodule path 'cyclo_brain/policy/lerobot/lerobot': checked out`.
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| `curl: command not found` | Paste `sudo apt install curl`, then do this section again. |
+| `Refusing to modify an existing Cyclo checkout` | It was downloaded before. Update it with the lines under this table, then go on to the next section. |
+
+If it was downloaded before, update it:
+
+```bash
+cd ~/cyclo_intelligence && git pull --ff-only
+git submodule update --init -- \
+  cyclo_brain/sdk/zenoh_ros2_sdk \
+  cyclo_brain/policy/lerobot/lerobot
+```
+
+Then, in [3. Start lerobot_server](/docs/systems/omy/imitation_learning/model_training#3-start-lerobot_server) of Training, start `lerobot_server` with this line the first time:
+
+```bash
+./docker/container.sh start-lerobot --build
+```
+
+</details>
+
+For every setup option, see **Setup** in the Cyclo manual.
+
+<a href="/docs/software/cyclo/intelligence/setup" class="button-shortcut">
+<span>Cyclo Intelligence Setup</span>
+</a>
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Start It and Enter Its Container
+
+```bash
+cd ~/cyclo_intelligence
+./docker/container.sh start
+./docker/container.sh enter
+```
+
+It downloads Cyclo Intelligence, then opens a terminal inside its container. Wait until you can type again. If it asks for your password, type it.
+
+Then type `exit` and press **Enter** to leave the container.
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| A line that ends with `no space left on device` | Free some disk space. Then do this section again. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Find the Robot's Address
+
+Your PC talks to OMY over the network, through the [Zenoh](/docs/systems/omy/specifications/software#middleware) daemon that runs on OMY. You started it in [Bringup › 3. Start the Zenoh Daemon](/docs/systems/omy/quick_start_guide/bringup#3-start-the-zenoh-daemon). Its light in Cyclo Manager must be green.
+
+{/* Changed on 2026-12-02 after the inference test: OMY has two addresses (eth0 for the LAN cable, wlan0 for Wi-Fi),
+    and `ping omy-….local` gave the Wi-Fi one that day, so the LAN address is read on the robot with `ip`. lerobot_server
+    cannot take the export line (see Terminal 3 of section 4). */}
+
+Your PC needs the IP address of OMY. OMY has two: one for its LAN cable and one for Wi-Fi. If your PC is connected to OMY with a LAN cable, as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network), use the LAN address.
+
+In a terminal on your PC, connect to OMY. Replace `SNPR44B9999` with the serial number printed on the robot. No password is required.
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+The prompt now shows `omy-…`. Show the LAN address of OMY:
+
+```bash
+ip -4 addr show eth0
+```
+
+The number after `inet` is the LAN address. Write it down. Yours is different.
+
+```text
+    inet 192.168.0.42/24 brd 192.168.0.255 scope global dynamic noprefixroute eth0
+```
+
+Then type `exit` and press **Enter** to leave OMY. If your PC reaches OMY over Wi-Fi, use `wlan0` in place of `eth0`.
+
+In the next section, you paste the line below in Terminals 1 and 4 of your PC, before their programs. Put your address in place of `192.168.0.42`.
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+```
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| `Could not resolve hostname` | Check the serial number, and that your PC and OMY are on the same network, as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network). |
+| `Device "eth0" does not exist`, or no `inet` line | The LAN cable of OMY is not connected. Connect it as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network), or use `wlan0` if your PC reaches OMY over Wi-Fi. |
+
+</details>
+
+<details>
+  <summary>How does it work?</summary>
+
+  This is the setting from [External PC Control](/docs/systems/omy/specifications/software#external-pc-control), and from the **Daemon on another machine** case in the Setup page of the Cyclo manual. `mode="client"` makes the programs in that terminal use the Zenoh daemon on OMY.
+
+  Only the terminal where you paste the line uses it. To keep it for every terminal of a container, you can add it to the `~/.bashrc` of that container, as the Cyclo manual shows.
+
+  `lerobot_server`, the program of Cyclo Intelligence that runs the model, has its own container and cannot take this line: it always uses a Zenoh on your own PC. So section 4 also starts a Zenoh on your PC that passes its messages on to OMY, in Terminal 3.
+
+  `ping omy-SNPR44B9999.local` also shows an address of OMY, but it can be the Wi-Fi one.
+
+  OMY and the containers on your PC use `ROS_DOMAIN_ID` 30. If you changed it on OMY, change it on your PC too.
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Start the Camera Node, Teleoperation and Cyclo Intelligence
+
+<EStopWarning />
+
+{/* Shortened on 2026-12-02 (user: like Inference 1, short but with the key points clear), in the shape of the OMX
+    Setup 4: the commands to enter the containers come first, then each terminal has its command and the line that
+    shows it is ready. Moved: the line on Software Setup › 7 and the "Reduced performance" warning to the table, the
+    no-mode="client" note of Terminal 3 to "How does it work?". The list of the four terminals was dropped: the picture
+    names them. */}
+
+Start four programs, in this order. Leave each terminal open. Each time you come back to record, start in the same way.
+
+{/* Picture as in the OMX Setup page (same script: ~/Downloads/omy_docs_overhaul/media/review_1202/_build/
+    make_terminals.py, from omx_docs_update/terminal_captures/make_layout.py). The band names the machine, because OMY
+    runs Terminal 2 on the robot and the others on the PC. */}
+
+![The four terminals placed two by two on the screen. Terminal 1, on your PC: the camera node, with ros2 launch realsense2_camera rs_launch.py. Terminal 2, on OMY: leader-follower teleoperation, with ros2 launch open_manipulator_bringup omy_ai.launch.py. Terminal 3, on your PC: a Zenoh daemon for lerobot_server, with ros2 run rmw_zenoh_cpp rmw_zenohd. Terminal 4, on your PC: Cyclo Intelligence, with cyclo_intelligence.](/img/systems/omy/imitation_learning/setup/terminals_record.webp)
+
+We recommend placing the terminals like this, so that you can see all four at once.
+
+In Terminals 1, 3 and 4, put your address from [3. Find the Robot's Address](#3-find-the-robots-address) in place of `192.168.0.42`.
+
+### Enter the Containers
+
+Open four terminals with **Ctrl + Alt + T**.
+
+In Terminal 1, enter the open_manipulator container of your PC.
+
+```bash
+cd ~/open_manipulator
+./docker/container.sh enter
+```
+
+In Terminal 2, connect to OMY. Replace `SNPR44B9999` with your serial number. No password is required.
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+Then enter the robot container on OMY.
+
+```bash
+cd /data/docker/open_manipulator
+./docker/container.sh enter
+```
+
+In Terminals 3 and 4, enter the Cyclo Intelligence container.
+
+```bash
+cd ~/cyclo_intelligence
+./docker/container.sh enter
+```
+
+### Terminal 1: Camera Node
+
+Connect the camera port of OMY to your PC through the USB hub, as in [Hardware Setup › Camera Connection](/docs/systems/omy/quick_start_guide/setup_hardware#camera-connection). Then start the camera node:
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+ros2 launch realsense2_camera rs_launch.py camera_name:='cam_wrist'
+```
+
+Look for this line:
+
+```text
+[camera.cam_wrist]: RealSense Node Is Up!
+```
+
+{/* The next sentence is the official one of the old Teleoperation › Camera Node section, moved here on 2026-12-02. */}
+
+You can also use other camera models, such as ZED2 or USB cameras. See [FAQ: How Do I Add More Cameras for Recording?](/docs/systems/omy/support/faq#more-cameras).
+
+### Terminal 2: Leader-Follower Teleoperation
+
+Rest the handle of the leader on its holder. If the light in the **Robot** box of Cyclo Manager is green, click **■** in that box first, as in [Teleoperation › 2. Start Teleoperation](/docs/systems/omy/quick_start_guide/operation_guide/teleoperation#2-start-teleoperation).
+
+Then start teleoperation. The follower moves by itself: it stands up straight, then moves to the ready pose.
+
+```bash
+ros2 launch open_manipulator_bringup omy_ai.launch.py
+```
+
+Wait about 40 seconds, for a line that ends with:
+
+```text
+Configured and activated joint_trajectory_command_broadcaster
+```
+
+### Terminal 3: Zenoh Daemon for lerobot_server
+
+{/* Tested on 2026-12-02: lerobot_server runs with ZENOH_CONFIG_OVERRIDE set to shared memory only, so
+    it connects to 127.0.0.1:7447. Without this Zenoh it received 0 camera messages in 8 s; with it, 80 (10 per second). */}
+
+Recording works without it, but start it every time: in [Inference](/docs/systems/omy/imitation_learning/model_inference), `lerobot_server` reaches OMY through it. The `export` line here is different from the one in Terminals 1 and 4.
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='connect/endpoints=["tcp/192.168.0.42:7447"]'
+ros2 run rmw_zenoh_cpp rmw_zenohd
+```
+
+Look for a line that starts with:
+
+```text
+Started Zenoh router with id
+```
+
+### Terminal 4: Cyclo Intelligence
+
+Start it after teleoperation is ready.
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+cyclo_intelligence
+```
+
+Wait for this line:
+
+```text
+[cyclo_data]: cyclo_data node ready.
+```
+
+### Open the Web UI
+
+Open [http://localhost:7080](http://localhost:7080) in your browser. Then click three things:
+
+1. Choose `omy_f3m`
+2. **Set Robot Type**
+3. **Record**, in the menu on the left
+
+{/* No picture of the Record page with Topic Monitor (user, 2026-12-02: not needed). A capture of the home page with
+    Robot Type Selection (omy_f3m) is in ~/Downloads/omy_docs_overhaul/media/review_1202/_src/convert_frames/a0_home.png
+    if a picture is wanted here later. */}
+
+Check that:
+
+- The camera picture is on the Record page. It shows the gripper and what is in front of OMY, turned on its side. That is normal: it is how the camera is mounted.
+- Under it, **Topic Monitor** shows only green dots: the camera, `/joint_states`, `/leader/joint_trajectory` and `/tf`.
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| Terminal 1 cannot enter the open_manipulator container of your PC | Set it up first, as in [Software Setup › 7. Start the User PC Container](/docs/systems/omy/quick_start_guide/setup_software#7-start-the-user-pc-container). |
+| `No RealSense devices were found!` in Terminal 1 | Terminal 1 runs on OMY, not on your PC: its prompt shows `omy-…`. Open a new terminal on your PC and do Terminal 1 again. |
+| `0.0` and no green dot at `/leader/joint_trajectory` or `/tf` | Cyclo Intelligence started before the leader was ready. Click **↻** (Reset topic subscriptions) at the top right of **Topic Monitor**. |
+| No camera picture and no green dots | Check the line from section 3 in Terminals 1 and 4: the IP address, and that you pasted it before the program. Check that the Zenoh daemon light in Cyclo Manager is green. |
+| The web UI does not open | Terminal 4 is not running. Paste its lines again. |
+| A warning that ends with `Reduced performance is expected`, in Terminal 1 | This is normal. The camera port of OMY works at USB 2.1, so the camera sends 10 pictures a second. |
+| `Trigger read/write called while the previous async trigger is still in progress` or `Overrun detected!` in Terminal 2, again and again | These warnings also show while OMY works normally. You can go on. |
+| `ERROR` lines that end with `Unknown token id=…`, after you started a terminal again | These Zenoh messages also show while everything works. You can go on. |
+
+</details>
+
+<details>
+  <summary>How does it work?</summary>
+
+  Teleoperation runs on OMY. The camera node, Cyclo Intelligence and `lerobot_server` run on your PC. They all talk through the Zenoh daemon on OMY: the camera node and Cyclo Intelligence directly, with the line from section 3, and `lerobot_server` through the Zenoh daemon of Terminal 3. Cyclo Intelligence listens to the camera node and to teleoperation, so both must be running before it starts. The `export` line of Terminal 3 has no `mode="client"`: that Zenoh is a router of its own, connected to the one on OMY.
+
+  To stop, rest the handle of the leader on its holder. Then press **Ctrl + C** in Terminals 4, 3, 2 and 1. If a model is running, click **Stop** on the Inference page first. The follower stays where it is: its brakes hold it.
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## Troubleshooting
+
+- [The Camera Is Not Found or Shows No Image](/docs/systems/omy/support/troubleshooting/camera/camera_no_image)
+- [The Leader Does Not Work or the Follower Jumps](/docs/systems/omy/support/troubleshooting/teleoperation/leader_follower)
+- [ROS 2 Topics or the 3D Model Do Not Update](/docs/systems/omy/support/troubleshooting/communication/ros_topics)
+- [FAQ: Can the Wrist Camera Run at USB 3.0?](/docs/systems/omy/support/faq#camera-usb)
+
+</SectionCard>

@@ -1,12 +1,15 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import SectionCard from '@site/src/components/SectionCard';
 
 <div className="control-table-page">
 
 # OMY Unit Control Table
 
 This document summarizes the control tables for both OMY units.  
-Shared concepts are explained once below, and unit-specific structures/descriptions are separated by tabs.
+Shared concepts are explained once below, unit-specific structures are separated by tabs, and each unit has its own description section.
+
+<SectionCard>
 
 ## Control Table, Data, and Address
 
@@ -48,6 +51,10 @@ The default value for the RAM area is the value set when power is applied to the
 :::info
 OMY BASE has an additional EEPROM write condition in operation: EEPROM values can only be changed when `DXL Power Enable (512)` is `0`.  
 :::
+
+</SectionCard>
+
+<SectionCard>
 
 ## Control Table Structure
 
@@ -176,10 +183,15 @@ OMY BASE has an additional EEPROM write condition in operation: EEPROM values ca
 </TabItem>
 </Tabs>
 
-## Control Table Description
+</SectionCard>
 
-<Tabs groupId="omy-unit-control-description">
-<TabItem value="omy-base-unit" label="OMY BASE Unit">
+{/* The descriptions were in BASE/END tabs; the right-side list could not jump into the hidden tab. Each unit now has
+    its own box. The old address #control-table-description lands on the BASE box. */}
+<div id="control-table-description" style={{scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)'}} />
+
+<SectionCard>
+
+## Control Table Description (OMY BASE Unit)
 
 ### Model Number (0)
 The model number of the device.
@@ -254,8 +266,11 @@ Current supply voltage to BASE device (0.01 [V] per LSB).
 ### Status Return Level (556)
 Determines which Instructions return a Status Packet (`0`: PING only, `1`: PING + READ, `2`: all).
 
-</TabItem>
-<TabItem value="omy-end-unit" label="OMY END Unit">
+</SectionCard>
+
+<SectionCard>
+
+## Control Table Description (OMY END Unit)
 
 ### Model Number (0)
 The model number of the device.
@@ -315,7 +330,6 @@ Example: RH-P12-RN Present Position / Goal Position - set Read Address **580**, 
 ### Indirect Address / Indirect Data (378-632 / 634-761)
 Maps specific control table addresses into Indirect Data. For multi-byte items, assign all consecutive bytes.
 
-</TabItem>
-</Tabs>
+</SectionCard>
 
 </div>
