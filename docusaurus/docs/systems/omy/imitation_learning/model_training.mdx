@@ -4,12 +4,7 @@ description: Train an ACT model on your OMY dataset with the NVIDIA graphics car
 ---
 
 import SectionCard from '@site/src/components/SectionCard';
-
-{/* Rewritten on 2026-12-01 in the OMX pattern. Sections 1 and 3 are copied from the OMX Training page. The command in
-    section 4 is the one run on 2026-12-01 for the OMY dataset (51 tries, 7,673 frames at 10 FPS). It differs from the
-    OMX command only in the names and in chunk_size / n_action_steps 30 (about 3 s at 10 FPS, close to the 3.3 s of
-    the OMX command: 50 at 15 FPS). Added on 2026-12-02 from that run: about 57 minutes for 60,000 steps on the
-    RTX 4090; Ctrl + C (meant as copy) stopped it once, and the resume command went on from checkpoint 040000. */}
+import {TutorialMedia} from '@site/src/components/Tutorial';
 
 # Training
 
@@ -132,9 +127,13 @@ docker ps --filter name=lerobot_server --format "{{.Names}}: {{.Status}}"
 
 Look for `Up`. The time can be different.
 
-```text
-lerobot_server: Up 1 minute (healthy)
-```
+<TutorialMedia
+  label="A PC terminal in the cyclo_intelligence folder. docker ps shows lerobot_server: Up 42 seconds (healthy), marked in red."
+  src="/img/systems/omy/imitation_learning/model_training/lerobot_server_running.webp"
+  shape="free"
+  width={760}
+  height={141}
+/>
 
 <details className="omx-fix">
   <summary>Something different?</summary>
