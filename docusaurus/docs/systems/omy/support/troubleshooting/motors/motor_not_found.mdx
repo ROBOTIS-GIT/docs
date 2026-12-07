@@ -1,0 +1,53 @@
+---
+title: Motors Are Not Found
+description: Release the E-stop, unplug the debug USB-C cable, check for a multi-turn error, and request a repair.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# Motors Are Not Found
+
+Bringup or the unpacking command says that a motor does not answer:
+
+```text
+There is no status packet!
+```
+
+In DYNAMIXEL Wizard 2.0, a scan may find only the OMY-HAT (ID 200) and no motors, even after you turn on **DXL Power Enable** (512).
+
+<SectionCard>
+
+## 1. Release the E-stop
+
+Check that the E-stop button is released. While the emergency stop is active, the base board can cut the power of the motors (see **EMG Power Off** in the [Control Table](/docs/systems/omy/specifications/control_table)).
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Unplug the debug USB-C cable
+
+Unplug any cable from the **Debug USB-C** port on the main body panel. While a PC is connected to this port, the robot PC cannot communicate with the base board (see **Baud Rate (UART)** in the [Control Table](/docs/systems/omy/specifications/control_table)).
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Check the error in the log
+
+If the log says `Multi-turn Error`, follow [Multi-turn error — clearing procedure (OMY)](/docs/systems/omy/support/troubleshooting_guide).
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Request a repair
+
+If the motors are still not found, a cable inside the robot may be faulty.
+
+To request repair and service, go to [ROBOTIS A/S Request](https://www.robotis.com/shop/rma.php).
+
+</SectionCard>

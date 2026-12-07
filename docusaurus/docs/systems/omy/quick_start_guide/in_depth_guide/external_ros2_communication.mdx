@@ -1,0 +1,110 @@
+import SectionCard from '@site/src/components/SectionCard';
+import ThemedImage from '@theme/ThemedImage';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# External ROS 2 Communication
+
+This guide explains how to connect an external PC to the OMY ROS 2 network using Zenoh.
+
+<SectionCard>
+
+## 1. How It Works
+
+By default, the robot's ROS 2 nodes use the local Zenoh router. To communicate from another PC, configure the external ROS 2 environment to connect to the robot's router over the network.
+
+<ThemedImage
+  alt="External PC ROS 2 nodes connect through a Zenoh client over TCP port 7447 to the robot's Zenoh router. Robot ROS 2 nodes connect locally to the same router."
+  sources={{
+    light: useBaseUrl('/img/systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication/how_it_works.svg'),
+    dark: useBaseUrl('/img/systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication/how_it_works_dark.svg'),
+  }}
+  style={{width: '100%', height: 'auto'}}
+/>
+
+The Zenoh router must be running on the robot, and its endpoint must be reachable from the external PC. For more about Zenoh, see [ros2/rmw_zenoh](https://github.com/ros2/rmw_zenoh) and the [Zenoh overview](https://zenoh.io/docs/overview/what-is-zenoh/).
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Prepare the External PC
+
+1. Connect OMY and the external PC to the [same network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network).
+2. Start the Zenoh daemon on OMY as in [Bringup › 3. Start the Zenoh Daemon](/docs/systems/omy/quick_start_guide/bringup#3-start-the-zenoh-daemon).
+3. Set up the `open_manipulator` Docker container on the external PC, as in [Software Setup › 5](/docs/systems/omy/quick_start_guide/setup_software#5-prepare-the-user-pc) and [6](/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container). This container already uses Zenoh RMW and `ROS_DOMAIN_ID=30`.
+
+To use your own ROS 2 Jazzy environment instead, install `rmw_zenoh_cpp` if it is not already installed:
+
+```bash
+sudo apt update
+sudo apt install ros-jazzy-rmw-zenoh-cpp
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Find the Robot IP Address
+
+OMY has two IP addresses: one for its LAN cable and one for Wi-Fi. Use the robot's Wi-Fi IP address when both devices are connected over Wi-Fi, or use the robot's LAN IP address when the external PC is connected through Ethernet.
+
+Connect to OMY with SSH, as in [Software Setup › 2](/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc), then show the LAN address:
+
+```bash
+ip -4 addr show eth0
+```
+
+The number after `inet` is the address, for example `192.168.0.42`. For the Wi-Fi address, use `wlan0` in place of `eth0`.
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Configure the ROS 2 Environment
+
+In each external PC terminal that will run ROS 2 commands or nodes, connect to the robot's Zenoh router:
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+```
+
+Replace `192.168.0.42` with the robot IP address found in the previous step.
+
+In your own ROS 2 environment, run these lines first. The `open_manipulator` container already has them. `30` is the default ROS domain of OMY; if your robot uses a different domain, use that value instead.
+
+```bash
+source /opt/ros/jazzy/setup.bash
+export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+export ROS_DOMAIN_ID=30
+```
+
+:::note
+These settings apply to the current terminal. Set them in each terminal where you run ROS 2 commands or nodes.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Verify the Connection
+
+Stop any ROS 2 daemon started with an earlier configuration, then check that the robot's nodes and topics are visible:
+
+```bash
+ros2 daemon stop
+ros2 node list
+ros2 topic list
+ros2 topic echo /joint_states
+```
+
+The last command should show joint state messages while the robot is publishing them. Press `Ctrl+C` to stop it.
+
+If nodes or messages do not appear, check that:
+
+- The Zenoh daemon is running on OMY.
+- OMY and the external PC can reach each other on the network, including TCP port `7447`.
+- `ZENOH_CONFIG_OVERRIDE` uses the robot's current IP address.
+- The external PC uses `rmw_zenoh_cpp` and the same `ROS_DOMAIN_ID` as the robot (`echo $RMW_IMPLEMENTATION`, `echo $ROS_DOMAIN_ID`).
+- The robot is publishing the topic you are checking.
+
+</SectionCard>
