@@ -7,12 +7,6 @@ displayed_sidebar: omySidebar
 import SectionCard from '@site/src/components/SectionCard';
 import {TutorialMedia} from '@site/src/components/Tutorial';
 
-{/* Questions that OMY users often asked on the ROBOTIS Discord server (support channel, omy tag), with the answers of
-    ROBOTIS, as on the OMX FAQ page. The Troubleshooting page links here from its group "Frequently Asked on Discord".
-    A new question is one box (SectionCard) that starts with its ## heading. The heading ends with a fixed id, so that
-    a link to it keeps working when its words change. A problem that needs steps gets its own page under
-    support/troubleshooting/ and a card on the Troubleshooting page instead. */}
-
 [← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
 
 # Frequently Asked Questions
@@ -26,17 +20,6 @@ You can find frequently asked questions about the OMY in the FAQ section of the 
 <SectionCard>
 
 ## What Happens When I Press the Emergency Stop Switch? \{#emergency-stop}
-
-{/* Added on 2026-12-02 (user chose a FAQ item for the clip). Tested on an office OMY on 2026-12-01 during
-    teleoperation, with the handle of the leader on its holder: the follower stopped and stayed where it was. Robot log
-    (~/Downloads/omy_docs_overhaul/estop_test_1201): for about 0.5 s (error_timeout_ms 500) FastSyncRead Rx Fail -3001,
-    Communication Fail and Dynamixel Read/Write Fail; about 1 s after the press, controller_manager deactivated the
-    hardware (OMYF3MSystem, OMYF3MEndUnitSystem) with arm_controller and joint_state_broadcaster. The launch kept
-    running and /joint_states stopped. The restart below worked (Ctrl + C, release, run again), and Cyclo Intelligence
-    and the camera kept running. On 2026-12-02 a robot program was started again while a model still ran, and the
-    follower moved at once toward the last target of the model: hence step 1. "current-pose hold failed" in step 1:
-    Stop holds the current pose, which needs /joint_states (as in the rules of the Inference page). Clip: phone video
-    of 2026-12-01. */}
 
 The follower stops at once and stays where it is.
 
@@ -59,11 +42,6 @@ FastSyncRead Rx Fail [Dxl Size : 6] [Error code : -3001]
 ```
 
 To move the follower again, start the bringup again. How you do it depends on how you started it.
-
-{/* Three cases (user, 2026-12-02: follow the official pages). Cyclo Manager: the Robot box ▶ of Bringup 4 and ■ as
-    in the stop pictures of Teleoperation 2. Unpacking: the official danger box of Bringup 3 ("Run this script ONLY in
-    the packed posture") and the official Manual Packing Procedure page ("when normal operation is unavailable").
-    The terminal case was tested on an OMY on 2026-12-01; the Cyclo Manager and unpacking cases are not tested yet. */}
 
 ### Started in a Terminal
 
@@ -133,13 +111,6 @@ ROBOTIS recommends connecting OMY and the PC to the same router with LAN cables.
 
 ## How Do I Add More Cameras for Recording? \{#more-cameras}
 
-{/* Restored on 2026-12-03 (user): the camera commands of the old OMY Data Recording page (cameraBringupCommands in
-    7ad387a1), word for word, with the two official lines around them from the shared Cyclo text. Added from checks on
-    12-03: the open_manipulator container of the PC has usb_cam, v4l2-ctl and realsense2_camera
-    (robotis/open-manipulator:5.1.4); the robot settings are mounted read-only in the Cyclo Intelligence container, so
-    they are edited on the PC; orchestrator.launch.py loads them as parameters when it starts, so Cyclo Intelligence
-    must start again. The last line is the Discord staff answer kept from 12-01. */}
-
 OMY comes with one camera, on the wrist. To record from one more camera, start it, then add its topic to the robot settings of Cyclo Intelligence.
 
 **1. Start the camera.** On your PC, open a new terminal and enter the open_manipulator container. Put the address of your OMY, from [Setup › 3. Find the Robot's Address](/docs/systems/omy/imitation_learning/setup#3-find-the-robots-address), in place of `192.168.0.42`.
@@ -206,8 +177,5 @@ The user PC and the robot must be on the same network, so that Cyclo Intelligenc
 To request repair and service, go to [ROBOTIS A/S Request](https://www.robotis.com/shop/rma.php).
 
 To ship the robot, fold it into the packed position. If OMY still works, use the pack command in [Bringup Guide › Packing](/docs/systems/omy/quick_start_guide/bringup#packing). If it does not, follow the [Manual Packing Procedure for OMY](/docs/systems/omy/support/manual_packing_procedure).
-
-{/* 2026-12-03 (user OK): the Manual Packing Procedure is for "when normal operation is unavailable" (its first line),
-    so the normal pack command comes first. */}
 
 </SectionCard>

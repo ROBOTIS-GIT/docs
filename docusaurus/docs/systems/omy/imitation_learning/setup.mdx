@@ -7,11 +7,6 @@ import SectionCard from '@site/src/components/SectionCard';
 import {TutorialMedia} from '@site/src/components/Tutorial';
 import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
 
-{/* Rewritten on 2026-12-01 in the OMX pattern (Setup / Recording / Training / Inference), from a hands-on run on an
-    OMY-AI3M with Cyclo Intelligence 1.5.1. The old page only wrapped the shared Cyclo Setup page, which stays in the
-    Cyclo manual and is linked at the end of section 1. Sections 1 and 2 are copied from the OMX Setup page, where they
-    were tested; sections 3 and 4 were tested on OMY on 2026-12-01. */}
-
 # Setup
 
 <SectionCard>
@@ -30,10 +25,6 @@ You do it in four steps, one on each page of this section:
 4. **[Inference](/docs/systems/omy/imitation_learning/model_inference)**: run the model. OMY tries the task by itself.
 
 Before starting, complete [Teleoperation](/docs/systems/omy/quick_start_guide/operation_guide/teleoperation).
-
-{/* Clip as in the OMX Setup page: a run of 2026-12-02 on an office OMY (phone 10fps.mov 41.3-57.8 s, Dataset FPS 10,
-    real speed), with the wrist camera of the Inference page at the same moment as an inset (screen recording 12:19:22,
-    16.5 s later than the phone, measured on the arm moves on 12-03; 1 s more than the Return clips, which pair the Return button with the arm, because the page shows the camera picture late). The same file is in Inference 5. */}
 
 <TutorialMedia
   label="One of our runs. The follower picks up the cube and puts it in the box by itself. No hand is on the leader. At the top right, the picture of the wrist camera at the same moment, as the Inference page shows it."
@@ -55,15 +46,10 @@ ACT is a good model for a first dataset. It is small, so it can learn on one gra
 ### Requirements
 
 - **OMY-AI3M**: the follower with its wrist camera, and the leader, set up as in the Quick Start.
-{/* 2026-12-02 (user): no card model here; the official OMX Setup only says that an NVIDIA graphics card is needed. */}
 
 - **A PC with an NVIDIA graphics card.** Training and running the AI model need it. Cyclo Intelligence and the camera node also run on this PC. The computer inside OMY, a Raspberry Pi 5, runs the arms only.
 - **The USB hub that comes with OMY**, for the camera.
 - **Something to pick up, and a box to put it in.** This guide uses a Rubik's cube and a shallow basket.
-
-{/* Rewritten on 2026-12-02 (user): the old lines (a Rubik's cube or a firm block of 5 to 6 cm, a low box, a plain board
-    or wall) read as if they were required. The reasons are those of Recording 1; the two points are the usual reasons
-    of the Improve table on the Inference page (LeRobot guide). */}
 
 :::tip[Your setup can be different]
 We used a Rubik's cube because it is firm and easy to grip, a shallow basket so that the camera can see the cube in it, and a plain wall in front of OMY so that every try starts with the same picture. You can use other things, and you do not need a white board. For the model to learn well:
@@ -238,17 +224,7 @@ export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client"
 
 <EStopWarning />
 
-{/* Shortened on 2026-12-02 (user: like Inference 1, short but with the key points clear), in the shape of the OMX
-    Setup 4: the commands to enter the containers come first, then each terminal has its command and the line that
-    shows it is ready. Moved: the line on Software Setup › 7 and the "Reduced performance" warning to the table, the
-    no-mode="client" note of Terminal 3 to "How does it work?". The list of the four terminals was dropped: the picture
-    names them. */}
-
 Start four programs, in this order. Leave each terminal open. Each time you come back to record, start in the same way.
-
-{/* Picture as in the OMX Setup page (same script: ~/Downloads/omy_docs_overhaul/media/review_1202/_build/
-    make_terminals.py, from omx_docs_update/terminal_captures/make_layout.py). The band names the machine, because OMY
-    runs Terminal 2 on the robot and the others on the PC. */}
 
 ![The four terminals placed two by two on the screen. Terminal 1, on your PC: the camera node, with ros2 launch realsense2_camera rs_launch.py. Terminal 2, on OMY: leader-follower teleoperation, with ros2 launch open_manipulator_bringup omy_ai.launch.py. Terminal 3, on your PC: a Zenoh daemon for lerobot_server, with ros2 run rmw_zenoh_cpp rmw_zenohd. Terminal 4, on your PC: Cyclo Intelligence, with cyclo_intelligence.](/img/systems/omy/imitation_learning/setup/terminals_record.webp)
 
@@ -302,8 +278,6 @@ Look for this line:
 [camera.cam_wrist]: RealSense Node Is Up!
 ```
 
-{/* The next sentence is the official one of the old Teleoperation › Camera Node section, moved here on 2026-12-02. */}
-
 You can also use other camera models, such as ZED2 or USB cameras. See [FAQ: How Do I Add More Cameras for Recording?](/docs/systems/omy/support/faq#more-cameras).
 
 ### Terminal 2: Leader-Follower Teleoperation
@@ -323,9 +297,6 @@ Configured and activated joint_trajectory_command_broadcaster
 ```
 
 ### Terminal 3: Zenoh Daemon for lerobot_server
-
-{/* Tested on 2026-12-02: lerobot_server runs with ZENOH_CONFIG_OVERRIDE set to shared memory only, so
-    it connects to 127.0.0.1:7447. Without this Zenoh it received 0 camera messages in 8 s; with it, 80 (10 per second). */}
 
 Recording works without it, but start it every time: in [Inference](/docs/systems/omy/imitation_learning/model_inference), `lerobot_server` reaches OMY through it. The `export` line here is different from the one in Terminals 1 and 4.
 
@@ -362,10 +333,6 @@ Open [http://localhost:7080](http://localhost:7080) in your browser. Then click 
 1. Choose `omy_f3m`
 2. **Set Robot Type**
 3. **Record**, in the menu on the left
-
-{/* No picture of the Record page with Topic Monitor (user, 2026-12-02: not needed). A capture of the home page with
-    Robot Type Selection (omy_f3m) is in ~/Downloads/omy_docs_overhaul/media/review_1202/_src/convert_frames/a0_home.png
-    if a picture is wanted here later. */}
 
 Check that:
 

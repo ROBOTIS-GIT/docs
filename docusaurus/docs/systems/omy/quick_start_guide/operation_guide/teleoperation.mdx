@@ -7,13 +7,6 @@ import {TutorialMedia} from '@site/src/components/Tutorial';
 
 Use this page to run OMY leader-follower teleoperation. This is the bringup normally used before collecting demonstrations with Cyclo Intelligence.
 
-{/* Restructured on 2026-12-02 (user): the two bringups are named at the top. The Camera Node and Follower Bringup for
-    Inference sections moved to the Imitation Learning pages, where they are used: Setup › Terminal 1 (camera node; the
-    official sentence on other camera models went with it) and Inference › 1 (follower bringup). Cyclo Control has its
-    own follower bringup command. The old section addresses (#leader-follower-teleoperation, #camera-node,
-    #follower-bringup-for-inference) stay as hidden anchors next to the lines that point there. The Zenoh info box
-    became step 1 with pictures; Stop Teleoperation and Troubleshooting were added. */}
-
 <div id="follower-bringup-for-inference" style={{scrollMarginTop: 'calc(var(--ifm-navbar-height) + 0.5rem)'}} />
 
 OMY has two bringups on the robot PC:
@@ -26,13 +19,6 @@ OMY has two bringups on the robot PC:
 The camera node, which Cyclo Intelligence needs to record and to run a model, is started in [Imitation Learning › Setup](/docs/systems/omy/imitation_learning/setup#terminal-1-camera-node).
 
 Complete [Software Setup](/docs/systems/omy/quick_start_guide/setup_software) before continuing.
-
-{/* Step 1: the official info box ("At least one Zenoh daemon must be running …"; "For the recommended setup, run
-    `zenohd` in a terminal inside the robot-side OpenMANIPULATOR Docker container.") is said more simply with a link
-    to Middleware (2026-12-03, user OK). The Quick Start uses the Zenoh daemon of Cyclo Manager (Bringup step 3); it
-    keeps running after a reboot. The terminal way stays as one line under the pictures.
-    Pictures: the Zenoh Daemon box of Cyclo Manager 1.2.1 on an OMY, stopped and running (captures of the Bringup GIF,
-    ~/Downloads/omy_docs_overhaul/media/zenoh_start/make_zenoh_check_imgs.py). */}
 
 <SectionCard>
 
@@ -59,10 +45,6 @@ Not using Cyclo Manager? In its own terminal, enter the robot container as in [2
 
 <EStopWarning />
 
-{/* Checked on an OMY on 2026-12-01: Cyclo Manager's Robot ▶ runs omy_f3m_follower_ai.launch.py, and omy_ai.launch.py
-    starts that same follower launch again (then the trajectory executor and the leader launch).
-    Pictures: the Robot box of Cyclo Manager 1.2.1 on an OMY, running and stopped (same captures as the Bringup GIF). */}
-
 :::danger[Stop the Cyclo Manager bringup first]
 The command below starts the robot by itself. If the light in the **Robot** box of Cyclo Manager is green, stop it first.
 
@@ -74,14 +56,7 @@ The command below starts the robot by itself. If the light in the **Robot** box 
 
 Connect the leader to the follower base with a USB cable, as shown in [Hardware Setup → OMY-AI3M](/docs/systems/omy/quick_start_guide/setup_hardware#omy-ai3m).
 
-{/* From the ROBOTIS support answers (Discord, OMY): start teleoperation with the L100 handle on its holder ("cradle" until 2026-12-02); the old
-    manual did not say so. Same wording as Troubleshooting → Leader and follower. */}
-
 Before you run the command, **rest the handle of the leader on its holder**.
-
-{/* Phone video of 2026-12-01 (office OMY), user's review on 2026-12-02: no close-ups; the clip pauses on the hole
-    under the handle, the holder and its tab. Plain words (user, 2026-12-02): holder, not cradle; hole, not groove. Media kit: ~/Downloads/omy_docs_overhaul/media/review_1202
-    (_build/make_leader.py). */}
 
 <TutorialMedia
   label="Resting the handle of the leader on its holder. The handle is lifted off and turned, to show the hole under it. The holder sits on the leader, and the hole goes over the tab of the holder. At the end, the handle rests on its holder again."
@@ -91,8 +66,6 @@ Before you run the command, **rest the handle of the leader on its holder**.
   width={900}
   height={624}
 />
-
-{/* The commands to reach the robot container are copied here from Software Setup steps 2 and 3, as in Bringup step 4. */}
 
 Connect to the robot PC and enter the robot container. Replace `SNPR44B9999` with the serial number printed on the robot. No password is required.
 If you are already inside the robot container, skip these commands.
@@ -135,9 +108,6 @@ Leader-follower mode also enables gravity compensation on the leader. Thanks to 
 > _Smooth, gravity-compensated motion of the Leader arm_
 
 </SectionCard>
-
-{/* Stop order as tested on an office OMY (2026-12-01 and 12-02): handle on its holder, then Ctrl + C; the follower
-    stays where it is. Same words as Imitation Learning Setup › 4 and Training › 2. */}
 
 <SectionCard>
 

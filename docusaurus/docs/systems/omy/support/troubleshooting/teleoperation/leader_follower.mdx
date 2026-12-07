@@ -24,11 +24,6 @@ Before you start teleoperation, rest the handle of the leader (OMY-L100) on its 
 
 ## 2. Test the leader alone
 
-{/* 2026-12-03 (user): the U2D2 switch step was dropped until it is checked (it came only from a Discord answer).
-    Added: stop what moves the follower, because omy_ai.launch.py also uses the leader, and the follower of the Robot
-    box (omy_f3m_follower_ai.launch.py) follows /leader/joint_trajectory, which omy_l100_leader_ai.launch.py publishes
-    (namespace leader, joint_trajectory_command_broadcaster). Commands to reach the robot container as on Bringup › 4. */}
-
 1. Stop teleoperation, so that the follower does not move with the leader. Press **Ctrl + C** where `omy_ai.launch.py` runs. If the light in the **Robot** box of Cyclo Manager is green, click **■** in that box too.
 2. Connect to OMY and enter the robot container. Replace `SNPR44B9999` with your serial number.
 

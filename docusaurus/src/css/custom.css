@@ -3615,7 +3615,7 @@
 /* ---------- OMX and OMY tables in note boxes (docs/systems/omx and docs/systems/omy pages only) ----------
    A table in a note box, such as "What is bringup?" (blue :::info), or in the "Something different?" folding box,
    gets the page's own background, so it reads as a white box inside the coloured one. Tables on other pages stay as
-   they are. The OMY pages use the same boxes since 2026-12-02. */
+   they are. */
 
 html[class*='docs-doc-id-systems/omx/'] :is(.theme-admonition, details.omx-fix) table,
 html[class*='docs-doc-id-systems/omy/'] :is(.theme-admonition, details.omx-fix) table {
@@ -3638,8 +3638,7 @@ html[class*='docs-doc-id-systems/omy/'] :is(.theme-admonition, details.omx-fix) 
 }
 
 /* "Something different?" is a folding box, closed at first (<details className="omx-fix">). It takes the green of a
-   :::tip box and its thick left edge, so it stands apart from the blue "How does it work?" box. OMX and OMY pages
-   (OMY since 2026-12-02). */
+   :::tip box and its thick left edge, so it stands apart from the blue "How does it work?" box. */
 html[class*='docs-doc-id-systems/omx/'] details.omx-fix,
 html[class*='docs-doc-id-systems/omy/'] details.omx-fix {
   --ifm-alert-background-color: var(--ifm-color-success-contrast-background);
