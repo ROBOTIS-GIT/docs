@@ -16,9 +16,15 @@ import SectionCard from '@site/src/components/SectionCard';
 
 ## 1. Check the network
 
-ROBOTIS recommends connecting OMY and the user PC to the same router with LAN cables. The robot PC name `omy-<serial number>.local` then works, as in [Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network).
+ROBOTIS recommends connecting OMY and the user PC to the same router. The robot PC name `omy-<serial number>.local` then works, as in [Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network).
 
-If you connect OMY directly to the PC with one LAN cable, set the PC's wired connection to **Link-Local Only**. On Ubuntu, this is in **Settings → Network → Wired → IPv4**.
+If you connect OMY directly to the user PC with one LAN cable, the PC must give OMY an address. Turn on the `omy-direct` connection that you made in the **Direct LAN Cable** tab of [Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software?omy-network=direct#1-connect-to-the-network):
+
+```bash
+nmcli connection up omy-direct
+```
+
+If OMY was already on, wait a minute: it keeps asking for an address.
 
 </SectionCard>
 

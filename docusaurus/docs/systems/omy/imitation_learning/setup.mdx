@@ -159,11 +159,7 @@ Then type `exit` and press **Enter** to leave the container.
 
 Your PC talks to OMY over the network, through the [Zenoh](/docs/systems/omy/specifications/software#middleware) daemon that runs on OMY. You started it in [Bringup › 3. Start the Zenoh Daemon](/docs/systems/omy/quick_start_guide/bringup#3-start-the-zenoh-daemon). Its light in Cyclo Manager must be green.
 
-{/* Changed on 2026-12-02 after the inference test: OMY has two addresses (eth0 for the LAN cable, wlan0 for Wi-Fi),
-    and `ping omy-….local` gave the Wi-Fi one that day, so the LAN address is read on the robot with `ip`. lerobot_server
-    cannot take the export line (see Terminal 3 of section 4). */}
-
-Your PC needs the IP address of OMY. OMY has two: one for its LAN cable and one for Wi-Fi. If your PC is connected to OMY with a LAN cable, as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network), use the LAN address.
+Your PC needs the IP address of OMY. OMY has two: one for its LAN cable and one for Wi-Fi. If OMY is connected with a LAN cable, as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network), use the LAN address.
 
 In a terminal on your PC, connect to OMY. Replace `SNPR44B9999` with the serial number printed on the robot. No password is required.
 
@@ -183,7 +179,7 @@ The number after `inet` is the LAN address. Write it down. Yours is different.
     inet 192.168.0.42/24 brd 192.168.0.255 scope global dynamic noprefixroute eth0
 ```
 
-Then type `exit` and press **Enter** to leave OMY. If your PC reaches OMY over Wi-Fi, use `wlan0` in place of `eth0`.
+Then type `exit` and press **Enter** to leave OMY. If OMY itself is connected over Wi-Fi, use `wlan0` in place of `eth0`.
 
 In the next section, you paste the line below in Terminals 1 and 4 of your PC, before their programs. Put your address in place of `192.168.0.42`.
 

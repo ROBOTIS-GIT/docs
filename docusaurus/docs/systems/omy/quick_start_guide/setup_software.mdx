@@ -1,4 +1,5 @@
 import SectionCard from '@site/src/components/SectionCard';
+import NetworkConnection from '@site/docs/systems/omy/_partials/network_connection.mdx';
 
 # Software Setup Guide
 
@@ -19,16 +20,7 @@ After the first setup, start from [Bringup](/docs/systems/omy/quick_start_guide/
 
 ## 1. Connect to the Network
 
-Start by connecting the `ROBOT PC` to the same network as the `USER PC` using a LAN cable, then power on the OMY (press and release the power button until it turns white). The OMY OS uses mDNS technology to discover its IP address.
-Each time OMY OS boots, it sets the SBC’s hostname to the serial number (SN) written on the product (e.g., SNPR44B9999).
-In environments where UDP Multicast is available (such as being on the same router), you can connect directly to the `ROBOT PC` using the hostname. Static IP assignment and other network settings for more advanced connection options are supported through the Manager.
-
-![omy_serial_number](/img/systems/omy/quick_start_guide/setup_guide/omy_serial_number.png)
-
-{/* Added on 2026-12-03 (user OK): the official text covers only a shared router. The direct-cable line is the ROBOTIS
-    staff answer on Discord, in the same words as Troubleshooting › I Cannot Connect to the Robot PC › 1 and Bringup › 1. */}
-
-If you connect OMY directly to the PC with one LAN cable, set the PC's wired connection to **Link-Local Only**. On Ubuntu, this is in **Settings → Network → Wired → IPv4**.
+<NetworkConnection />
 
 </SectionCard>
 
