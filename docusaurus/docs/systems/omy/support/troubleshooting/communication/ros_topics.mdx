@@ -26,7 +26,7 @@ Start it as in [Start the Zenoh Daemon](/docs/systems/omy/quick_start_guide/brin
 
 ## 2. Use the same ROS_DOMAIN_ID
 
-Cyclo Manager and the OMY container must use the same `ROS_DOMAIN_ID` for 3D model display, joint states, and ROS 2 topic status. [Software Setup](/docs/systems/omy/quick_start_guide/setup_software#4-set-the-ros-2-domain-id) sets it to `30`.
+Cyclo Manager and the OMY container must use the same `ROS_DOMAIN_ID` for 3D model display, joint states, and ROS 2 topic status. The `open_manipulator` container sets it to `30`.
 
 To change it, see [Change ROS_DOMAIN_ID](/docs/systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings#change-ros_domain_id). If you change the `ROS_DOMAIN_ID` for Cyclo Manager, restart the Cyclo Manager container.
 
@@ -36,6 +36,6 @@ To change it, see [Change ROS_DOMAIN_ID](/docs/systems/omy/quick_start_guide/in_
 
 ## 3. Check the Zenoh settings
 
-If topics appear but messages are not flowing, follow [Quick Checks](/docs/systems/omy/specifications/software#quick-checks). It checks the robot's IP address in `ZENOH_CONFIG_OVERRIDE`, the network, port `7447`, the container network, and old ROS 2 daemon state.
+If topics appear but messages are not flowing, follow [Verify the Connection](/docs/systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication#5-verify-the-connection). It checks the Zenoh daemon, the network and port `7447`, the robot's IP address in `ZENOH_CONFIG_OVERRIDE`, the RMW and ROS domain, and old ROS 2 daemon state.
 
 </SectionCard>

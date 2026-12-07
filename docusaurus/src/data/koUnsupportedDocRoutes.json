@@ -479,6 +479,7 @@
   "/docs/systems/omy/quick_start_guide/bringup",
   "/docs/systems/omy/quick_start_guide/in_depth_guide",
   "/docs/systems/omy/quick_start_guide/in_depth_guide/container_management",
+  "/docs/systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication",
   "/docs/systems/omy/quick_start_guide/in_depth_guide/pack_position",
   "/docs/systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings",
   "/docs/systems/omy/quick_start_guide/in_depth_guide/software_update",

@@ -40,6 +40,7 @@ const omySidebar: SidebarsConfig[string] = [
           {type: 'doc', id: 'systems/omy/support/os_update', label: 'OS Update'},
           {type: 'doc', id: 'systems/omy/quick_start_guide/in_depth_guide/pack_position', label: 'Set Pack Position'},
           {type: 'doc', id: 'systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings', label: 'RMW & ROS Domain ID'},
+          {type: 'doc', id: 'systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication', label: 'External ROS 2 Communication'},
         ],
       },
     ],

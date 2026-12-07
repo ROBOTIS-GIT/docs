@@ -200,7 +200,7 @@ export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client"
 <details>
   <summary>How does it work?</summary>
 
-  This is the setting from [External PC Control](/docs/systems/omy/specifications/software#external-pc-control), and from the **Daemon on another machine** case in the Setup page of the Cyclo manual. `mode="client"` makes the programs in that terminal use the Zenoh daemon on OMY.
+  This is the setting from [External ROS 2 Communication › 4](/docs/systems/omy/quick_start_guide/in_depth_guide/external_ros2_communication#4-configure-the-ros-2-environment), and from the **Daemon on another machine** case in the Setup page of the Cyclo manual. `mode="client"` makes the programs in that terminal use the Zenoh daemon on OMY.
 
   Only the terminal where you paste the line uses it. To keep it for every terminal of a container, you can add it to the `~/.bashrc` of that container, as the Cyclo manual shows.
 
@@ -340,7 +340,7 @@ Check that:
 
 | You see | Do this |
 | --- | --- |
-| Terminal 1 cannot enter the open_manipulator container of your PC | Set it up first, as in [Software Setup › 7. Start the User PC Container](/docs/systems/omy/quick_start_guide/setup_software#7-start-the-user-pc-container). |
+| Terminal 1 cannot enter the open_manipulator container of your PC | Set it up first, as in [Software Setup › 6. Start the User PC Container](/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container). |
 | `No RealSense devices were found!` in Terminal 1 | Terminal 1 runs on OMY, not on your PC: its prompt shows `omy-…`. Open a new terminal on your PC and do Terminal 1 again. |
 | `0.0` and no green dot at `/leader/joint_trajectory` or `/tf` | Cyclo Intelligence started before the leader was ready. Click **↻** (Reset topic subscriptions) at the top right of **Topic Monitor**. |
 | No camera picture and no green dots | Check the line from section 3 in Terminals 1 and 4: the IP address, and that you pasted it before the program. Check that the Zenoh daemon light in Cyclo Manager is green. |

@@ -40,8 +40,32 @@ On the Terminal page, select the container where you want to run the command.
 
 Use a bash terminal to run commands and manage processes inside the container without using SSH to access the container.
 
-{/* "Download Repositories" (official, from the old Setup Guide) was removed on 2026-12-03 (user): it cloned
-    physical_ai_tools, which the Imitation Learning pages no longer use. open_manipulator is cloned in Software Setup › 7,
-    and Cyclo Intelligence is installed by its own script in Imitation Learning › Setup › 1. */}
+</SectionCard>
+
+<SectionCard>
+
+## Manage the Container from a Terminal
+
+OMY provides the `container.sh` script to manage its Docker container, on the robot PC and on the user PC. For the folders kept on the host, see [Container Volume Map](/docs/systems/omy/specifications/software#container-volume-map).
+
+| Command | Description |
+| --- | --- |
+| `start` | Pull the configured image and start the container. |
+| `enter` | Open a shell inside the running container. |
+| `stop` | Stop and remove the container after confirmation. |
+| `help` | Show the available commands. |
+
+Go to the `open_manipulator` folder (`/data/docker/open_manipulator` on the robot PC, `~/open_manipulator` on the user PC) and run the command you need:
+
+```bash
+./docker/container.sh start  # Start the container
+./docker/container.sh enter  # Enter the container
+./docker/container.sh stop   # Stop and remove the container
+./docker/container.sh help   # Show available commands
+```
+
+:::warning
+Stopping the container also stops its running services. Data stored only inside the container is lost when it is removed; save important files in `/workspace` first. See [Container Volume Map](/docs/systems/omy/specifications/software#container-volume-map).
+:::
 
 </SectionCard>

@@ -228,23 +228,23 @@
   "/docs/systems/omy/quick_start_guide/setup_guide": {
     "to": "/docs/systems/omy/quick_start_guide/setup_hardware",
     "anchors": {
-      "download-repositories": "/docs/systems/omy/quick_start_guide/setup_software#initial-setup",
+      "download-repositories": "/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container",
       "ssh-connection": "/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network",
       "network-access-method": "/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network",
       "ssh-access-method": "/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc",
       "docker-setup": "/docs/systems/omy/quick_start_guide/setup_software#3-start-the-robot-container",
-      "set-ros-2-domain-id": "/docs/systems/omy/quick_start_guide/setup_software#4-set-the-ros-2-domain-id",
+      "set-ros-2-domain-id": "/docs/systems/omy/quick_start_guide/in_depth_guide/rmw_domain_settings",
       "unpacking": "/docs/systems/omy/quick_start_guide/bringup#4-unpack-the-arm",
       "packing": "/docs/systems/omy/quick_start_guide/bringup#packing",
-      "software-setup": "/docs/systems/omy/quick_start_guide/setup_software#6-prepare-the-user-pc",
-      "software-setup-for-omy": "/docs/systems/omy/quick_start_guide/setup_software#software-setup-for-omy",
+      "software-setup": "/docs/systems/omy/quick_start_guide/setup_software#5-prepare-the-user-pc",
+      "software-setup-for-omy": "/docs/systems/omy/quick_start_guide/setup_software#5-prepare-the-user-pc",
       "prerequisites": "/docs/systems/omy/quick_start_guide/setup_software#prerequisites",
-      "docker-volume-configuration": "/docs/systems/omy/quick_start_guide/setup_software#docker-volume-configuration",
-      "container-lifecycle": "/docs/systems/omy/quick_start_guide/setup_software#7-start-the-user-pc-container",
-      "initial-setup": "/docs/systems/omy/quick_start_guide/setup_software#initial-setup",
-      "starting-and-managing-the-container": "/docs/systems/omy/quick_start_guide/setup_software#starting-and-managing-the-container",
-      "docker-command-reference": "/docs/systems/omy/quick_start_guide/setup_software#docker-command-reference",
-      "example-usage": "/docs/systems/omy/quick_start_guide/setup_software#example-usage"
+      "docker-volume-configuration": "/docs/systems/omy/specifications/software#container-volume-map",
+      "container-lifecycle": "/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container",
+      "initial-setup": "/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container",
+      "starting-and-managing-the-container": "/docs/systems/omy/quick_start_guide/setup_software#6-start-the-user-pc-container",
+      "docker-command-reference": "/docs/systems/omy/quick_start_guide/in_depth_guide/container_management#manage-the-container-from-a-terminal",
+      "example-usage": "/docs/systems/omy/quick_start_guide/in_depth_guide/container_management#manage-the-container-from-a-terminal"
     }
   },
   "/docs/systems/omy/quick_start_guide/zenoh_communication": {
@@ -256,7 +256,7 @@
   "/docs/systems/omy/quick_start_guide/operation_guide": "/docs/systems/omy/introduction#documentation-guide",
   "/docs/systems/omy/quick_start_guide/operation_guide/cyclo_manager": "/docs/software/cyclo/cyclo_manager",
   "/docs/systems/omy/quick_start_guide/operation_guide/cyclo_manager/install": {
-    "to": "/docs/systems/omy/quick_start_guide/setup_software#5-install-cyclo-manager",
+    "to": "/docs/systems/omy/quick_start_guide/setup_software#4-install-cyclo-manager",
     "anchors": {
       "open-the-cyclo-manager-web-ui": "/docs/systems/omy/quick_start_guide/bringup#2-open-the-cyclo-manager-web-ui"
     }
