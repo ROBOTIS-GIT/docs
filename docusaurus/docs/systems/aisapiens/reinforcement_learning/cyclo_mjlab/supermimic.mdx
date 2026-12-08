@@ -43,6 +43,29 @@ python scripts/reinforcement_learning/train.py \
 
 SuperMimic also supports `MaxCoord` in place of `GenCoord`.
 
+:::info[Large motion libraries]
+For large motion libraries, these options are recommended:
+
+```bash
+python scripts/reinforcement_learning/train.py \
+  Cyclo-BlinkMimic-K1-Rev2-001 \
+  --num-envs 4096 \
+  --no_body_cache \
+  --eprobe_max 4096 \
+  --eprobe_main_stream \
+  --nccdmax 32 \
+  --critic_value_cap
+```
+
+| Option | Effect |
+| --- | --- |
+| `--no_body_cache` | Computes reference body poses on demand instead of caching them. Saves GPU memory. |
+| `--eprobe_max 4096` | Limits the evaluation worlds per probe. |
+| `--eprobe_main_stream` | Runs probe steps on the training CUDA stream. Saves GPU memory. |
+| `--nccdmax 32` | Limits the collision workspace per world. |
+| `--critic_value_cap` | Caps critic values for stable long runs. |
+:::
+
 ### Training Output
 
 Each task has its own log directory. `<run>` is the timestamped folder created when training starts.
