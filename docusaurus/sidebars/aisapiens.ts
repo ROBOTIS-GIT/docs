@@ -1,15 +1,24 @@
 import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 
 const aisapiensSidebar: SidebarsConfig[string] = [
-  {type: 'doc', id: 'systems/aisapiens/introduction', label: 'Introduction'},
-  {type: 'doc', id: 'systems/aisapiens/video_gallery', label: 'Video Gallery'},
-  {type: 'doc', id: 'systems/aisapiens/specifications/hardware', label: 'Hardware'},
-  {type: 'doc', id: 'systems/aisapiens/specifications/electrical_system', label: 'Electrical System'},
-  {type: 'doc', id: 'systems/aisapiens/specifications/software', label: 'Software Architecture'},
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
+    label: 'Overview',
+    items: [
+      {type: 'doc', id: 'systems/aisapiens/introduction', label: 'Introduction'},
+      {type: 'doc', id: 'systems/aisapiens/video_gallery', label: 'Video Gallery'},
+      {type: 'doc', id: 'systems/aisapiens/specifications/hardware', label: 'Hardware'},
+      {type: 'doc', id: 'systems/aisapiens/specifications/electrical_system', label: 'Electrical System'},
+      {type: 'doc', id: 'systems/aisapiens/specifications/software', label: 'Software Architecture'},
+    ],
+  },
+  {
+    type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Quick Start Guide',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/quick_start_guide/operation_guide/operation_guide', label: 'Operation Guide'},
       {type: 'doc', id: 'systems/aisapiens/quick_start_guide/using_remote_controller/using_remote_controller', label: 'Using the Remote Controller'},
@@ -17,8 +26,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Development Guide',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/development_guide/networking', label: 'Networking'},
       {type: 'doc', id: 'systems/aisapiens/development_guide/ssh', label: 'How to SSH into the Robot'},
@@ -33,8 +43,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Reinforcement Learning',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/reinforcement_learning/motion_tracking', label: 'Motion Tracking'},
       {type: 'doc', id: 'systems/aisapiens/reinforcement_learning/motion_preparation', label: 'Prepare Motion'},
@@ -68,8 +79,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Motion Generation',
-    collapsed: false,
     items: [
       {
         type: 'category',
@@ -100,8 +112,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Motion Retargeting',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/motion_generation_retargeting/soma_x', label: 'SOMA-X'},
       {type: 'doc', id: 'systems/aisapiens/motion_generation_retargeting/soma_retargeter/soma_retargeter', label: 'Soma-retargeter'},
@@ -110,8 +123,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Imitation Learning',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/imitation_learning/overview', label: 'Overview', key: 'imitation-learning-overview'},
       {type: 'doc', id: 'systems/aisapiens/imitation_learning/lerobot', label: 'LeRobot'},
@@ -120,8 +134,9 @@ const aisapiensSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
+    className: 'sidebar-section-title',
+    collapsible: false,
     label: 'Resources',
-    collapsed: false,
     items: [
       {type: 'doc', id: 'systems/aisapiens/resources/open_source', label: 'Open Source'},
       {type: 'doc', id: 'systems/aisapiens/resources/release_notes', label: 'Release Notes'},

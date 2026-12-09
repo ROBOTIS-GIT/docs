@@ -3,7 +3,7 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
 const aiworkerSidebar: SidebarsConfig[string] = [
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Overview',
     items: [
@@ -15,7 +15,7 @@ const aiworkerSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Quick Start Guide',
     items: [
@@ -42,7 +42,7 @@ const aiworkerSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Imitation Learning',
     items: [
@@ -55,7 +55,7 @@ const aiworkerSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Simulation',
     items: [
@@ -66,7 +66,7 @@ const aiworkerSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Advanced Features',
     items: [
@@ -94,7 +94,7 @@ const aiworkerSidebar: SidebarsConfig[string] = [
   },
   {
     type: 'category',
-    className: 'aiworker-top-category',
+    className: 'sidebar-section-title',
     collapsible: false,
     label: 'Support',
     items: [
