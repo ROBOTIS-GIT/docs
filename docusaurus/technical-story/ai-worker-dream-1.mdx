@@ -1,0 +1,295 @@
+---
+title: "Dream-1 World Action Model on AI WORKER"
+description: "Run Dream-1 on ROBOTIS AI WORKER SG2 with remote inference, local inverse kinematics, and ROS 2 control."
+slug: ai-worker-dream-1
+date: 2026-12-04
+tags: [ai-worker]
+image: /img/systems/aiworker/resources/technical_story/dream-1/worker-deployment.png
+---
+
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+export function Dream1GripperCloseup() {
+  const video = useBaseUrl('/img/systems/aiworker/resources/technical_story/dream-1/gripper-motion-closeup.mp4');
+  const poster = useBaseUrl('/img/systems/aiworker/resources/technical_story/dream-1/gripper-motion-closeup.webp');
+
+  return (
+    <video
+      src={video} poster={poster} aria-label="Close-up of the two grippers during a handoff"
+      controls playsInline muted preload="metadata"
+      style={{display: 'block', width: '100%', maxWidth: '720px', height: 'auto', margin: '1.2rem auto'}}
+    />
+  );
+}
+
+export function Dream1DemonstrationGallery() {
+  const video = useBaseUrl('/img/systems/aiworker/resources/technical_story/dream-1/ai-worker-170-demonstrations.mp4');
+  const poster = useBaseUrl('/img/systems/aiworker/resources/technical_story/dream-1/ai-worker-170-demonstrations.webp');
+
+  return (
+    <figure style={{margin: '20px 0'}}>
+      <video
+        src={video}
+        poster={poster}
+        aria-label="Head-camera mosaic of 170 AI WORKER demonstrations"
+        style={{display: 'block', width: '100%', borderRadius: '8px'}}
+        controls playsInline preload="none" muted loop
+      />
+      <figcaption style={{marginTop: '8px', fontSize: '0.9rem'}}>
+        <a href={poster}>Open the full-resolution still</a>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Dream1TaskFamilies() {
+  const sprite = useBaseUrl('/img/systems/aiworker/resources/technical_story/dream-1/task-family-photos.webp');
+  const families = [
+    'Reach and hold',
+    'Grasp and release objects',
+    'Place and arrange objects',
+    'Push, pull or slide objects',
+    'Turn or flip objects',
+    'Operate doors, lids and hinges',
+    'Insert or connect parts',
+    'Fasten and assemble parts',
+    'Cut or separate materials',
+    'Join, attach or seal objects',
+    'Liquids',
+    'Granular',
+    'Handle cloth, rope and paper',
+    'Apply materials or coat surfaces',
+    'Clean',
+    'Food prep',
+    'Use switches, dials and screens',
+    'Writing and other desk tasks',
+    'Dynamic',
+    'Everyday specialties',
+  ];
+
+  return (
+    <ol
+      role="list"
+      aria-label="Twenty task families with examples from recorded demonstrations"
+      style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))', gap: '12px', margin: '20px 0', padding: 0, listStyle: 'none'}}
+    >
+      {families.map((label, index) => (
+        <li key={label} style={{border: '1px solid var(--ifm-color-emphasis-300)', borderRadius: '8px', overflow: 'hidden', margin: 0}}>
+          <div
+            role={index === 13 ? 'img' : undefined}
+            aria-label={index === 13 ? 'A gripper holds a green cloth against the inside of a pan.' : undefined}
+            aria-hidden={index === 13 ? undefined : true}
+            style={{
+              aspectRatio: '2 / 1',
+              backgroundImage: `url("${sprite}")`,
+              backgroundSize: '500% 400%',
+              backgroundPosition: `${(index % 5) * 25}% ${Math.floor(index / 5) * 100 / 3}%`,
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+          <div style={{display: 'grid', gridTemplateColumns: '1.5rem minmax(0, 1fr)', gap: '0.3rem', alignItems: 'baseline', padding: '0.55rem', lineHeight: 1.25}}>
+            <span aria-hidden="true" style={{color: 'var(--ifm-color-primary)', fontSize: '0.8rem', fontWeight: 700}}>
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <strong style={{fontSize: '0.9rem'}}>{label}</strong>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+We tested Dream-1 on AI WORKER SG2 under zero-shot and fine-tuned conditions. This article describes how we connected remote inference to on-robot inverse kinematics and ROS 2 control, and what we observed in the hardware trials.
+
+{/* truncate */}
+
+<div style={{position: 'relative', paddingBottom: '56.25%', height: '0', overflow: 'hidden', maxWidth: '100%', margin: '20px 0', borderRadius: '8px'}}>
+  <iframe
+    style={{position: 'absolute', top: '0', left: '0', width: '100%', height: '100%'}}
+    src="https://www.youtube.com/embed/zT1lBF-1efs"
+    title="Dream-1 World Action Model on AI WORKER"
+    frameBorder="0"
+    referrerPolicy="strict-origin-when-cross-origin"
+    allow="encrypted-media; picture-in-picture; fullscreen"
+    allowFullScreen>
+  </iframe>
+</div>
+
+## 1. Overview
+
+Dream-1 from Dream Labs is a world action model (WAM) that predicts future video and robot actions together. Dream Labs reported instances in which the model performed tasks on robots it had never seen during training, without fine-tuning on demonstrations from those robots. [Official Dream-1 announcement](https://dreamlabs.ai/research/dream-1/)
+
+In general, pretrained robot policies can struggle to perform tasks when applied directly to robots with different hardware. When a policy predicts joint targets for a specific arm, changes in joint layout can require adapting the policy. A common approach is to collect demonstrations on the new robot and fine-tune the model.
+
+Dream Labs points to video as a shared representation of how a task unfolds across different robot designs. The head camera captures how the arms and grippers interact with objects even when the body or gripper shape is unfamiliar. Dream Labs explains that Dream-1 predicts how the scene will change together with the actions needed to carry out the task.
+
+For robots with two arms and parallel grippers, Dream-1 can output end-effector (EEF) targets in a shared format that specifies each gripper's position, orientation, and opening. Each robot's inverse kinematics (IK) solver converts the target poses into joint commands for its kinematics. Dream Labs attributes zero-shot transfer to previously unseen robots to this shared control format and the joint prediction of video and actions. [Dream Labs' explanation of zero-shot transfer](https://dreamlabs.ai/research/dream-1/#:~:text=How%20zero-shot%20embodiment%20generalization%20works)
+
+We used the two arms and grippers of the ROBOTIS AI WORKER SG2 for tabletop manipulation. The public Dream-1 beta and the checkpoint fine-tuned for AI WORKER used the same EEF control interface. [ROBOTIS AI WORKER hardware specification](https://docs.robotis.com/docs/systems/aiworker/overview/hardware_specification/#follower-specification)
+
+## 2. System Architecture
+
+Dream-1 takes recent camera frames, a task instruction and the current arm state as inputs. The model jointly denoises video and action tokens to predict both the next scene and a sequence of robot actions. After the robot executes those actions, a new camera observation feeds the next prediction.
+
+<figure style={{margin: '1.25rem 0'}}>
+  <div style={{overflow: 'hidden', backgroundColor: '#fff'}}>
+    <iframe src="https://dreamlabs.ai/research/dream-1/assets/wam.html" title="How Dream-1 predicts video and actions together" loading="lazy" style={{display: 'block', width: '144%', maxWidth: 'none', aspectRatio: '3 / 2', margin: '-16% -22%', border: 0}}></iframe>
+  </div>
+  <figcaption><a href="https://dreamlabs.ai/research/dream-1/assets/wam.html">Dream Labs’ animation of the world action model</a></figcaption>
+</figure>
+
+In our SG2 trials, the server returned target positions, orientations and openings for both grippers. On the AI WORKER host, the SDK’s inverse kinematics solver converted each target pose into seven joint targets for the corresponding arm. The driver received the gripper opening separately.
+
+### 2.1 Roles of the Robot Host and ROS 2 Container {/* #21-where-the-sdk-ik-and-ros-2-run */}
+
+![Deployment diagram showing the Dream SDK and local inverse kinematics on the AI WORKER host, the ROS 2 bridge in the container, and the remote Dream Labs inference server](/img/systems/aiworker/resources/technical_story/dream-1/worker-deployment.png)
+
+*Data flow between the AI WORKER host, the ROS 2 container and the Dream Labs inference server.*
+
+The AI WORKER host runs the Dream SDK and its inverse kinematics module, `dream_ik`. The `ai_worker` Docker container runs the ROS 2 bridge.
+
+1. **Observation.** The SDK sends recent camera frames, robot state and the task instruction to the Dream Labs server.
+2. **Action conversion.** The server returns EEF targets. The SDK uses `dream_ik` to compute arm joint targets, then sends them to the ROS 2 bridge with the gripper opening targets.
+3. **Execution and feedback.** The ROS 2 bridge relays commands to the robot. The SDK uses actual camera frames and measured robot state in the next inference request. [Dream SDK observation and action keys](https://pypi.org/project/dreamlabs-client/1.1.4/#observation-and-action-keys)
+
+## 3. Robot Setup and Inference
+
+### 3.1 Connecting and Registering a Robot
+
+Dream Labs' public quick start uses `dreamcli setup` to configure the arms, camera roles and home pose. A custom arm can use a supported inverse kinematics (IK) profile or a URDF-based arm definition. In the cloud setup, the wizard associates the station with an embodiment, which defines the observation and action formats. The quick start then brings the registered station online with `dreamcli robot up` for tasks submitted through Live View. [Dream Labs SDK quick start](https://github.com/dreamlabs-co/dreamlabs#quick-guide) · [Robot Setup](https://platform.dreamlabs.ai/setup)
+
+![The standard Dream Labs setup workflow and the local station configuration used for AI WORKER SG2](/img/systems/aiworker/resources/technical_story/dream-1/robot-setup.png)
+
+*Dream Labs’ public setup workflow and the local SG2 configuration used in these trials.*
+
+Our SG2 tests launched tasks directly from a local station configuration, with inference hosted by Dream Labs. The station mapped the two arms, parallel grippers and three ROS 2 camera streams to the SDK. We checked the camera roles and the state and action formats for each checkpoint before running it.
+
+Dream Labs offers **Fine-tuning-as-a-Service (FaaS)** to adapt Dream-1 to a particular robot or task. Users provide demonstrations collected on their robot, and Dream Labs uses those demonstrations to fine-tune the model. [Dream Labs’ FaaS overview](https://dreamlabs.ai/research/dream-1/#one-shot)
+
+In our station settings, `ai_worker_faas` is the local inverse kinematics (IK) profile for the SG2 arms. We used this profile in EEF mode for both the zero-shot checkpoint (`dreamlabs/dream-1-beta`) and the checkpoint fine-tuned for AI WORKER.
+
+Parts of the host runtime assumed six joints per arm. For the seven-joint SG2 arms, we updated Dream CLI’s home-pose validation and the handling of joint states and commands under the `ai_worker_faas` profile. This allowed the host to validate all seven values at the home pose, read all seven measured joints and send all seven joint targets to the driver.
+
+### 3.2 Running Inference with the Dream SDK
+
+We launched the runs with `dreamcli robot run`. The station configuration specifies the camera inputs, robot driver, and kinematics. The example uses the instruction from the zero-shot bottle trial and an illustrative configuration path. [Dream CLI reference](https://github.com/dreamlabs-co/dreamlabs/tree/main/dream_library/robots#command-line) · [ROBOTIS AI WORKER bringup](https://docs.robotis.com/docs/systems/aiworker/quick_start_guide/bringup/)
+
+```bash
+dreamcli robot run \
+  --config /path/to/station.yaml \
+  --checkpoint dreamlabs/dream-1-beta \
+  --task "Set the fallen bottle upright"
+```
+
+The runtime supplies RGB views from the head camera and both wrist cameras. The wrist views show the grippers and nearby objects. The head view captures the workspace and both arms.
+
+The robot-side control loop uses three DreamClient calls. [Dream Labs public Python API reference](https://pypi.org/project/dreamlabs-client/1.1.4/)
+
+1. `policy(config)` configures the checkpoint, observation format, and IK.
+2. `set_observation(frames, observation)` updates the camera frames, current robot state, and task instruction.
+3. `get_action()` requests the next action chunk and validates the returned targets.
+
+The client computes the current gripper poses from measured arm joints and sends observations in the selected checkpoint's format to `/v1/get_action`. DreamAPI opens a session on the first request, and the client reuses that session ID within the same episode. [DreamClient request and session behavior](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/dream_client/README.md#L94-L104)
+
+![Head and wrist camera views from the same AI WORKER tape-transfer demonstration](/img/systems/aiworker/resources/technical_story/dream-1/camera-views-nimbus.webp)
+
+*The head and wrist views show the same recorded tape-transfer demonstration.*
+
+### 3.3 Solving Inverse Kinematics on AI WORKER
+
+The Dream SDK calls `dream_ik`, a solver shared across robot profiles. It uses PyRoki and JAXLS. In these trials, the `ai_worker_faas` profile supplied the URDF models for both SG2 arms and the transforms from the wrist flanges to the grippers' tool center points (TCPs). [Dream SDK package documentation](https://pypi.org/project/dreamlabs/) · [DreamClient guide to EEF control and inverse kinematics](https://pypi.org/project/dreamlabs-client/1.1.4/#eef-checkpoints-and-client-ik)
+
+The solver uses the SG2 geometry and joint limits to compute seven arm joint targets for each desired gripper position and orientation. Forward kinematics derives the current gripper pose from measured joints, and inverse kinematics uses the same tool frame to turn target poses into joint targets. The solver can start from measured joint positions at the beginning of a run and from the ongoing joint command at a valid chunk handoff. The SDK handles gripper openings separately, so each action step delivered to the driver contains seven joint targets and one opening target per arm. [DreamClient guide to EEF control and inverse kinematics](https://pypi.org/project/dreamlabs-client/1.1.4/#eef-checkpoints-and-client-ik)
+
+The host driver sends the targets to the container's ROS 2 bridge. The bridge maps gripper openings to the controller's joint convention and publishes `JointTrajectory` commands. It also reads measured positions from `/joint_states`. The control loop uses this feedback and recent camera frames for subsequent requests, including when inference overlaps execution.
+
+### 3.4 Joint-Space and EEF-Space Actions
+
+Joint state describes the measured configuration of an arm. A joint-space action specifies target joint values directly. Dream-1 supports joint-space actions on natively supported robots such as YAM. Both checkpoints in our SG2 trials used EEF actions. [Dream-1 action spaces](https://dreamlabs.ai/research/dream-1/#:~:text=Two%20ways%20to%20control%20a%20robot)
+
+For the Dream-1 base models, the SDK documentation explains that the current gripper pose sent with the request serves as the reference for each hand’s motion. For targets returned in `per_key`, it states that “tool poses are absolute, in the arm's base frame.” Each step therefore specifies a target position and orientation in that frame. [Dream SDK on the EEF response](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/dream_client/README.md#L419)
+
+In our SG2 trials, the `ai_worker_faas` profile used the same torso frame, `arm_base_link`, for both arms. For example, if the gripper’s current x coordinate in that frame is 0.25 m and its target x coordinate is 0.30 m, the target is 5 cm farther along the positive x axis. Local IK converted the target pose into seven joint-angle targets for that arm. The gripper opening was passed separately. [Dream SDK’s SG2 profile](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/vendor/dream_ik/src/dream/ik/specs.py#L315-L321) · [IK decoder input and output](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/vendor/dream_ik/src/dream/ik/decode.py#L132-L138)
+
+![On SG2, the ROS 2 bridge sends the gripper opening with the seven joint targets that IK computes for each arm. In joint-space mode on compatible robots, joint targets are mapped to the controller.](/img/systems/aiworker/resources/technical_story/dream-1/action-spaces.png)
+
+*On SG2, local IK converts each gripper’s target pose into seven arm joint targets. The gripper opening bypasses arm IK. The ROS 2 bridge sends it with the seven joint targets in one command per arm.*
+
+### 3.5 Action-Chunk Response Time
+
+In a separate synchronous run on the physical AI WORKER with the fine-tuned checkpoint, the median time from initiating an action request to collecting the processed chunk on the host was **1.13 s** across 67 requests. This interval includes network exchange, server processing and client-side handling such as local IK.
+
+### 3.6 How Synchronous and Asynchronous Modes Differ {/* #36-synchronous-and-asynchronous-chunk-execution */}
+
+![Illustration of synchronous and asynchronous timing for action chunks](/img/systems/aiworker/resources/technical_story/dream-1/sync-async.png)
+
+*The asynchronous example shows the next chunk arriving before the current chunk finishes.*
+
+- **Sync.** The control loop requests the next chunk when the action buffer is empty. It waits for the next chunk to become available before issuing more commands.
+- **Async.** The control loop can request the next chunk while buffered actions are still running. If the new chunk is ready before the buffer runs out, the loop can continue issuing commands across the handoff.
+
+We evaluated both synchronous and asynchronous execution on AI WORKER SG2. In our qualitative assessment, overall task performance was similar under the conditions tested, and robot motion tended to be steadier in synchronous mode. We therefore used synchronous execution for subsequent trials, accepting the wait for the next response after each action chunk.
+
+In the standard SDK, the threshold for switching between sync and async, `sync_above_ms`, can be set in the station YAML on the AI WORKER host. The default file is `~/.dreamlabs/station.yaml`, and `dreamcli robot run --config` can point to another file. We confirmed in the SDK documentation and code that the client chooses a pacing mode by comparing this threshold with the median of up to five recent request round-trip times, measured before the local IK solve. In async mode, `execution_horizon` helps determine when to request the next chunk, and `control_hz` sets the host's control-loop frequency. [Dream Labs SDK pacing reference](https://pypi.org/project/dreamlabs-client/1.1.4/#pacing) · [Client timing code](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/dream_client/src/dream/client.py#L415-L437) · [Mode selection and refill timing](https://github.com/dreamlabs-co/dreamlabs/blob/adf837166adf664251808531f420c423e1247afc/dream_library/dream_client/src/dream/pacing.py#L107-L144)
+
+## 4. Data Collection and Fine-Tuning
+
+We planned our AI WORKER demonstrations around the 20 task families in Dream Labs’ beta data collection guide. The 170 demonstrations recorded with CYCLO Intelligence were used to fine-tune Dream-1 for AI WORKER. Each original episode includes ROS 2 MCAP data, timestamped camera video and a `robot.urdf` robot description. [ROBOTIS CYCLO data recording](https://docs.robotis.com/docs/software/cyclo/intelligence/data_recording/)
+
+### 4.1 AI WORKER Demonstration Gallery
+
+The gallery shows 170 AI WORKER demonstrations, with about 76 minutes of original footage in total.
+
+<Dream1DemonstrationGallery />
+
+### 4.2 Task Families
+
+The gallery pairs the 20 task families in the guide with examples of related motions from the recorded demonstrations.
+
+<Dream1TaskFamilies />
+
+## 5. Physical Robot Trials
+
+We ran about 50 real-robot trials with Dream-1 on AI WORKER SG2 across three conditions. For zero-shot trials, we ran the public beta without AI WORKER-specific fine-tuning. With the fine-tuned checkpoint, we tested tasks represented in our AI WORKER demonstrations and tasks outside that collection.
+
+<div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '12px', margin: '20px 0'}}>
+  <figure style={{margin: 0}}>
+    <img src={require('@site/static/img/systems/aiworker/resources/technical_story/dream-1/trial-bottle-upright.webp').default} alt="AI WORKER standing a bottle upright" style={{display: 'block', width: '100%', borderRadius: '6px'}} />
+    <figcaption style={{marginTop: '6px', textAlign: 'center', fontWeight: 600}}>Zero-shot</figcaption>
+  </figure>
+  <figure style={{margin: 0}}>
+    <img src={require('@site/static/img/systems/aiworker/resources/technical_story/dream-1/trial-plate-stacking.webp').default} alt="AI WORKER stacking plates" style={{display: 'block', width: '100%', borderRadius: '6px'}} />
+    <figcaption style={{marginTop: '6px', textAlign: 'center', fontWeight: 600}}>Fine-tuned (seen task)</figcaption>
+  </figure>
+</div>
+
+## 6. Limitations
+
+### 6.1 EEF Control Across Different Robots
+
+Dream Labs describes a trade-off between applying Dream-1 across different robots and directly controlling their arm motion. Predicting end-effector poses makes a policy easier to transfer, while a joint-angle policy adapted to a specific robot can control its joints more directly.
+
+- **Robot-specific kinematics and IK.** EEF performance depends on the local IK solver and the robot's kinematic configuration. In these trials, we used the `ai_worker_faas` profile to compute joint targets using the SG2 kinematic model, the gripper tool frames and the joint ranges defined in the URDF.
+- **Arm path.** In EEF mode, Dream-1 specifies the target gripper pose, and local IK computes the corresponding arm joint targets. Dream Labs notes that the path the arm takes can matter near obstacles or joint limits. [Dream Labs' EEF control limitations](https://dreamlabs.ai/research/dream-1/#:~:text=Predicting%20EEF%20trades)
+- **Feasibility on a new robot.** A predicted state may be physically infeasible when the target robot's workspace, kinematics or dynamics differ substantially from those Dream-1 encountered during training.
+
+Dream Labs describes Dream-1 as a research beta for bimanual manipulation with parallel grippers. [Dream Labs' description of the research beta](https://dreamlabs.ai/research/dream-1/#:~:text=Dream-1%20is%20a%20research%20beta)
+
+## 7. Conclusion
+
+On AI WORKER SG2, we tested a range of tasks with both the public Dream-1 beta model (zero-shot) and a model fine-tuned on 170 demonstrations we collected with the robot.
+
+What stood out was that a single checkpoint, fine-tuned on just over an hour of demonstrations, let us move objects, use tools, and wipe a table. We could try the next task simply by giving the same model a new instruction.
+
+Even with the same objects, changing the instruction changed how the robot used its two arms and where they came to rest afterward. During one handoff, what stood out was how closely the two grippers passed each other as the robot transferred the carrot from one gripper to the other.
+
+<Dream1GripperCloseup />
+
+Watching that moment drew our attention to how the whole arm moves as the gripper approaches its target. In the EEF mode we tested, Dream-1 predicts a target pose for the gripper and leaves the path of the whole arm unspecified. We are interested to see how future world action models will handle that motion across robots with different joint limits and obstacles in their workspaces.
+
+## References
+
+- [ROBOTIS AI WORKER Hardware Specification](https://docs.robotis.com/docs/systems/aiworker/overview/hardware_specification/#follower-specification)
+- [ROBOTIS CYCLO Intelligence Data Recording](https://docs.robotis.com/docs/software/cyclo/intelligence/data_recording/)
+- [Dream Labs’ Dream-1 Announcement](https://dreamlabs.ai/research/dream-1/)
+- [Dream Labs SDK](https://github.com/dreamlabs-co/dreamlabs)
