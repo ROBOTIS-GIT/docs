@@ -3372,6 +3372,11 @@
     margin: 0;
   }
 
+  /* As specific as the desktop column rules, so the steps stack in one column. */
+  .rc-input-timeout-timeline__step:nth-child(n) {
+    grid-column: 1;
+  }
+
   .action-fault-flow__checks {
     grid-template-columns: 1fr 1fr;
   }
