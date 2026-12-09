@@ -920,6 +920,8 @@
   color: var(--robotis-muted);
   font-size: 0.92rem;
   line-height: 1.45;
+  /* Long topic names must wrap rather than widen the diagram on narrow screens. */
+  overflow-wrap: anywhere;
 }
 
 .sim2real-flow__merge,

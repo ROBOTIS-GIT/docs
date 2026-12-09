@@ -59,12 +59,10 @@ python scripts/reinforcement_learning/train.py \
   agent.no_body_cache=true agent.eprobe_max=4096 agent.critic_value_cap=true
 ```
 
-| Option | Effect |
-| --- | --- |
-| `agent.no_body_cache=true` | Computes reference body poses on demand instead of caching them. Saves GPU memory. |
-| `agent.eprobe_max=4096` | Limits the evaluation worlds per probe. |
-| `agent.critic_value_cap=true` | Caps critic values for stable long runs. |
-| `--nccdmax 32` | Limits the collision workspace per environment. Newton only. |
+- `agent.no_body_cache=true`: Computes reference body poses on demand instead of caching them. Saves GPU memory.
+- `agent.eprobe_max=4096`: Limits the evaluation worlds per probe.
+- `agent.critic_value_cap=true`: Caps critic values for stable long runs.
+- `--nccdmax 32`: Limits the collision workspace per environment. Newton only.
 
 </details>
 
@@ -108,11 +106,9 @@ python scripts/reinforcement_learning/train.py \
   agent.no_body_cache=true agent.eprobe_max=4096 agent.critic_value_cap=true
 ```
 
-| Option | Effect |
-| --- | --- |
-| `agent.no_body_cache=true` | Computes reference body poses on demand instead of caching them. Saves GPU memory. |
-| `agent.eprobe_max=4096` | Limits the evaluation worlds per probe. |
-| `agent.critic_value_cap=true` | Caps critic values for stable long runs. |
+- `agent.no_body_cache=true`: Computes reference body poses on demand instead of caching them. Saves GPU memory.
+- `agent.eprobe_max=4096`: Limits the evaluation worlds per probe.
+- `agent.critic_value_cap=true`: Caps critic values for stable long runs.
 
 </details>
 
@@ -469,10 +465,10 @@ python scripts/tools/list_envs.py | grep K1-Rev2-002
 Check that the registered task IDs appear:
 
 - **SuperMimic**
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-SuperMimic-GenCoord-K1-Rev2-002</code>
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-SuperMimic-MaxCoord-K1-Rev2-002</code>
+  - `Cyclo-SuperMimic-GenCoord-K1-Rev2-002`
+  - `Cyclo-SuperMimic-MaxCoord-K1-Rev2-002`
 - **BlinkMimic**
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-BlinkMimic-K1-Rev2-002</code>
+  - `Cyclo-BlinkMimic-K1-Rev2-002`
 
 ### 4. Run the New Task
 
