@@ -3516,17 +3516,6 @@
   white-space: nowrap;
 }
 
-.aiworker-top-category > .menu__list-item-collapsible > .menu__link {
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
-.aiworker-top-category .menu__list {
-  border-left: 1px solid var(--ifm-color-emphasis-300);
-  margin-left: 0.75rem;
-  padding-left: 0.25rem;
-}
-
 .aiworker-guide-cards,
 .aiworker-guide-cards > li {
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
@@ -3590,23 +3579,22 @@
   background-color: color-mix(in srgb, #3b82f6 5%, var(--ifm-background-color));
 }
 
-/* ---------- OMX left menu groups (sidebars/omx.ts only) ----------
-   .omx-sidebar-title: a group that does not fold and is not a link, so it gets no hover colour or hand cursor.
-   Its name is set large, and a thin line runs down the left of its rows, so the rows read as one group.
-   The size and the line are the same as in the AI Worker menu. */
+/* ---------- Left menu section titles (AI Worker, AI Sapiens, OMX, OMY sidebars) ----------
+   .sidebar-section-title: a group that does not fold and is not a link, so it gets no hover colour or hand cursor.
+   Its name is set large, and a thin line runs down the left of its rows, so the rows read as one group. */
 
-.omx-sidebar-title > .menu__list-item-collapsible > .menu__link {
+.sidebar-section-title > .menu__list-item-collapsible > .menu__link {
   cursor: default;
   font-size: 1.4rem;
   font-weight: 700;
 }
 
-.omx-sidebar-title > .menu__list-item-collapsible:hover,
-.omx-sidebar-title > .menu__list-item-collapsible > .menu__link:hover {
+.sidebar-section-title > .menu__list-item-collapsible:hover,
+.sidebar-section-title > .menu__list-item-collapsible > .menu__link:hover {
   background: none;
 }
 
-.omx-sidebar-title .menu__list {
+.sidebar-section-title .menu__list {
   border-left: 1px solid var(--ifm-color-emphasis-300);
   margin-left: 0.75rem;
   padding-left: 0.25rem;

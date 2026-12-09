@@ -4,7 +4,7 @@ import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
  * The OMX menu is made of two kinds of groups.
  *
  * - A title, such as "Quick Start Guide", is a group that does not fold and is not a link
- *   (`collapsible: false`, class `omx-sidebar-title`). It is set in large letters, with a line down the left of its rows.
+ *   (`collapsible: false`, class `sidebar-section-title`). It is set in large letters, with a line down the left of its rows.
  * - A row that folds, such as "Cyclo Intelligence", is closed until it is clicked (`collapsed: true`).
  *   It also opens by itself while one of its pages is open.
  *
@@ -15,7 +15,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Overview',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     items: [
       {type: 'doc', id: 'systems/omx/introduction', label: 'Introduction'},
       {type: 'doc', id: 'systems/omx/specifications/hardware', label: 'Hardware Specification'},
@@ -28,7 +28,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Quick Start Guide',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     // The names of the AI Worker Quick Start Guide, after the Assembly Guide. OMX also has Software Setup: the
     // reader installs the robot software on their own PC. The old Setup Guide, ROS 2 Setup, Operation Guide and
     // Teleoperation addresses lead to these pages (src/data/docRedirects.json).
@@ -44,7 +44,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Imitation Learning',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     // A first try of ACT with Cyclo Intelligence. Each page points to its page under Cyclo Intelligence in the Cyclo
     // manual for every option.
     items: [
@@ -60,7 +60,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Simulation',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     items: [
       {type: 'doc', id: 'systems/omx/simulation/simulation', label: 'Overview', key: 'simulation-overview'},
       {type: 'doc', id: 'systems/omx/simulation/gazebo', label: 'Gazebo'},
@@ -72,7 +72,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Advanced Features',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     items: [
       // One page: the bringup, MoveIt 2, the GUI (which runs on MoveIt 2) and, last, keyboard teleop (which needs
       // only the bringup).
@@ -88,7 +88,7 @@ const omxSidebar: SidebarsConfig[string] = [
     type: 'category',
     label: 'Support',
     collapsible: false,
-    className: 'omx-sidebar-title',
+    className: 'sidebar-section-title',
     items: [
       // The release notes are on Discord. Their page only links there.
       // The FAQ page (questions often asked on Discord) and the pages under support/troubleshooting/ are not in the
