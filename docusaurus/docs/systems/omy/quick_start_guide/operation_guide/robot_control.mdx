@@ -1,16 +1,24 @@
-# Robot Control
+import SectionCard from '@site/src/components/SectionCard';
+import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
+import ZenohDaemonWays from '@site/docs/systems/omy/_partials/zenoh_daemon_ways.mdx';
+
+# MoveIt 2
 
 Use this page for standalone OMY bringup, MoveIt 2, the OpenMANIPULATOR GUI, and keyboard teleop.
 
 :::info
-At least one **Zenoh daemon** must be running in the communication network. If no Zenoh daemon is running, ROS 2 nodes cannot discover or communicate with each other.
+ROS 2 programs talk to each other through a [Zenoh daemon](/docs/systems/omy/specifications/software#middleware), so one must be running before you start.
 
-For the recommended setup, run `zenohd` in a terminal inside the robot-side **OpenMANIPULATOR Docker container**.
+<ZenohDaemonWays />
 :::
 
 :::info
 The commands in this page are written for **OMY_F3M**. When running with **OMY_3M**, replace `omy_f3m` with `omy_3m` where the corresponding launch file exists.
 :::
+
+<EStopWarning />
+
+<SectionCard>
 
 ## Launch Bringup
 
@@ -21,6 +29,10 @@ Open a new OpenMANIPULATOR Docker container and launch the OMY packages:
 ```bash
 ros2 launch open_manipulator_bringup omy_f3m.launch.py
 ```
+
+</SectionCard>
+
+<SectionCard>
 
 ## MoveIt 2
 
@@ -43,6 +55,10 @@ Basic MoveIt 2 usage:
 3. Click **Execute** to move the robot.
 4. Set **Planning Group** to `arm` and use **Goal State** options such as `init` or `home`.
 5. Set **Planning Group** to `gripper` and use **Goal State** options such as `close` or `open`.
+
+</SectionCard>
+
+<SectionCard>
 
 ## OpenMANIPULATOR GUI
 
@@ -93,6 +109,10 @@ ros2 launch open_manipulator_gui omy_f3m_gui.launch.py
 
 ![](/img/systems/omy/quick_start_guide/operation_guide/omy_f3m_gui.gif)
 
+</SectionCard>
+
+<SectionCard>
+
 ## Keyboard Teleop
 
 After launching the real robot or Gazebo bringup, run keyboard teleop in a new OpenMANIPULATOR Docker container:
@@ -118,3 +138,5 @@ Gripper controls:
 ### Keyboard Teleop Demo
 
 ![](/img/systems/omy/quick_start_guide/operation_guide/omy_f3m_teleoperation.gif)
+
+</SectionCard>

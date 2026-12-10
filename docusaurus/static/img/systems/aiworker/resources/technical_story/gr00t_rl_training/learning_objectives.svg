@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="500" viewBox="0 90 1160 500" role="img" aria-labelledby="title desc"><title id="title">Action learning</title><desc id="desc">Imitate → learn values → improve the policy</desc>
+<defs><marker id="a-ink" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#193345"/></marker><marker id="a-muted" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#5c7180"/></marker><marker id="a-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d7e2e8"/></marker><marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#126c9c"/></marker><marker id="a-bluebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#edf6fc"/></marker><marker id="a-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#477d32"/></marker><marker id="a-greenbg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#eff7e9"/></marker><marker id="a-orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ae641f"/></marker><marker id="a-orangebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#fff4e8"/></marker><marker id="a-gray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#788895"/></marker><marker id="a-graybg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#f3f6f8"/></marker><marker id="a-white" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="1160" height="590" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="36" y="122" width="332" height="376" rx="14" fill="#edf6fc" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="64" cy="154" r="16" fill="#126c9c" stroke="none"/>
+<text x="64" y="160" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="90" y="163" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#126c9c" text-anchor="start">Actor warmup</text>
+<rect x="414" y="122" width="332" height="376" rx="14" fill="#fff4e8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="442" cy="154" r="16" fill="#ae641f" stroke="none"/>
+<text x="442" y="160" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="468" y="163" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#ae641f" text-anchor="start">Critic warmup</text>
+<rect x="792" y="122" width="332" height="376" rx="14" fill="#eff7e9" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="820" cy="154" r="16" fill="#477d32" stroke="none"/>
+<text x="820" y="160" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="846" y="163" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#477d32" text-anchor="start">RL training</text>
+<text x="202" y="211" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#193345" text-anchor="middle">Human actions</text>
+<rect x="133" y="231" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="162" y="231" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="191" y="231" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="220" y="231" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="249" y="231" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="133" y="254" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="162" y="254" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="191" y="254" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="220" y="254" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<rect x="249" y="254" width="21" height="16" rx="3" fill="#126c9c" stroke="none" stroke-width="1.5"/>
+<polyline points="202,288 202,331" fill="none" stroke="#126c9c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<rect x="79" y="346" width="246" height="72" rx="12" fill="#ffffff" stroke="#126c9c" stroke-width="1.5"/>
+<text x="202" y="391" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#126c9c" text-anchor="middle">Actor</text>
+<text x="202" y="464" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="middle">Match human actions</text>
+<text x="580" y="211" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#193345" text-anchor="middle">Success + failure</text>
+<circle cx="541" cy="253" r="22" fill="#ffffff" stroke="#477d32"/>
+<circle cx="619" cy="253" r="22" fill="#ffffff" stroke="#ae641f"/>
+<polyline points="529,252 538,261 554,243" fill="none" stroke="#477d32" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="610,244 628,262" fill="none" stroke="#ae641f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="610,262 628,244" fill="none" stroke="#ae641f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580,288 580,331" fill="none" stroke="#ae641f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-orange)"/>
+<rect x="457" y="346" width="246" height="72" rx="12" fill="#ffffff" stroke="#ae641f" stroke-width="1.5"/>
+<text x="580" y="391" font-family="Arial, Helvetica, sans-serif" font-size="29" font-weight="700" fill="#ae641f" text-anchor="middle">Twin critics</text>
+<text x="580" y="464" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="400" fill="#193345" text-anchor="middle">Learn action values</text>
+<rect x="808" y="209" width="130" height="77" rx="10" fill="#ffffff" stroke="#477d32" stroke-width="1.5"/>
+<text x="873" y="239" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#477d32" text-anchor="middle">Higher</text>
+<text x="873" y="266" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#477d32" text-anchor="middle">value</text>
+<rect x="978" y="209" width="130" height="77" rx="10" fill="#ffffff" stroke="#126c9c" stroke-width="1.5"/>
+<text x="1043" y="239" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#126c9c" text-anchor="middle">Successful</text>
+<text x="1043" y="266" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#126c9c" text-anchor="middle">actions</text>
+<text x="958" y="258" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#193345" text-anchor="middle">+</text>
+<polyline points="958,298 958,331" fill="none" stroke="#477d32" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-green)"/>
+<rect x="835" y="346" width="246" height="72" rx="12" fill="#ffffff" stroke="#477d32" stroke-width="1.5"/>
+<text x="958" y="391" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" fill="#477d32" text-anchor="middle">Updated actor</text>
+<text x="958" y="464" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="400" fill="#193345" text-anchor="middle">Improve + retain success</text>
+<polyline points="378,154 404,154" fill="none" stroke="#5c7180" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<polyline points="756,154 782,154" fill="none" stroke="#5c7180" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<rect x="36" y="525" width="1088" height="42" rx="8" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="552" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Failures teach the critics; successful actions also anchor the RL actor update.</text>
+</svg>

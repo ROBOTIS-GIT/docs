@@ -1,0 +1,165 @@
+/* The frame follows AiWorkerNetworkDiagram. --cable-y: cable height above the bottom of the pictures (the OMY base). */
+
+.diagram {
+  --network-accent: #555;
+  --network-soft: #f1f1f1;
+  --cable-y: 13px;
+  --cable-gap: 14px;
+  margin: 1rem 0 1.5rem;
+  padding: 28px 24px 22px;
+  border: 1px solid var(--ifm-color-emphasis-200);
+  border-radius: 16px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+}
+
+:global([data-theme='dark']) .diagram {
+  --network-accent: #aaa;
+  --network-soft: #303030;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.omy {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: 170px;
+}
+
+.router {
+  display: block;
+  width: 100px;
+  height: auto;
+  color: var(--network-accent);
+}
+
+.routerBody {
+  fill: var(--network-soft);
+}
+
+.laptop {
+  width: 154px;
+}
+
+.screen {
+  padding: 5px;
+  border-radius: 8px 8px 0 0;
+  background: #1d1f23;
+}
+
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+
+.deck {
+  position: relative;
+  height: 9px;
+  margin: 0 -10px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(#e4e6e9, #b7bbc2);
+}
+
+.deck::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 28px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: #9aa0a8;
+  transform: translateX(-50%);
+}
+
+.omyName,
+.routerName,
+.pcName {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.note {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--network-accent);
+}
+
+.cable {
+  position: relative;
+  width: 0;
+  height: 44px;
+  margin: 8px 0;
+  border-left: 2px solid var(--network-accent);
+}
+
+.wireless {
+  border-left-style: dashed;
+}
+
+.cable > span {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--network-accent);
+  transform: translateY(-50%);
+}
+
+@media (min-width: 601px) {
+  .stage {
+    grid-template-columns: auto 1fr auto 1fr auto;
+    column-gap: var(--cable-gap);
+    align-items: end;
+    justify-items: stretch;
+  }
+
+  .direct {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  /* The base sits in the right part of the OMY picture: pull the cable to the base, and center the name under it. */
+  .omy { grid-column: 1; grid-row: 1; justify-self: start; margin-right: -12px; }
+  .omyName { grid-column: 1; grid-row: 2; padding-left: 34px; }
+  .cable1 { grid-column: 2; grid-row: 1; }
+  .router { grid-column: 3; grid-row: 1; }
+  .routerName { grid-column: 3; grid-row: 2; }
+  .cable2 { grid-column: 4; grid-row: 1; }
+  .pc { grid-column: 5; grid-row: 1; }
+  .pcName { grid-column: 5; grid-row: 2; }
+  .direct .pc,
+  .direct .pcName { grid-column: 3; }
+
+  .cable {
+    width: auto;
+    height: 0;
+    margin: 0 0 var(--cable-y);
+    border-left: 0;
+    border-top: 2px solid var(--network-accent);
+  }
+
+  .wireless {
+    border-top-style: dashed;
+  }
+
+  .cable > span {
+    top: auto;
+    right: 0;
+    bottom: 6px;
+    left: 0;
+    text-align: center;
+    transform: none;
+  }
+}

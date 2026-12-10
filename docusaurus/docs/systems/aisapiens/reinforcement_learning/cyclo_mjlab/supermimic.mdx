@@ -38,6 +38,28 @@ python scripts/reinforcement_learning/train.py \
   --num-envs 4096
 ```
 
+<details>
+<summary>Recommended options for large motion libraries</summary>
+
+```bash
+python scripts/reinforcement_learning/train.py \
+  Cyclo-BlinkMimic-K1-Rev2-001 \
+  --num-envs 4096 \
+  --no_body_cache \
+  --eprobe_max 4096 \
+  --eprobe_main_stream \
+  --nccdmax 32 \
+  --critic_value_cap
+```
+
+- `--no_body_cache`: Computes reference body poses on demand instead of caching them. Saves GPU memory.
+- `--eprobe_max 4096`: Limits the evaluation worlds per probe.
+- `--eprobe_main_stream`: Runs probe steps on the training CUDA stream. Saves GPU memory.
+- `--nccdmax 32`: Limits the collision workspace per world.
+- `--critic_value_cap`: Caps critic values for stable long runs.
+
+</details>
+
 </TabItem>
 </Tabs>
 
@@ -324,10 +346,10 @@ python scripts/list_envs.py --keyword K1-Rev2-002
 Check that the registered task IDs appear:
 
 - **SuperMimic**
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-SuperMimic-GenCoord-K1-Rev2-002</code>
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-SuperMimic-MaxCoord-K1-Rev2-002</code>
+  - `Cyclo-SuperMimic-GenCoord-K1-Rev2-002`
+  - `Cyclo-SuperMimic-MaxCoord-K1-Rev2-002`
 - **BlinkMimic**
-  - <code style={{whiteSpace: 'nowrap'}}>Cyclo-BlinkMimic-K1-Rev2-002</code>
+  - `Cyclo-BlinkMimic-K1-Rev2-002`
 
 ### 4. Run the New Task
 
