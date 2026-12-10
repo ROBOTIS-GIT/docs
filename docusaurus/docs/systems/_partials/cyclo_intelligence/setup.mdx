@@ -1,8 +1,12 @@
 import sectionStyles from '@site/src/components/SectionCard/styles.module.css';
 
 import Link from '@docusaurus/Link';
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+
+export const externalPcGuides = [
+  ['AI Worker', '/docs/systems/aiworker/quick_start_guide/in_depth_guide/external_ros2_communication#4-configure-the-ros-2-environment'],
+  ['OMY', '/docs/systems/omy/quick_start_guide/zenoh_communication#external-pc-control'],
+  ['OMX', '/docs/systems/omx/specifications/software#external-pc-control'],
+];
 
 Cyclo Intelligence runs as a set of Docker containers with a web UI.
 
@@ -77,7 +81,7 @@ cd ~/cyclo_intelligence
 git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
-For other Workers, use the path in `docker/README.md` under **Selective Source Checkout**. When updating an existing installation, finish or discard recording, Stop and Clear inference, and stop the launch before `git pull --ff-only`. Repeat the selected submodule update. When moving from 1.5.1 to the Operate release, rebuild the core (`./docker/container.sh start --build`) and selected Workers (for example, `./docker/container.sh start-lerobot --build`). External clients of the recording, command and conversion services also need the matching generated interfaces. Do not mix old images and new interfaces.
+For other Workers, use the path in `docker/README.md` under **Selective Source Checkout**. When updating an existing installation, finish or discard recording, Stop and Clear inference, and stop the launch before `git pull --ff-only`. Repeat the selected submodule update. When moving from 1.5.1 to the release with the combined Record and Inference workspace, rebuild the core (`./docker/container.sh start --build`) and selected Workers (for example, `./docker/container.sh start-lerobot --build`). External clients of the recording, command and conversion services also need the matching generated interfaces. Do not mix old images and new interfaces.
 
 </section>
 
@@ -99,43 +103,15 @@ cd ~/cyclo_intelligence
 
 ## 3. Connect To The Robot Network (Zenoh)
 
-Cyclo Intelligence reaches the robot over Zenoh-based ROS 2 communication. Two things must be true:
+**Cyclo runs on the robot PC:** the standard Cyclo container is already configured for a Zenoh daemon on the same machine. Start the daemon as part of robot bringup; no Cyclo Zenoh settings need to change. This also applies when you open the web UI from a laptop: the browser does not need Zenoh.
 
-1. A **Zenoh daemon** is running on the robot network.
-2. Cyclo Intelligence knows where it is, through `ZENOH_CONFIG_OVERRIDE`.
+**Cyclo runs on an external PC:** point the external PC's **Cyclo Intelligence container** at the Zenoh daemon on the robot PC and use the same ROS domain. Follow your robot's guide for the address, client settings and connection checks:
 
-:::warning
-Start the Zenoh daemon before launching Cyclo Intelligence. Follow the <Link to={props.zenohGuide}>{`${props.robotName} Zenoh Communication`}</Link> guide.
-:::
-
-Run the commands below **inside the Cyclo Intelligence container**. First check whether the variable is already set, so you do not end up with two conflicting lines:
-
-```bash
-grep ZENOH_CONFIG_OVERRIDE ~/.bashrc
-```
-
-If that prints a line, edit it with `nano ~/.bashrc` instead of appending. If it prints nothing, pick your case:
-
-<Tabs groupId="zenoh-location">
-<TabItem value="same" label="Daemon on the same machine">
-
-```bash
-echo "export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true'" >> ~/.bashrc
-source ~/.bashrc
-```
-
-</TabItem>
-<TabItem value="remote" label="Daemon on another machine">
-
-Cyclo Intelligence connects as a client. Replace `192.168.0.42` with the IP address of the machine running the daemon.
-
-```bash
-echo "export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode=\"client\";connect/endpoints=[\"tcp/192.168.0.42:7447\"]'" >> ~/.bashrc
-source ~/.bashrc
-```
-
-</TabItem>
-</Tabs>
+<ul>
+  {externalPcGuides.filter(([name]) => !props.robotName || name === props.robotName).map(([name, path]) => (
+    <li key={name}><Link to={path}>{name}: External PC Zenoh setup</Link></li>
+  ))}
+</ul>
 
 </section>
 
@@ -165,9 +141,9 @@ If it runs on another machine, replace `localhost` with that machine's IP addres
   </div>
 )}
 
-The shortcuts at the top of the sidebar use the same host as the current UI: the house opens Cyclo Apps (`:3000/app`), **M** opens Manager (`:3000/dashboard`), and **I** returns to Intelligence Home. Opening Operate does not require Manager.
+The shortcuts at the top of the sidebar use the same host as the current UI: the house opens Cyclo Apps (`:3000/app`), **M** opens Manager (`:3000/dashboard`), and **I** returns to Intelligence Home. Opening **Record & Inference** does not require Manager.
 
-On **Home**, select the follower and click **Set Robot Type**. Open **Operate** in the sidebar. Use **Record** to configure a recording or **Inference** to configure a model. For the shared camera and monitor controls, see [Operate workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace).
+On **Home**, select the follower and click **Set Robot Type**. Open **Record & Inference** in the sidebar. Use **Record** to configure a recording or **Inference** to configure a model. For the shared camera and monitor controls, see [Record & Inference workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace).
 
 :::note
 `cyclo_intelligence` is an alias for `ros2 launch orchestrator cyclo_intelligence_bringup.launch.py`.

@@ -13,7 +13,7 @@ Use `Data Tools` to convert and upload the dataset. Train the model in your own 
 
 ## Supported Models
 
-The table gives LeRobot training examples, not an exhaustive list of deployable models. In **Operate → Inference**, choose the Worker that matches the training framework: LeRobot, native GR00T, RLDX-1, LingBot-VLA or ABot-M0. Worker images are built locally. A policy appearing in the inference catalog does not by itself guarantee a tested training recipe or support on every GPU.
+The table gives LeRobot training examples, not an exhaustive list of deployable models. In the **Inference** tab of **Record & Inference**, choose the Worker that matches the training framework: LeRobot, native GR00T, RLDX-1, LingBot-VLA or ABot-M0. Worker images are built locally. A policy appearing in the inference catalog does not by itself guarantee a tested training recipe or support on every GPU.
 
 <table>
   <colgroup>
@@ -115,7 +115,7 @@ Then log in so the dataset uploaded from `Data Tools` can be pulled, and set the
 
 ```bash
 hf auth login
-HF_USER=$(hf auth whoami | head -n 1)
+HF_USER=$(hf auth whoami -q)
 ```
 
 </section>
@@ -124,7 +124,13 @@ HF_USER=$(hf auth whoami | head -n 1)
 
 ## Train
 
-Every command writes checkpoints under `--output_dir`. Keep `--job_name` meaningful, since it is what identifies the run later.
+The examples below save checkpoints under `--output_dir` without uploading the model. The dataset and model are separate Hub repositories: `--dataset.repo_id` identifies the training **input**, not the model to publish.
+
+To upload automatically after training, **replace** `--policy.push_to_hub=false` in your chosen command with **both** options below. Use a model repository you can write to. Otherwise, leave the example unchanged and upload a selected checkpoint later.
+
+```bash
+--policy.push_to_hub=true --policy.repo_id="${HF_USER}/my_model"
+```
 
 <details style={{"--docusaurus-details-decoration-color": "var(--ifm-color-primary)", background: "color-mix(in srgb, var(--ifm-color-primary) 6%, var(--ifm-background-surface-color))"}}>
 <summary>Choose what to train</summary>
@@ -140,13 +146,14 @@ The ACT and Diffusion examples below start a new policy rather than fine-tuning 
 
 These examples take `--policy.type` and no pretrained policy path. Swap `act` for `diffusion` to train the other.
 
-For Diffusion, supply training camera inputs with the same resolution, or select one camera in the training inputs. Closing a camera tile in Operate does not remove that stream from the dataset.
+For Diffusion, supply training camera inputs with the same resolution, or select one camera in the training inputs. Closing a camera tile in the workspace does not remove that stream from the dataset.
 
 ```bash
 lerobot-train \
   --dataset.repo_id=${HF_USER}/my_dataset \
   --policy.type=act \
   --output_dir=outputs/train/act_run \
+  --policy.push_to_hub=false \
   --job_name=act_run \
   --policy.device=cuda \
   --wandb.enable=true
@@ -174,6 +181,7 @@ lerobot-train \
   --batch_size=64 \
   --steps=20000 \
   --output_dir=outputs/train/smolvla_run \
+  --policy.push_to_hub=false \
   --job_name=smolvla_run \
   --policy.device=cuda \
   --wandb.enable=true
@@ -199,6 +207,7 @@ lerobot-train \
   --policy.action_mode=auto \
   --steps=20000 \
   --output_dir=outputs/train/xvla_run \
+  --policy.push_to_hub=false \
   --job_name=xvla_run \
   --policy.device=cuda
 ```
@@ -222,6 +231,7 @@ lerobot-train \
   --policy.dtype=bfloat16 \
   --policy.gradient_checkpointing=true \
   --output_dir=outputs/train/pi05_run \
+  --policy.push_to_hub=false \
   --job_name=pi05_run \
   --wandb.enable=true
 ```
@@ -252,6 +262,7 @@ lerobot-train \
   --policy.n_action_steps=16 \
   --policy.use_bf16=true \
   --output_dir=outputs/train/groot_run \
+  --policy.push_to_hub=false \
   --job_name=groot_run \
   --policy.device=cuda
 ```
@@ -276,6 +287,7 @@ lerobot-train \
   --policy.chunk_size=10 \
   --policy.n_action_steps=10 \
   --output_dir=outputs/train/molmoact2_run \
+  --policy.push_to_hub=false \
   --job_name=molmoact2_run \
   --policy.device=cuda
 ```
@@ -297,6 +309,7 @@ lerobot-train \
   --policy.proprio_dim=8 \
   --policy.action_horizon=32 \
   --output_dir=outputs/train/fastwam_run \
+  --policy.push_to_hub=false \
   --job_name=fastwam_run \
   --policy.device=cuda
 ```
@@ -317,6 +330,7 @@ lerobot-train \
   --policy.freeze_qwen=true \
   --policy.resize_images_to=[224,224] \
   --output_dir=outputs/train/vla_jepa_run \
+  --policy.push_to_hub=false \
   --job_name=vla_jepa_run \
   --policy.device=cuda
 ```

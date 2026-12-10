@@ -5,7 +5,7 @@ import {Clicks, TutorialMedia} from '@site/src/components/Tutorial';
 
 With the leader arm, pick up one box and put it on the other, at least 50 times. Cyclo Intelligence records every try, and the AI learns from them. Then you make a dataset from your tries.
 
-Before starting, complete [Setup](/docs/systems/omx/imitation_learning/setup). Everything from [4. Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence) must still be running: four terminals and **Operate → Record**.
+Before starting, complete [Setup](/docs/systems/omx/imitation_learning/setup). Everything from [4. Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence) must still be running: four terminals, with the **Record** tab open in **Record & Inference**.
 
 <SectionCard>
 
@@ -40,7 +40,7 @@ Set the two boxes and the follower as in the picture. Do not move the follower o
 This is how we set the table for this guide. At the start pose, our camera saw only the ends of the boxes nearest to OMX, at the bottom of its picture. Left and right are swapped in the camera picture.
 
 <TutorialMedia
-  label="Left: the table from above, with the follower at its start pose. Right: the camera picture in Operate at the same time. The ends of the boxes nearest to OMX are outlined, the left box in orange and the right box in purple. In the camera picture, left and right are swapped."
+  label="Left: the table from above, with the follower at its start pose. Right: the camera picture in the workspace at the same time. The ends of the boxes nearest to OMX are outlined, the left box in orange and the right box in purple. In the camera picture, left and right are swapped."
   src="/img/systems/omx/imitation_learning/data_recording/train_camera_start.webp"
   shape="free"
   width={820}
@@ -57,13 +57,13 @@ This is how we set the table for this guide. At the start pose, our camera saw o
     {text: 'Right box', x: 0.5476, y: 0.76},
     {text: 'Left box', x: 0.9357, y: 0.81},
   ]}
-  caption="Left image: the table from above. Right image: the camera picture in Operate."
+  caption="Left image: the table from above. Right image: the camera picture in the workspace."
 />
 
 When the left box was put on the right box, the camera saw one stack and an empty place.
 
 <TutorialMedia
-  label="The camera picture in Operate after the left box was put on the right box. The stack is outlined in purple. The empty place where the left box was is outlined with an orange dashed line."
+  label="The camera picture in the workspace after the left box was put on the right box. The stack is outlined in purple. The empty place where the left box was is outlined with an orange dashed line."
   src="/img/systems/omx/imitation_learning/data_recording/train_camera_stacked.webp"
   shape="free"
   width={720}
@@ -76,12 +76,12 @@ When the left box was put on the right box, the camera saw one stack and an empt
     {text: 'Stacked boxes', x: 0.13, y: 0.66},
     {text: 'Left box was here', x: 0.875, y: 0.81},
   ]}
-  caption="Image: the camera picture in Operate after the boxes were stacked."
+  caption="Image: the camera picture in the workspace after the boxes were stacked."
 />
 
 You do not have to match these pictures exactly. But it helps if a small part of each box shows at the start pose: our ACT model looked at this part of the picture to decide whether to start or to wait.
 
-Operate fits the whole camera image inside its tile without cropping it. There can be empty space at the sides or above and below it. Resizing or hiding the tile changes only your view, not the recorded frames.
+The camera tile fits the whole camera image inside its tile without cropping it. There can be empty space at the sides or above and below it. Resizing or hiding the tile changes only your view, not the recorded frames.
 
 Keep the same light for every try and when you run the model.
 
@@ -91,7 +91,7 @@ Keep the same light for every try and when you run the model.
 
 ## 2. Record One Try
 
-1. In **Operate → Record**, enter **Task Num** `1`, **Task Name** `stack_box` and **Task Instruction** `Stack one box on the other`. Leave **Number of SubTasks** at `0`.
+1. In the **Record** tab of **Record & Inference**, enter **Task Num** `1`, **Task Name** `stack_box` and **Task Instruction** `Stack one box on the other`. Leave **Number of SubTasks** at `0`.
 2. Click **Record**. Once the Cameras border turns green, use the leader to stack the boxes and return the arm to its start pose.
 3. Click **Save** and wait for the episode to finish saving. The episode counter advances. If the try went wrong and has not been saved, click **Discard** instead.
 
@@ -130,7 +130,7 @@ When you are done, the **Episode** number is 50 or more.
 | **Record** stays grey | Check the robot selection, task fields and session sync status. Wait for any previous save to finish. |
 | A red dot in **Topic Monitor** | Something is not running. Do the fix in [Bringup OMX and Start Cyclo Intelligence](/docs/systems/omx/imitation_learning/setup#4-bringup-omx-and-start-cyclo-intelligence). |
 | The **Episode** number does not go up | Check the recorder status. Click **Save** at the end of a try and wait for completion. If saving failed, read the error before trying again. |
-| Cannot see the episode number | Check the recording status at the top of Operate, next to **Episode**. |
+| Cannot see the episode number | Check the recording status at the top of the workspace, next to **Episode**. |
 
 </details>
 

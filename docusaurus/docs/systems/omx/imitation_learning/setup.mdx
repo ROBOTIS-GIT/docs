@@ -163,7 +163,14 @@ It downloads Cyclo Intelligence, then opens a terminal inside its container. Wai
 
 ## 3. Check the Zenoh Setting
 
-In the Cyclo container, check the [Zenoh](/docs/systems/omx/specifications/software#middleware) setting:
+When Cyclo runs on the PC that the OMX is plugged into, its container already has the local Zenoh setting. No edit is needed, even if you open the web UI on another computer. Start the daemon in section 4.
+
+Only if the **Cyclo container itself runs on another PC**, follow [OMX: External PC Control](/docs/systems/omx/specifications/software#external-pc-control) and apply the remote endpoint setting inside that Cyclo container.
+
+<details className="omx-fix">
+  <summary>Check the default setting on the OMX PC (optional)</summary>
+
+Inside the Cyclo container on the OMX PC:
 
 ```bash
 grep ZENOH_CONFIG_OVERRIDE ~/.bashrc
@@ -179,16 +186,13 @@ You should see this. The first line, in the red box, is the setting. The second 
   height={165}
 />
 
-Then type `exit` and press **Enter** to leave the container.
-
-<details className="omx-fix">
-  <summary>Something different?</summary>
-
 | You see | Do this |
 | --- | --- |
 | No line | Paste <code>echo "export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true'" >> ~/.bashrc</code>, then `source ~/.bashrc`. |
 
 </details>
+
+Then type `exit` and press **Enter** to leave the container.
 
 <details>
   <summary>How does it work?</summary>
@@ -307,7 +311,7 @@ Wait for this line:
 Open [http://localhost:7080](http://localhost:7080) on the Cyclo PC, or use the PC's address instead of `localhost` on a laptop.
 
 1. On **Home**, choose `omx_f` and click **Set Robot Type**.
-2. Open **Operate** in the sidebar and choose **Record** in the right panel.
+2. Open **Record & Inference** in the sidebar and choose **Record** in the right panel.
 3. Wave a hand in front of the camera to check that its picture is live. Open **Topic Monitor** and check the configured observations and actions. Hover over a key to see its ROS topic.
 
 <details className="omx-fix">

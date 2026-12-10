@@ -17,7 +17,7 @@ const areas: Area[] = [
     name: 'Cameras',
     checkFirst: true,
     description:
-      'Check the live views before recording. Titles show camera keys; hover over a title in Operate for its ROS topic. Rotate, resize, reorder, hide or restore tiles without changing the recorded streams or image proportions.',
+      'Check the live views before recording. Titles show camera keys; hover over a title in the workspace for its ROS topic. Rotate, resize, reorder, hide or restore tiles without changing the recorded streams or image proportions.',
     bounds: [6.9, 12.3, 72.7, 58.9],
   },
   {
@@ -32,7 +32,7 @@ const areas: Area[] = [
     name: 'Topic Monitor',
     checkFirst: true,
     description:
-      'Check each configured key, its Observation or Action role, its status and measured Hz. In Operate, hover for the ROS topic. Closing this monitor does not stop recording.',
+      'Check each configured key, its Observation or Action role, its status and measured Hz. Hover over a key for the ROS topic. Closing this monitor does not stop recording.',
     bounds: [43.5, 72.3, 36.1, 26.6],
   },
   {
@@ -51,7 +51,7 @@ export default function RecordPageAreas(): React.JSX.Element {
 
   return (
     <div className="rpa">
-      <div className="rpa-tabs" role="tablist" aria-label="Operate workspace areas">
+      <div className="rpa-tabs" role="tablist" aria-label="Record & Inference workspace areas">
         {areas.map((area, index) => (
           <button
             key={area.id}
@@ -90,7 +90,7 @@ export default function RecordPageAreas(): React.JSX.Element {
       >
         <p className="rpa-desc">{active.description}</p>
         <a href={image} target="_blank" rel="noopener noreferrer" className="rpa-figure">
-          <img src={image} width={1920} height={1080} alt={`AI Worker SG2 Operate workspace with ${active.name} highlighted. Open full screenshot.`} />
+          <img src={image} width={1920} height={1080} alt={`AI Worker SG2 Record & Inference workspace with ${active.name} highlighted. Open full screenshot.`} />
           <span aria-hidden="true" className="rpa-highlight" style={{left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`}} />
         </a>
       </div>

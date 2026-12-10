@@ -1,4 +1,5 @@
 import sectionStyles from '@site/src/components/SectionCard/styles.module.css';
+import recorderStyles from './recorderPanel.module.css';
 
 import CodeBlock from '@theme/CodeBlock';
 import {TutorialMedia} from '@site/src/components/Tutorial';
@@ -33,7 +34,7 @@ For robot operation and camera setup, follow the <strong><Link to={props.robotBr
 
 ## Home Page
 
-On **Home**, select the robot type and click **Set Robot Type**. Then open **Operate**.
+On **Home**, select the robot type and click **Set Robot Type**. Then open **Record & Inference** in the sidebar.
 
 ![Home with ffw_sg2_rev1 selected in the Robot Type Selection panel, above the Set Robot Type button.](/img/systems/_partials/cyclo_intelligence/robot_type_selection.png)
 
@@ -88,11 +89,11 @@ observation:
 
 <span id="record-page" />
 
-## Operate Workspace
+## Record & Inference Workspace {/* #operate-workspace */}
 
-Open **Operate → Record** to set up the task and control recording. Switching tabs leaves an active recording running.
+Open **Record & Inference** and select the **Record** tab to set up the task and control recording. Switching tabs leaves an active recording running.
 
-Select an area to see where it appears in Operate and what it controls.
+Select an area to see where it appears in the workspace and what it controls.
 
 <RecordPageAreas />
 
@@ -106,6 +107,8 @@ During capture, the Cameras border turns green and the recording indicator is sh
 
 Use the `Rosbag Recorder` panel to enter the recording information before starting data collection.
 
+<div className={recorderStyles.fields}>
+
 ![Record tab with the task fields filled in, the session synced, and Number of SubTasks set to zero.](/img/systems/_partials/cyclo_intelligence/rosbag_recorder_panel.png)
 
 | Field | Description |
@@ -115,6 +118,8 @@ Use the `Rosbag Recorder` panel to enter the recording information before starti
 | Task Instruction | Natural-language instruction that describes the demonstration. |
 | Number of SubTasks | Set this to `0` when the episode does not need subtasks. |
 | Sub Task Instruction | Fill this in for each subtask when `Number of SubTasks` is greater than `0`. |
+
+</div>
 
 Wait for the task information to sync before using the leader recording buttons.
 
@@ -159,7 +164,7 @@ Wait for the task information to sync before using the leader recording buttons.
 
 ## Recording Sequence
 
-1. On **Operate → Record**, enter the task information and optional subtask instructions. When the task is synced and **Record** is enabled, click it. Check the recording indicator before demonstrating.
+1. In the **Record** tab of **Record & Inference**, enter the task information and optional subtask instructions. When the task is synced and **Record** is enabled, click it. Check the recording indicator before demonstrating.
 
    <TutorialMedia
      shape="free" width={1920} height={1080}

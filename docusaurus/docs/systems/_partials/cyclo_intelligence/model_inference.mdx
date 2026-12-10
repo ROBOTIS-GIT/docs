@@ -5,10 +5,20 @@ import SettingsTable from '@site/src/components/cyclo_intelligence/SettingsTable
 
 Use Model Inference to load a trained policy and test it in simulation mode before moving the real robot. It also supports TensorRT conversion for faster inference and provides both `Async` and `Sync` action request modes.
 
-<details>
+<details id="cyclo-brain-system-architecture">
   <summary>Cyclo Brain System Architecture</summary>
 
-  The UI sends the request to the Orchestrator. The common Runtime coordinates the selected model Worker, consumes its predicted action chunks, and uses RobotClient for command output. The Worker computes predictions; selecting **Real Robot Deploy** authorizes the Runtime to send them to the robot. In preview it publishes visualization data instead.
+  The Orchestrator sends inference commands from the UI to the common Runtime. The selected model Worker runs in its own container. The numbered arrows in the diagram follow one request from the Runtime to the robot and back.
+
+  <a href="/img/systems/_partials/cyclo_intelligence/cyclo_brain_architecture.png" target="_blank" rel="noopener noreferrer">
+    <img src="/img/systems/_partials/cyclo_intelligence/cyclo_brain_architecture.png" alt="Cyclo Brain architecture: service call, request to the model Worker, robot observation, returned action chunk, and command output. The five steps below follow the numbered arrows." style={{width: '100%', display: 'block', margin: '14px 0'}} />
+  </a>
+
+  1. **Service Call**: The UI asks the Orchestrator to load, start, or stop a policy. The Runtime manages the inference session.
+  2. **EngineCmd**: The Runtime's `InferenceRequester` asks the selected `EngineWorker` for an action chunk.
+  3. **Read**: The Worker's `RobotClient` reads camera and robot state observations as inputs to the policy.
+  4. **action_list**: The Worker returns the predicted actions to the Runtime's `ActionChunkProcessor`.
+  5. **Command Out**: In **Real Robot Deploy**, the Runtime uses `RobotClient` to publish robot commands. In **3D Sim Deploy**, it publishes visualization data instead; no commands go to the physical robot.
 </details>
 
 <section className={props.sectionCards ? sectionStyles.card : undefined}>
@@ -25,9 +35,9 @@ Start with **3D Sim Deploy**. Open Robot Viewer and select **Action** to see pre
 
 <span id="inference-page" />
 
-## Operate: Inference Tab
+## Inference Tab {/* #operate-inference-tab */}
 
-Select the robot on **Home**, then open **Operate → Inference**. Set the policy path and, for language-conditioned models, the instruction. **Start** runs inference, **Stop** pauses it while keeping the model loaded, and **Clear** unloads it. None of these saves or discards a recording. See [Operate workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace) for the shared views.
+Select the robot on **Home**, then open **Record & Inference** and select the **Inference** tab. Set the policy path and, for language-conditioned models, the instruction. **Start** runs inference, **Stop** pauses it while keeping the model loaded, and **Clear** unloads it. None of these saves or discards a recording. See [Record & Inference workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace) for the shared views.
 
 :::warning
 For robots without configured handoff, including the OMX and OMY workflows, stop teleoperation before starting the follower for inference. Follow <strong><Link to={props.robotFollowerBringupGuide}>{props.robotFollowerBringupGuideLabel || 'the follower bringup guide'}</Link></strong>. Do not let two controllers command the robot at once.
@@ -47,7 +57,7 @@ On AI Worker SG2, BG2, W1 and W2 configurations with inference handoff, keep the
 
 Select the Worker and policy that match the checkpoint. If the backend shows **Image missing**, initialize that Worker's pinned source as described in Setup and click **Build**. When the image is ready, click **ON** and wait for the Worker to be ready. If the panel reports **Container outdated**, use **Update Container** while inference is stopped. Building the image is separate from downloading model weights. Available Workers depend on the host architecture.
 
-![ACT selected in Operate with 3D Sim Deploy, Image missing and Build shown. Start is disabled until the Worker and model settings are ready.](/img/systems/_partials/cyclo_intelligence/operate_inference.png)
+![ACT selected in the workspace with 3D Sim Deploy, Image missing and Build shown. Start is disabled until the Worker and model settings are ready.](/img/systems/_partials/cyclo_intelligence/operate_inference.png)
 
 ### Deploy Target
 
