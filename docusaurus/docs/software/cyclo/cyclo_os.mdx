@@ -1,8 +1,29 @@
 ---
 title: Cyclo OS
-description: Cyclo OS is under development. Documentation will be added in a future update.
+description: A Yocto Project-based Linux operating system for ROBOTIS products.
 ---
 
-:::info[Under Development]
-Cyclo OS is currently under development. Detailed information and usage guides will be added in a future update.
-:::
+**Cyclo OS** is a Yocto Project-based Linux operating system for ROBOTIS products. It provides the base system for robot services (e.g., [cyclod](https://github.com/ROBOTIS-GIT/cyclo_connect/tree/main/cyclod)) and containerized applications (e.g., [AI Sapiens](https://github.com/ROBOTIS-GIT/ai_sapiens), [AI Worker](https://github.com/ROBOTIS-GIT/ai_worker), and [OpenMANIPULATOR for OMY](https://github.com/ROBOTIS-GIT/open_manipulator)).
+
+Support for future ROBOTIS products is also planned.
+
+## Supported Hardware
+
+| Product | Hardware |
+| --- | --- |
+| AI Sapiens K1 | NVIDIA Jetson Orin NX |
+| OMY | Raspberry Pi 5 |
+
+## Yocto Layers
+
+| Layer | Role |
+| --- | --- |
+| `meta-cyclo` | Common distros, product images, and shared applications |
+| `meta-cyclo-gui` | Desktop environment customizations |
+| `meta-cyclo-tegra` | NVIDIA Jetson Orin board support customizations |
+| `meta-cyclo-raspberrypi` | Raspberry Pi board support customizations |
+| `meta-cyclo-omy` | OMY-specific applications and hardware settings |
+
+## Source Code
+
+The source repository is currently private. Public release is planned.
