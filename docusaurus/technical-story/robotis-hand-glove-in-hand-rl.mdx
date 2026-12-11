@@ -94,7 +94,7 @@ The hand trajectory is exported from Rokoko Studio as an FBX file and serves as 
 
 ### 2.2 Extract: 26 Joints → 21 Points
 
-The Rokoko glove solver outputs 26 hand joints in OpenXR order. Retargeting takes 21 points in the MediaPipe <sup><a href="#ref-mediapipe" aria-label="Reference 9: MediaPipe Hand Landmarker">[9]</a></sup> order widely used in hand tracking (1 wrist + 4 per finger). Removing the palm center and the 4 metacarpal joints of the index through little fingers leaves 21 points.
+The Rokoko glove solver outputs 26 hand joints in OpenXR order. Retargeting takes 21 points in the MediaPipe <sup><a href="#ref-mediapipe" aria-label="Reference 9: MediaPipe Hand Landmarker">[9]</a></sup> order widely used in hand tracking (1 wrist + 4 per finger). Removing the palm center and the 4 metacarpal joints of the index through little fingers leaves 21 points. The conversion from the glove data to these 21 points is available in [rokoko-ros2-bridge](https://github.com/ROBOTIS-GIT/rokoko-ros2-bridge).
 
 ![26 points to 21 points](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/glove26_to_mp21.png)
 
