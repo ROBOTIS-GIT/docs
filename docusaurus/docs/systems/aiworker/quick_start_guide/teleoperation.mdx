@@ -162,6 +162,22 @@ Leader bringup does not start arm teleoperation. Continue to the [Operation Guid
 
 <LeaderOperation />
 
+### Head LED Indicators
+
+The head LEDs show the control state in both Default and Advanced Controls. A pulsing LED gradually brightens and dims.
+
+| Color | Pattern | Meaning |
+| --- | --- | --- |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(0, 0, 255)'}} /> Blue | Both pulse | The controller is starting (`starting`). |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(128, 0, 255)'}} /> Purple | Both blink | The controller is switching control sources (`switching`). |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(0, 0, 32)'}} /> Dim blue | Both stay on | The control source is `none` or unknown. |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(0, 255, 255)'}} /> Cyan | Both pulse | The Follower is ready for external arm commands (`model_action`). This can appear before the first command arrives. |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(255, 255, 255)'}} /> White | Each side stays on or pulses | Teleoperation is active. The joysticks are in Head mode. |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(255, 255, 0)'}} /> Yellow | Each side stays on or pulses | Teleoperation is active. The joysticks are in Base mode. |
+| <span className="teleop-led-swatch" aria-hidden="true" style={{backgroundColor: 'rgb(255, 0, 0)'}} /> Red | Both blink | A control error, a hardware error, or a DYNAMIXEL watchdog timeout takes priority over all other indications. |
+
+In Head and Base modes, each LED corresponds to the arm on that side of the Follower. A steady light means that arm is following the Leader. A pulsing light means it is paused. For example, if the left LED is steady yellow and the right LED pulses yellow, the joysticks control the base and only the left arm follows the Leader.
+
 ### Stop Teleoperation
 
 To stop teleoperation:
