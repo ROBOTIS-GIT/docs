@@ -23,3 +23,12 @@
 .teleop-connection li + li {
   margin-top: 0.75rem;
 }
+
+.teleop-led-swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.05em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
