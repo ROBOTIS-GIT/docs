@@ -11,8 +11,6 @@ toc_max_heading_level: 3
 
 We transfer human ball-spinning motion recorded with a glove to the 20 joints of the HX5-D20, refine it through reinforcement learning in simulation, and use it to spin a tennis ball on the real hand.
 
-{/* truncate */}
-
 ### Full Demo
 
 <div style={{position: 'relative', paddingBottom: '56.25%', height: '0', overflow: 'hidden', maxWidth: '100%', margin: '20px 0', borderRadius: '8px'}}>
@@ -94,7 +92,7 @@ The hand trajectory is exported from Rokoko Studio as an FBX file and serves as 
 
 ### 2.2 Extract: 26 Joints → 21 Points
 
-The Rokoko glove solver outputs 26 hand joints in OpenXR order. Retargeting takes 21 points in the MediaPipe <sup><a href="#ref-mediapipe" aria-label="Reference 9: MediaPipe Hand Landmarker">[9]</a></sup> order widely used in hand tracking (1 wrist + 4 per finger). Removing the palm center and the 4 metacarpal joints of the index through little fingers leaves 21 points. The conversion from the glove data to these 21 points is available in [rokoko-ros2-bridge](https://github.com/ROBOTIS-GIT/rokoko-ros2-bridge).
+The Rokoko glove solver outputs 26 hand joints in OpenXR order. Retargeting takes 21 points in the MediaPipe <sup><a href="#ref-mediapipe" aria-label="Reference 9: MediaPipe Hand Landmarker">[9]</a></sup> order widely used in hand tracking (1 wrist + 4 per finger). Removing the palm center and the 4 metacarpal joints of the index through little fingers leaves 21 points. These 21 points are available in the [rokoko-ros2-bridge](https://github.com/ROBOTIS-GIT/rokoko-ros2-bridge).
 
 ![26 points to 21 points](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/glove26_to_mp21.png)
 
