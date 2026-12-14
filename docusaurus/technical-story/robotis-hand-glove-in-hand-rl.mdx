@@ -1,0 +1,456 @@
+---
+title: "Learning In-Hand Manipulation from Human Motion with HX5-D20"
+description: "We retarget human hand motion recorded with a data glove to the joints of the HX5-D20, refine it with world-model-based reinforcement learning, and spin a tennis ball on the real hand."
+slug: robotis-hand-glove-in-hand-rl
+date: 2026-12-10
+tags: [robotis-hand]
+image: /img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/residual_control.png
+toc_max_heading_level: 3
+---
+
+
+We transfer human ball-spinning motion recorded with a glove to the 20 joints of the HX5-D20, refine it through reinforcement learning in simulation, and use it to spin a tennis ball on the real hand.
+
+{/* truncate */}
+
+### Full Demo
+
+<div style={{position: 'relative', paddingBottom: '56.25%', height: '0', overflow: 'hidden', maxWidth: '100%', margin: '20px 0', borderRadius: '8px'}}>
+  <iframe
+    style={{position: 'absolute', top: '0', left: '0', width: '100%', height: '100%'}}
+    src="https://www.youtube.com/embed/10Yx4q6yNz4"
+    title="HX5-D20 In-Hand Manipulation"
+    frameBorder="0"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+    allowFullScreen>
+  </iframe>
+</div>
+
+
+## 1. Background
+
+### 1.1 Why Start from Human Hand Motion
+
+To spin a ball in the hand, the five fingers have to support it while continuously shifting their contact with the ball. Specifying in joint angles which finger should push the ball and when it should release contact is difficult. Letting reinforcement learning (RL) learn the motion from scratch tends to produce motions that look nothing like human motion and are difficult to reproduce on a real hand. People already know how to do this, so recording a human hand and transferring the motion to the robot is the fastest starting point.
+
+Human and robot hands differ in size, joint structure and strength, though. On the HX5-D20, the distance from the wrist to the base of the index finger is longer than on the human hand measured with the glove, and each joint has a different range of motion. If we only map the human hand pose to robot joint angles (**retargeting**), the contact points on the ball can still be off by a few millimeters, causing the ball to drop within 1–2 seconds. This post takes human motion as the starting point and uses learning in simulation to correct it **only as much as needed** for the physics of the robot hand and the ball.
+
+### 1.2 Related Work
+
+In-hand rotation, where a robot hand turns an object within the hand, has recently been demonstrated on several real hardware platforms <sup><a href="#ref-sharpa" aria-label="Reference 3: Sharpa in-hand manipulation demo">[3]</a></sup>. Such motions are usually obtained with reinforcement learning in simulation: a policy trained with a rotation reward alone is transferred to the real hand <sup><a href="#ref-hora" aria-label="Reference 1: HORA">[1]</a></sup>, or touch sensing that only reports contact is added to spin two interlocked balls without a camera <sup><a href="#ref-no-eyes" aria-label="Reference 2: No Eyes, No Problem">[2]</a></sup>.
+
+Our approach to in-hand manipulation on the HX5-D20 starts with the motion of a person spinning a ball while wearing a glove. The overall finger motion comes from the human, and reinforcement learning learns only the correction needed to match the physics of the robot hand and the ball.
+
+## 2. System Architecture
+
+![Pipeline](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/pipeline.gif)
+
+**Figure 1. Pipeline.** Five stages, from recording human hand motion with a glove to running the policy on the real hand.
+
+| Stage | Input | Output |
+| :--- | :--- | :--- |
+| 1. Capture | Human hand wearing the glove | Positions of 26 hand joints (FBX, 30 fps) |
+| 2. Extract | 26 hand joints | 21 wrist-relative points (MediaPipe order) |
+| 3. Retarget | 21 points | Joint-angle trajectory for the 20 HX5-D20 joints = **reference** (30 Hz) |
+| 4. Learn | Reference + top-view video of the human hand (ball spin rate) | Small neural network that outputs corrections added to the reference = **policy** |
+| 5. Deploy | Policy + reference | Joint commands for the real hand (50 Hz) |
+
+**Table 1.** Inputs and outputs of each stage.
+
+| Component | Specification |
+| :--- | :--- |
+| Robot hand | HX5-D20 Rev.3 right hand, 20 joints (4 per finger), XM335 servos |
+| Glove | Rokoko Smartgloves II <sup><a href="#ref-rokoko" aria-label="Reference 8: Rokoko Smartgloves II">[8]</a></sup> (7 IMU + EMF sensors), Rokoko Studio |
+| Simulator | mjlab on MuJoCo Warp, 1,024 parallel environments |
+| Training GPU | 1× NVIDIA L4 |
+| Real-hand runtime | ROS 2; the policy runs at 50 Hz using only NumPy |
+
+**Table 2.** System configuration. For instructions on operating the HX5-D20 and setting up ROS 2, see the [HX5-D20 documentation](https://docs.robotis.com/docs/systems/hx5_d20/introduction).
+
+### 2.1 Capture: Recording Hand Motion with a Glove
+
+**Why a glove and not VR hand tracking**
+
+VR headsets track the hand using cameras. When you hold a ball, the ball obscures the fingers, causing the tracked fingers to freeze. While manipulating an object in the hand, the fingers are hidden behind the object most of the time, so camera-based tracking cannot provide a detailed motion reference.
+
+![VR hand tracking: the index finger freezes while rolling the ball](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/vr_rolling.gif)
+
+**Figure 2. VR hand tracking and occlusion.** The index finger is rolling the ball, yet the three colored axes (red, green, blue) marking the index joints stay fixed in place. The inset at the top right is a side view of the same moment. Note that the wall and desk edge look bent because the headset redraws its camera images for the user's eye position (passthrough reprojection); this is unrelated to hand tracking.
+
+A glove carries its sensors on the fingers, so occlusion does not affect it and finger motion can be measured even while holding an object. Rokoko Smartgloves II has 7 sensors per glove and combines inertial (IMU) and electromagnetic field (EMF) sensing to measure the hand trajectory while a person manipulates an object.
+
+**Recording**
+
+With the gloved hand palm up, we recorded a continuous tennis-ball spin in one direction. We followed two rules.
+
+- **Start with the hand wide open.** Retargeting uses this pose as its reference pose.
+- **Repeat the same motion several times.** For both training and deployment on the real hand, we identify a repeating segment in the recording and loop it to keep the ball spinning.
+
+The hand trajectory is exported from Rokoko Studio as an FBX file and serves as the **motion reference** for the robot. We also film the same motion from above, but use the video only to estimate a single target spin rate for the ball. We do not extract a ball position or trajectory for the robot to follow ([Task Data](#task-data-values-the-glove-does-not-measure)).
+
+![Glove recording](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/capture_golf.gif)
+
+**Figure 3. Recording.** An example recording of spinning two golf balls: the gloved hand spinning the balls (left, iPhone video from above), the hand model reconstructed by Rokoko Studio from the glove sensor data (center; this result is exported as an FBX file), and the 21 points extracted from the FBX file (right). All three views show the same moment.
+
+### 2.2 Extract: 26 Joints → 21 Points
+
+The Rokoko glove solver outputs 26 hand joints in OpenXR order. Retargeting takes 21 points in the MediaPipe <sup><a href="#ref-mediapipe" aria-label="Reference 9: MediaPipe Hand Landmarker">[9]</a></sup> order widely used in hand tracking (1 wrist + 4 per finger). Removing the palm center and the 4 metacarpal joints of the index through little fingers leaves 21 points. The conversion from the glove data to these 21 points is available in [rokoko-ros2-bridge](https://github.com/ROBOTIS-GIT/rokoko-ros2-bridge).
+
+![26 points to 21 points](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/glove26_to_mp21.png)
+
+**Figure 4. 26 joints → 21 points.** The red × marks indicate the 5 dropped joints. The remaining 21 are ordered 0 wrist, 1–4 thumb, 5–8 index, 9–12 middle, 13–16 ring, 17–20 little. MCP is the finger base joint, PIP and DIP are the middle and end knuckles, and TIP is the fingertip.
+
+The points are converted into a hand frame with the wrist at the origin. The orientation of this frame comes from the positions of points on the palm (the wrist and the bases of the index, middle and little fingers), not from the glove's wrist sensor. So regardless of where the recording took place or how much the wrist sensor drifts, the same hand shape always gives the same 21 points.
+
+### 2.3 Retarget: Human Hand → HX5-D20
+
+Retargeting turns the 21 human hand points into the 20 joint angles of the HX5-D20. Human and robot hands differ in finger length, joint placement and range of motion, so using the point positions directly or copying the human joint angles unchanged can cause the robot fingers to intersect or prevent the fingertips from meeting where they should. We therefore choose which features of the human hand motion to preserve when transferring it to the robot.
+
+![Retargeting: human hand skeleton and robot hand](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/retarget_overlay.gif)
+
+**Figure 5. Retargeting.** The 21 human hand points (light blue) overlaid on the result of mapping them to robot joint angles (gray). For easier comparison, the human points are scaled up to the robot hand's size; real human fingers are shorter than the robot fingers ([Figure 6](#figure-6)).
+
+<div id="figure-6">
+
+![Human points placed as they are](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/unretargeted.png)
+
+**Figure 6. Using the human points without retargeting.** The 21 glove-measured human hand points (light blue), shown at their actual scale and aligned with the robot wrist. The human fingertips sit 5–8 cm closer to the wrist than the retargeted robot fingertips (green), shown by the red arrows. In the pinch pose on the right, the robot thumb and index tips touch, so two green dots overlap. If these points were used directly as fingertip targets, the robot would bend its fingers to reach them, and an open hand would become a curled one.
+
+</div>
+
+#### What Did Not Work Well Before
+
+The previous retargeter follows DexPilot <sup><a href="#ref-dexpilot" aria-label="Reference 4: DexPilot">[4]</a></sup>: it optimizes all 20 joints at once so that the vectors between the robot fingertips match those between the human fingertips. Because it only matches fingertip positions, the optimizer decides the finger angles on its own, and the resulting hand shape often differed from the human hand.
+
+- **The finger shape differed from the human's.** When the human index finger bent and straightened, the robot index moved stiffly instead of bending joint by joint like a human.
+- **Fingers overlapped.** In every frame of the tennis-ball reference, the robot index and middle fingers dug 7–10 mm into each other. This pose is impossible on the real hand, which makes the reference hard for the policy to follow.
+- **Fingertip contact in a pinch was imprecise.** The human touched the thumb and index tips together, while the robot fingertips slid past each other ([Figure 7](#figure-7)).
+
+#### Method
+
+Instead of optimizing all 20 joints at once, the refined method sets a different target for each finger. For the index through little fingers, it copies the human's per-joint bend angles, so the shape stays the same even though the finger lengths differ. Only the thumb is solved using a small inverse kinematics (IK) problem, so that its pad meets the pad of the opposing finger face to face during a pinch.
+
+**Index through little fingers: copy the joint angles.** In the wide-open reference pose, we store the direction of each finger bone; in every frame, we measure how far each joint has bent from the reference pose (bend angle $\phi$). The sideways spread angle $\psi$ is measured relative to the middle finger (middle-finger spread is 0).
+
+$$
+q_f = \operatorname{clip}\big([\,\psi_f - \psi_{\text{middle}},\ \phi_{f,\text{MCP}},\ \phi_{f,\text{PIP}},\ \phi_{f,\text{DIP}}\,],\ q_f^{\min},\ q_f^{\max}\big)
+$$
+
+The vector $q_f$ contains the angles of the 4 robot joints of finger $f$ (spread; base, middle and end bend), and $q_f^{\min}, q_f^{\max}$ are the robot joint limits. Because angles rather than lengths are transferred, the hand shape is preserved even when hand sizes differ, and because spread is measured relative to the middle finger, the fingers do not splay oddly when the whole hand tilts.
+
+**Thumb: solve a small IK problem.** The thumb has the largest structural difference between human and robot, so copying its angles does not reproduce its shape. Instead, in every frame we solve a least-squares problem over the 4 thumb joints and a small correction to the opposing finger in the pinch. The cost is a weighted sum of the terms below.
+
+| Term | What it does |
+| :--- | :--- |
+| Thumb tip position | The robot thumb pad follows the human thumb tip scaled to the robot hand size |
+| Pinch | When the human thumb approaches another fingertip, it pulls the two robot pads toward each other so they meet face to face. The target gap moves gradually from the human gap to a 15 mm press-in |
+| Thumb bend | Matches the bend of the two end joints to the human thumb |
+| Orientation | Just before a pinch, turns the thumb's bend axis to face the partner finger |
+| Partner correction | Keeps the partner finger's correction small |
+| Temporal continuity | Stays close to the previous frame's solution so the thumb does not jump when the glove's thumb reading jitters |
+
+**Table 3.** Terms in the thumb IK objective.
+
+The pinch partner is the fingertip closest to the human thumb, and the pinch term fades in as the two tips get close enough. Distances are divided by the human hand length, so the same criterion applies regardless of hand size. The fingertip pad positions are found automatically from the robot meshes, so the method works unchanged on hand versions with different fingertip shapes. The pad-contact part of the pinch term follows AnyDexRetarget <sup><a href="#ref-anydexretarget" aria-label="Reference 10: AnyDexRetarget">[10]</a></sup>.
+
+**When holding an object.** When the middle through little fingers bend deeply, we treat the hand as holding an object. The pinch term is then reduced, all fingers bend an additional 8° to wrap around the object, and the robot thumb is limited to turn only as far as the human thumb actually moved. The tennis-ball reference was made in this mode.
+
+#### Results
+
+The same recordings were retargeted with the previous method (Cyclo retargeter) and the refined method (Refined Cyclo retargeter) and played back on the real hand.
+
+<div id="figure-7">
+
+![Pinch comparison](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/retarget_pinch.gif)
+
+**Figure 7. Pinch.** When the human touches the thumb and index tips together, the fingertips slide past each other with the previous method (top) and meet with the refined method (bottom).
+
+</div>
+
+![Golf ball rolling comparison](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/retarget_golf.gif)
+
+**Figure 8. Rolling a golf ball.** Playing back the same rolling motion, the ball slips to the edge of the palm with the previous method (top) and stays between the fingers with the refined method (bottom).
+
+Changing only the reference while keeping all training settings the same increases the 20-second ball retention rate in simulation from 44% with the previous reference to 100% with the refined reference ([Section 3.4](#34-how-retargeting-affects-learning)).
+
+### 2.4 Learn: Reinforcement Learning in Simulation
+
+During training, the reward uses the ball state available in the simulator to evaluate how well the hand holds and spins the ball. **The policy receives no ball state as input, either during training or on the real hand.** It learns to make corrections using the motion reference and the hand's joint measurements, without observing the ball directly.
+
+#### Residual Policy
+
+Simply playing back the retargeted reference causes the ball to drop.
+
+![Reference only vs. RL correction](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/why_rl_top.gif)
+
+**Figure 9. Reference only vs. adding the RL correction.** Both runs are viewed from above and begin from the same pose. Playing back only the retargeted motion pushes the ball toward the fingers until it falls (left); with the policy's correction added, the ball spins in one place on the palm (right).
+
+So the policy does not replace the reference; it adds a small correction to it.
+
+$$
+q^{\text{target}}_t = q^{\text{ref}}_t + r_t,\qquad
+r_t = \alpha \cdot 0.5\, a_t + (1-\alpha)\, r_{t-1}
+$$
+
+| Symbol | Meaning |
+| :--- | :--- |
+| $q^{\text{target}}_t$ | Joint target angles sent to the hand at step $t$ (20) |
+| $q^{\text{ref}}_t$ | Reference joint angles at the same time |
+| $r_t$ | Correction (residual) |
+| $a_t$ | Policy output, between −1 and 1 per joint |
+| $\alpha$ | Smoothing filter coefficient (about 5 Hz low-pass) |
+
+**Table 4.** Symbols in the equation.
+
+Even at the maximum policy output (±1), at most 0.5 rad (about 29°) is added per joint. The policy therefore cannot invent a new motion far from the reference; it only corrects as much as needed to hold and spin the ball while staying close to the reference motion. The reference is produced at 30 Hz but resampled to 50 Hz when the task data is built, so the policy runs at 50 Hz (every 20 ms).
+
+![Residual policy structure](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/residual_control.png)
+
+**Figure 10. Residual policy.** At every step, the policy looks at two things: the reference motion to follow right now (top left; the light-blue dots are finger link positions) and the current joint state of the robot hand (bottom left). The policy's action $a$ passes through a low-pass filter and becomes a residual $r$ of at most 0.5 rad per joint, which is added to the reference to form the HX5-D20 joint targets. The reference goes to the hand without passing through the policy (light-blue line on top), so if the policy outputs 0, the hand simply replays the human motion. The ball position is not a policy input.
+
+![Policy inputs](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/policy_inputs.png)
+
+**Figure 11. Policy inputs.** All 143 values the policy sees come from the human recording (reference) and the robot hand's joints. There is no ball position or velocity.
+
+| Input | Count |
+| :--- | ---: |
+| Reference joint angles | 20 |
+| Reference finger link positions (relative to the palm) | 63 |
+| Current joint angles − default pose | 20 |
+| Current joint velocities | 20 |
+| Previous policy output | 20 |
+| **Total** | **143** |
+
+**Table 5.** Policy inputs. The real hand has no camera watching the ball, so the policy manipulates the ball using joint measurements alone.
+
+#### Task Data: Values the Glove Does Not Measure
+
+The glove recording contains only the hand, not the ball. The task-data values in [Table 6](#table-6) are computed automatically from the motion reference, simulation and the top-view video of the same recording session, and stored in one file. The per-finger contact targets described below are set manually based on each finger's role; they are separate from the automatically computed contact-distance thresholds in the table.
+
+<div id="table-6">
+
+| Value | How it is set |
+| :--- | :--- |
+| Loop segment | The pair of frames at least 8 s apart in the reference with the most similar pose and velocity. The segment is repeated to produce a 90 s sequence and resampled to 50 Hz |
+| Start poses | The HORA <sup><a href="#ref-hora" aria-label="Reference 1: HORA">[1]</a></sup> approach. The hand is fixed in each reference pose, a ball is dropped between the fingertips, and only states where the ball settles are kept. 786 reference poses + 200 generic poses |
+| Ball target position | The median resting position of the ball across the retained start poses (relative to the palm) |
+| Fingertip contact distance | The reference point of each finger link lies inside the finger rather than on the pad surface, so the distance that counts as "touching the ball" differs by finger. Over the start poses, we collect the distances at which each finger actually contacts the ball and use the distance that covers 80% of these contacts as the threshold. Using the maximum would make the threshold too loose because of rare contacts, such as contact with the side of a finger |
+| Spin target | From the top-view video of the human hand, we track the pattern on the ball surface frame by frame and compute how far the ball turned. Back-and-forth wobbling cancels out on average, leaving only the spin in one direction. For the tennis ball this is −0.64 rad/s (negative = clockwise seen from above) |
+
+**Table 6.** Task data derived from the reference.
+
+</div>
+
+![Start poses](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/start_states.png)
+
+**Figure 12. Start poses.** Some of the 986 start-pose candidates. Each candidate comes from a different moment of the recording. A training episode starts from one candidate and plays the reference from the corresponding point in the recording. The policy therefore learns to take over and spin the ball from any part of the recording, not just its beginning.
+
+**Fingertip contact targets.** The contact reward sets a minimum fraction of time that each finger should remain in contact with the ball over the preceding ~1 second. The bounds are set by each finger's role: 0.8 for the thumb, which keeps supporting the ball from the opposite side; 0.5 for the index, middle and ring fingers, which roll the ball; and 0 for the little finger, which touches it only occasionally. When we instead computed these targets from the recording, the ball rested on the middle and ring fingers in the start poses. This made the index-finger target almost 0, and the resulting policy did not use the index finger.
+
+#### World-Model-Based Learning
+
+We used the world-model trainer from in-hand-rotation-mjlab <sup><a href="#ref-in-hand-rotation-mjlab" aria-label="Reference 5: in-hand-rotation-mjlab">[5]</a></sup>, which follows the SuperMimic <sup><a href="#ref-supermimic" aria-label="Reference 6: SuperMimic">[6]</a></sup> approach. SuperMimic learns a neural network that predicts the next state of the simulation (a **world model**) and improves the policy directly by differentiating through it. One training iteration has three steps.
+
+1. **Collect data.** Run 1,024 simulated environments with the current policy and collect states and actions.
+2. **Learn the world model.** From the collected data, train a network that predicts the next state from the current state and action.
+3. **Improve the policy.** Imagine up to 32 steps (0.64 s) ahead inside the world model and update the policy in the direction that increases the total reward over that horizon. Because the world model is differentiable, "how much the reward changes if the action changes a little" can be computed directly. The reward beyond 32 steps is estimated by a separately trained value network (critic).
+
+![World-model training loop](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/world_model_loop.png)
+
+![Parallel simulation](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/parallel_envs.gif)
+
+**Figure 13. World-model training loop.** Collect data from parallel simulations (video above), learn the world model, and improve the policy on imagined trajectories inside the world model; this is repeated 4,000 times.
+
+:::info[Compared with PPO]
+
+Proximal Policy Optimization (PPO) uses rewards from simulation rollouts to estimate which actions performed well. The world-model approach uses differentiation to compute how a change in an action affects the reward. On this contact-rich task, it followed the reference more closely and produced smoother motion.
+
+| | PPO | World model |
+| :--- | :--- | :--- |
+| Joint-angle difference from the reference in simulation | 17° | 9.6° |
+| Difference between commanded and actual joint angles on the real hand | 5.5–6.8° | 3.9° |
+| Real joint speed (less motion for the same spin = smoother) | 25–28 °/s | 16.8 °/s |
+
+The PPO policy was trained at 20 Hz.
+
+:::
+
+#### Rewards
+
+| Reward term | Weight | What it does |
+| :--- | ---: | :--- |
+| Ball position | +2.0 | Higher when the ball is closer to its target position on the palm |
+| Spin | +4.0 | Higher when the ball's vertical-axis spin rate is closer to the target |
+| Overspeed | −1.0 | When the ball spins faster than 1.2× the target |
+| Bounce | −1.0 | When the ball bounces up and down |
+| Side roll | −2.4 | When the ball rolls about an axis other than the vertical |
+| Steady spin | −1.0 | When the spin rate is uneven |
+| Fingertip contact | +1.0 | Higher when fingertips maintain contact above their contact targets |
+| Link tracking | +1.0 | Higher when the finger link positions are closer to the reference |
+| Joint tracking | +1.0 | Higher when the joint angles are closer to the reference |
+| Action rate | −0.1 | When the policy output changes a lot from step to step |
+| Action acceleration | −0.1 | When the change in policy output changes abruptly |
+| Residual smoothness | −1.5 | When the joint residual trajectories have sharp bends |
+| Finger self-collision | −1.0 | When fingers collide with each other |
+
+**Table 7.** Reward terms. Ball-related terms are computed from the ball position in the simulator, but only for the reward during training; they are not policy inputs.
+
+| Training setting | Value |
+| :--- | :--- |
+| Parallel environments | 1,024 |
+| Training iterations | 4,000 |
+| Training time | About 45 min on 1× NVIDIA L4 |
+| Control rate | 50 Hz |
+| Policy / critic network | Fully connected, 3 hidden layers (512, 512, 256 neurons) |
+| World-model network | Fully connected, 3 hidden layers (2,048 neurons each), imagination horizon 32 steps |
+| Episode start | Random among 986 start poses, reference played from the matching time |
+
+**Table 8.** Training settings.
+
+### 2.5 Deploy: Sim-to-Real Transfer
+
+#### XM335 Servo Model with BAM {/* #motor-model-and-domain-randomization */}
+
+We used **Better Actuator Models (BAM)** to model the HX5-D20's [DYNAMIXEL XM335](/docs/dxl/model_reference/x_series/xm_series/xm335-t323) finger servos in simulation. <sup><a href="#ref-bam" aria-label="Reference 11: Better Actuator Models">[11]</a></sup> We fitted the servo model to measured XM335 responses and used BAM's extended friction model to capture effects that vary with speed and load. <sup><a href="#ref-servo-friction" aria-label="Reference 7: Extended Friction Models">[7]</a></sup> Matching the simulated servo response to the hardware helps the policy transfer to the real hand.
+
+The real hand runs with the same servo settings as in training. XM335 firmware matching these settings will be released soon.
+
+![Simulation and real hand](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/sim2real_pip.gif)
+
+**Figure 14. Simulation and real hand.** The same policy running on the real hand (main view) and in simulation (top right).
+
+#### Domain Randomization
+
+Even with a calibrated servo model, contact conditions, joint measurements and hardware settings can vary. During training, we varied the following within plausible ranges for the real hand so that the policy could handle these differences:
+
+- **Contact and object properties:** hand and ball friction, and ball mass.
+- **Joint measurements:** joint encoder offsets.
+- **Servo settings:** proportional (P) gain and supply voltage.
+- **Hand orientation:** palm tilt up to **5°**.
+
+#### Deployment
+
+After training, the policy is exported to a single file for execution using only NumPy. The real-hand runtime node reads only this file.
+
+| Content | Description |
+| :--- | :--- |
+| Trained policy | Weights of the trained network (143 → 512 → 512 → 256 → 20) and input normalization values |
+| Reference table | The reference values fed to the policy, precomputed one row per step (20 ms). Each row holds 20 joint angles + 63 finger link positions; 90 s gives 4,500 rows. For example, row 1,000 is the reference at 20 s into the recording |
+| Loop segment | The row to jump back to when the end of the table is reached |
+| Start pose | The pose the hand is moved to before running |
+| Runtime settings | Residual limit, filter coefficient, servo gains |
+
+**Table 9.** Deployment file.
+
+At every step, the runtime node takes the current row of the reference table, reads the hand's joint angles and velocities, feeds them to the policy, and sends the resulting joint targets to the hand. At the end of the table, it jumps back to the loop segment and keeps spinning. At export, we check that the NumPy computation gives the same outputs as the policy inside the simulator for 1,000 steps (20 s, including the loop boundary). The only remaining difference on the real hand is therefore the physics gap between simulation and reality.
+
+## 3. Evaluation Results
+
+### 3.1 Simulation
+
+We evaluate the policy for 20 s in 16 environments using a seed that was not used during training.
+
+| Metric | Value |
+| :--- | :--- |
+| 20 s ball retention rate | 94% |
+| Ball spin rate (target −0.64 rad/s) | −0.70 rad/s |
+| Mean difference from the reference joint angles | 9.6° |
+| Index contact ratio (target 0.5) | 0.61 |
+| Finger self-collision ratio | 0.6% |
+
+**Table 10.** Simulation evaluation.
+
+![Spinning the ball in simulation](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/sim_tennis.gif)
+
+**Figure 15. Spinning the ball in simulation.** A 20 s run of the final policy. The colored dots on the ball are markers to show the spin and do not affect the physics.
+
+### 3.2 Does It Work with Another Recording?
+
+We re-recorded the same tennis-ball spin on a different day and trained a new policy using only the new recording, keeping everything else (how task data is computed, contact targets, rewards, training settings) the same.
+
+| Recording | 20 s hold | Spin rate | Index contact | Reference difference |
+| :--- | :--- | :--- | :--- | :--- |
+| Recording A (main results) | 94% | −0.70 rad/s | 0.61 | 9.6° |
+| Recording B (re-recorded) | 100% | −0.70 rad/s | 0.46 | 11.8° |
+
+**Table 11.** Changing the recording. Both recordings were trained with the same settings.
+
+### 3.3 Real Hand
+
+![Tennis ball on the real HX5-D20](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/real_tennis.gif)
+
+![Long run seen from above](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/real_tennis_top_timelapse.gif)
+
+**Figure 16. Spinning a tennis ball on the real HX5-D20.** Front view (top) and a long run seen from above at 100× speed (bottom).
+
+### 3.4 How Retargeting Affects Learning
+
+We trained policies for 4,000 iterations using references from the previous method (DexPilot) and the refined method, keeping all other settings identical.
+
+| | Previous reference | Refined reference |
+| :--- | :--- | :--- |
+| 20 s ball retention rate | 44% | 100% |
+| Ball spin rate | −0.39 rad/s | −0.79 rad/s |
+| Mean difference from the reference joint angles | 13.7° | 10.0° |
+
+**Table 12.** Learning results by retargeting method (simulation).
+
+In the previous reference, the index and middle fingers dig into each other in every frame ([What Did Not Work Well Before](#what-did-not-work-well-before)), so the more the policy tries to follow the reference, the more the fingers collide. With the same amount of training, the policy held the ball less often and spun it more slowly. Additional training did little to reduce its deviation from the reference. A reference that preserves the human hand shape reduces how much the policy has to fix in the first place.
+
+![Retargeting comparison on the real hand](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/deploy_compare.gif)
+
+**Figure 17. Comparison on the real hand.** With the policy trained on the previous reference, the ball rolls unevenly; with the policy trained on the refined reference, it spins smoothly and steadily.
+
+### 3.5 Other Objects
+
+We applied the same pipeline to spinning a cylinder and two golf balls. For each object, we recorded a person spinning it and kept the retargeting and training methods unchanged, changing only the ball-related rewards and the start-pose criteria to fit the object's shape.
+
+![Other objects](/img/systems/hx5_d20/resources/technical_story/glove_in_hand_rl/other_objects.gif)
+
+**Figure 18. Other objects.** The HX5-D20 on an AI Worker spinning a cylinder (left, top view) and two golf balls (right). Starting from a human recording, the same method can also learn more complex motions in which the fingers keep switching contacts.
+
+## 4. Limitations
+
+| Limitation | Description |
+| :--- | :--- |
+| Depends on glove hardware | A data glove is needed to create the reference. Because the glove solver synthesizes the end-joint angles, fine movements involving only the end joints are not preserved in the reference. |
+| Object trajectory is not followed | The policy is trained to follow the hand trajectory, with no reward for following the object trajectory. The ball therefore does not reproduce the path it took in the recording. |
+| Per-task setup | Fingertip contact targets are set manually based on each finger's role. Tasks with different object sizes or counts also need different ball-related rewards and start-pose criteria. |
+| The policy does not see the ball | With no ball state in the policy input, the policy notices the ball slipping or being pushed only through changes in joint values. |
+| Retargeting | Pinches with the ring and little fingers do not match well, and the robot thumb lags slightly behind the human thumb. |
+
+**Table 13.** Limitations.
+
+Next steps include extracting the object's trajectory and pose from the recorded video and adding a reward for following it, as well as feeding fingertip tactile sensor data to the policy so that it can sense the ball's state through contact.
+
+## 5. Conclusion
+
+We start with a motion a person can already perform, then learn what must change for the HX5-D20 to perform it. Retargeting preserves the human hand shape, while a residual policy learns the corrections needed to hold and spin the ball on the robot.
+
+With about 45 minutes of training in simulation, the policy spins a tennis ball on the real hand using the motion reference and joint measurements, with no ball-state input. Training with a new recording of the same task achieved comparable results without changing the settings. The same pipeline also extends to a cylinder and two golf balls, with object-specific rewards and start-pose criteria.
+
+Human motion provides the structure of the skill; learning adapts it to the physics of the robot.
+
+## References
+
+<p id="ref-hora"><strong>[1]</strong> H. Qi, A. Kumar, R. Calandra, Y. Ma, J. Malik. <a href="https://arxiv.org/abs/2210.04887" target="_blank" rel="noopener noreferrer">In-Hand Object Rotation via Rapid Motor Adaptation</a>. Conference on Robot Learning (CoRL), 2022.</p>
+
+<p id="ref-no-eyes"><strong>[2]</strong> A. Deshmukh, N. Agarwal, E. Miller, S. Vijayakumar. <a href="https://arxiv.org/abs/2610.23438" target="_blank" rel="noopener noreferrer">No Eyes, No Problem: What Does Touch Contribute to Blind Baoding Ball Manipulation?</a> arXiv:2610.23438, 2026.</p>
+
+<p id="ref-sharpa"><strong>[3]</strong> Sharpa Robotics. <a href="https://www.linkedin.com/posts/iros2026-sharpa-robotics-ugcPost-7514618346122756096-ovtH/" target="_blank" rel="noopener noreferrer">IROS 2026 in-hand manipulation demo</a>. LinkedIn, 2026.</p>
+
+<p id="ref-dexpilot"><strong>[4]</strong> A. Handa, K. Van Wyk, W. Yang, J. Liang, Y.-W. Chao, Q. Wan, S. Birchfield, N. Ratliff, D. Fox. <a href="https://arxiv.org/abs/1910.03135" target="_blank" rel="noopener noreferrer">DexPilot: Vision-Based Teleoperation of Dexterous Robotic Hand-Arm System</a>. IEEE International Conference on Robotics and Automation (ICRA), 2020.</p>
+
+<p id="ref-in-hand-rotation-mjlab"><strong>[5]</strong> H. Jiang. <a href="https://github.com/Msornerrrr/in-hand-rotation-mjlab" target="_blank" rel="noopener noreferrer">in-hand-rotation-mjlab</a>. GitHub.</p>
+
+<p id="ref-supermimic"><strong>[6]</strong> Q. Liao, Y. Shao, J. Long, K. Zakka, R. Horowitz, P. Abbeel, K. Sreenath. <a href="https://arxiv.org/abs/2610.28480" target="_blank" rel="noopener noreferrer">SuperMimic: Scaling Humanoid Whole-Body Control with One Differentiable World Model</a>. Conference on Robot Learning (CoRL), 2026.</p>
+
+<p id="ref-servo-friction"><strong>[7]</strong> M. Duclusaud, G. Passault, V. Padois, O. Ly. Extended Friction Models for the Physics Simulation of Servo Actuators. IEEE International Conference on Robotics and Automation (ICRA), pp. 12091–12097, 2025.</p>
+
+<p id="ref-rokoko"><strong>[8]</strong> Rokoko. <a href="https://www.rokoko.com/products/smartgloves-ii" target="_blank" rel="noopener noreferrer">Smartgloves II</a>.</p>
+
+<p id="ref-mediapipe"><strong>[9]</strong> Google. <a href="https://developers.google.com/edge/mediapipe/solutions/vision/hand_landmarker" target="_blank" rel="noopener noreferrer">MediaPipe Hand Landmarker</a>.</p>
+
+<p id="ref-anydexretarget"><strong>[10]</strong> S. Qiu. <a href="https://github.com/qqsq12321/AnyDexRetarget" target="_blank" rel="noopener noreferrer">AnyDexRetarget</a>. GitHub, 2025.</p>
+
+<p id="ref-bam"><strong>[11]</strong> M. Duclusaud, G. Passault. <a href="https://github.com/Rhoban/bam" target="_blank" rel="noopener noreferrer">BAM: Better Actuator Models</a>. GitHub.</p>
