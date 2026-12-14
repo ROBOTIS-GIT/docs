@@ -16,7 +16,7 @@ Train, preview, and export a world-model-based motion-tracking policy with Cyclo
 
 Follow the [Cyclo MJLab setup](./), then run the commands inside the container from `/workspace/cyclo_mjlab`.
 
-SuperMimic and BlinkMimic train a single policy on multiple reference clips. The examples use **K1 Rev.2, task `001`**, which trains on **Dance1 and Dance2 together**. To use your own motion, see [How to Add Your Own Task](#how-to-add-your-own-task).
+SuperMimic and BlinkMimic train a single policy on multiple reference clips. The examples use **K1 Rev.3, task `001`**, which trains on **Dance1 and Dance2 together**. To use your own motion, see [How to Add Your Own Task](#how-to-add-your-own-task).
 
 ## Train
 
@@ -25,7 +25,7 @@ SuperMimic and BlinkMimic train a single policy on multiple reference clips. The
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --num-envs 4096
 ```
 
@@ -34,7 +34,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096
 ```
 
@@ -43,7 +43,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096 \
   --no_body_cache \
   --eprobe_max 4096 \
@@ -103,7 +103,7 @@ Play the latest saved run for the selected task:
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --viewer viser
 ```
 
@@ -112,7 +112,7 @@ python scripts/reinforcement_learning/play.py \
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --viewer viser
 ```
 
@@ -151,7 +151,7 @@ After running the play commands above, the run directory contains:
 
 ## How to Add Your Own Task
 
-A task defines a motion library, rather than a separate policy for each clip. This example creates K1 Rev.2 task **`002`** from a collection of walking, turning, and dancing clips, keeping the existing `001` task.
+A task defines a motion library, rather than a separate policy for each clip. This example creates K1 Rev.3 task **`002`** from a collection of walking, turning, and dancing clips, keeping the existing `001` task.
 
 :::note
 This guide assumes you already have robot-motion CSV files exported by [Soma-retargeter](/docs/systems/aisapiens/motion_generation_retargeting/soma_retargeter/) or [UMR](/docs/systems/aisapiens/motion_generation_retargeting/umr/). Choose the matching tab below to convert them for training and deployment.
@@ -187,9 +187,9 @@ After conversion, the source CSV (`walk_forward_01_soma.csv` or `walk_forward_01
 
 After converting the other clips, the motion library looks like this:
 
-<div className="docs-folder-tree" role="img" aria-label="K1 Rev.2 prepared motion library directory structure">
+<div className="docs-folder-tree" role="img" aria-label="K1 Rev.3 prepared motion library directory structure">
   <div className="docs-folder-tree__root">
-    <code>source/assets/motions/K1_rev2/</code>
+    <code>source/assets/motions/K1_rev3/</code>
   </div>
   <ul>
     <li><span className="docs-folder-tree__folder">dance1/</span></li>
@@ -215,8 +215,8 @@ Preview the converted clips before training to check their poses, speed, and loo
 
 ```bash
 python scripts/tools/motion/replay_npz.py \
-  --model third_party/ai_sapiens/ai_sapiens_description/mujoco/k1_rev2/k1.xml \
-  -f source/assets/motions/K1_rev2/task_002_motions/walk_forward_01.npz \
+  --model third_party/ai_sapiens/ai_sapiens_description/mujoco/k1_rev3/k1.xml \
+  -f source/assets/motions/K1_rev3/task_002_motions/walk_forward_01.npz \
   --loop
 ```
 
@@ -228,16 +228,16 @@ In the selected method’s directory, copy `task_001.py` to `task_002.py`:
 <TabItem value="supermimic" label="SuperMimic" default>
 
 ```bash
-cp source/tasks/supermimic/config/k1_rev2/task_001.py \
-   source/tasks/supermimic/config/k1_rev2/task_002.py
+cp source/tasks/supermimic/config/k1_rev3/task_001.py \
+   source/tasks/supermimic/config/k1_rev3/task_002.py
 ```
 
 </TabItem>
 <TabItem value="blinkmimic" label="BlinkMimic">
 
 ```bash
-cp source/tasks/blinkmimic/config/k1_rev2/task_001.py \
-   source/tasks/blinkmimic/config/k1_rev2/task_002.py
+cp source/tasks/blinkmimic/config/k1_rev3/task_001.py \
+   source/tasks/blinkmimic/config/k1_rev3/task_002.py
 ```
 
 </TabItem>
@@ -247,7 +247,7 @@ In `task_002.py`, point `MOTION_PATHS` to the library directory:
 
 ```python
 MOTION_PATHS = (
-    SRC_PATH / "assets/motions/K1_rev2/task_002_motions",
+    SRC_PATH / "assets/motions/K1_rev3/task_002_motions",
 )
 ```
 
@@ -257,8 +257,8 @@ To select only part of the collection, use glob patterns instead:
 
 ```python
 MOTION_PATHS = (
-    SRC_PATH / "assets/motions/K1_rev2/task_002_motions/walk_*.npz",
-    SRC_PATH / "assets/motions/K1_rev2/task_002_motions/turn_*.npz",
+    SRC_PATH / "assets/motions/K1_rev3/task_002_motions/walk_*.npz",
+    SRC_PATH / "assets/motions/K1_rev3/task_002_motions/turn_*.npz",
 )
 ```
 
@@ -275,7 +275,7 @@ Edit the highlighted `__init__.py` in the selected method’s directory. Import 
   </div>
   <ul>
     <li>
-      <strong>k1_rev2/</strong>
+      <strong>k1_rev3/</strong>
       <ul>
         <li><code><strong className="docs-folder-tree__file">&lowbar;&lowbar;init&lowbar;&lowbar;.py</strong></code></li>
         <li><code>task_001.py</code></li>
@@ -285,19 +285,19 @@ Edit the highlighted `__init__.py` in the selected method’s directory. Import 
   </ul>
 </div>
 
-File: `source/tasks/supermimic/config/k1_rev2/__init__.py`
+File: `source/tasks/supermimic/config/k1_rev3/__init__.py`
 
 ```python
 from . import task_001
 from . import task_002  # Add task 002
 
 TASKS = {
-    "Cyclo-SuperMimic-GenCoord-K1-Rev2-001": ("gencoord", task_001.make_env_cfg),
-    "Cyclo-SuperMimic-MaxCoord-K1-Rev2-001": ("maxcoord", task_001.make_env_cfg),
+    "Cyclo-SuperMimic-GenCoord-K1-Rev3-001": ("gencoord", task_001.make_env_cfg),
+    "Cyclo-SuperMimic-MaxCoord-K1-Rev3-001": ("maxcoord", task_001.make_env_cfg),
 
     # Add task 002
-    "Cyclo-SuperMimic-GenCoord-K1-Rev2-002": ("gencoord", task_002.make_env_cfg),
-    "Cyclo-SuperMimic-MaxCoord-K1-Rev2-002": ("maxcoord", task_002.make_env_cfg),
+    "Cyclo-SuperMimic-GenCoord-K1-Rev3-002": ("gencoord", task_002.make_env_cfg),
+    "Cyclo-SuperMimic-MaxCoord-K1-Rev3-002": ("maxcoord", task_002.make_env_cfg),
 }
 ```
 
@@ -310,7 +310,7 @@ TASKS = {
   </div>
   <ul>
     <li>
-      <strong>k1_rev2/</strong>
+      <strong>k1_rev3/</strong>
       <ul>
         <li><code><strong className="docs-folder-tree__file">&lowbar;&lowbar;init&lowbar;&lowbar;.py</strong></code></li>
         <li><code>task_001.py</code></li>
@@ -320,17 +320,17 @@ TASKS = {
   </ul>
 </div>
 
-File: `source/tasks/blinkmimic/config/k1_rev2/__init__.py`
+File: `source/tasks/blinkmimic/config/k1_rev3/__init__.py`
 
 ```python
 from . import task_001
 from . import task_002  # Add task 002
 
 TASKS = {
-    "Cyclo-BlinkMimic-K1-Rev2-001": task_001.make_task_cfg(),
+    "Cyclo-BlinkMimic-K1-Rev3-001": task_001.make_task_cfg(),
 
     # Add task 002
-    "Cyclo-BlinkMimic-K1-Rev2-002": task_002.make_task_cfg(),
+    "Cyclo-BlinkMimic-K1-Rev3-002": task_002.make_task_cfg(),
 }
 ```
 
@@ -340,16 +340,16 @@ TASKS = {
 Check that the new tasks are registered:
 
 ```bash
-python scripts/list_envs.py --keyword K1-Rev2-002
+python scripts/list_envs.py --keyword K1-Rev3-002
 ```
 
 Check that the registered task IDs appear:
 
 - **SuperMimic**
-  - `Cyclo-SuperMimic-GenCoord-K1-Rev2-002`
-  - `Cyclo-SuperMimic-MaxCoord-K1-Rev2-002`
+  - `Cyclo-SuperMimic-GenCoord-K1-Rev3-002`
+  - `Cyclo-SuperMimic-MaxCoord-K1-Rev3-002`
 - **BlinkMimic**
-  - `Cyclo-BlinkMimic-K1-Rev2-002`
+  - `Cyclo-BlinkMimic-K1-Rev3-002`
 
 ### 4. Run the New Task
 
