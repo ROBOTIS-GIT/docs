@@ -1,0 +1,82 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import OmyNetworkDiagram from '@site/src/components/OmyNetworkDiagram';
+import {MediaRow, TutorialMedia} from '@site/src/components/Tutorial';
+
+Connect OMY and the `USER PC` in one of these two ways. A router is recommended.
+
+<Tabs groupId="omy-network" queryString>
+<TabItem value="router" label="Router (Recommended)">
+
+<OmyNetworkDiagram connection="router" />
+
+1. Connect the LAN port of OMY to a router with a LAN cable.
+2. Connect the `USER PC` to the same router using Wi-Fi or LAN.
+
+No setting is needed on the `USER PC`: on the same router, it finds OMY by its hostname (mDNS).
+
+</TabItem>
+<TabItem value="direct" label="Direct LAN Cable">
+
+<OmyNetworkDiagram connection="direct" />
+
+1. Connect the LAN port of OMY to the LAN port of the `USER PC` with one LAN cable.
+2. **First time only:** make a wired connection for OMY on the `USER PC`. If you have made it before, go to step 3.
+   1. Find the name of the LAN port of the `USER PC`. It is the `ethernet` line whose name starts with `en`, such as `enp4s0`. Lines named `veth…` belong to Docker.
+      ```bash
+      nmcli -f DEVICE,TYPE device
+      ```
+      ```text
+      DEVICE       TYPE
+      enp4s0       ethernet
+      wlp0s20f3    wifi
+      veth8f85576  ethernet
+      ```
+   2. Make the connection. Replace `enp4s0` with the name that you found.
+      ```bash
+      nmcli connection add type ethernet ifname enp4s0 con-name omy-direct \
+        ipv4.method shared connection.autoconnect no
+      ```
+      This saves a setting named `omy-direct` for that LAN port. Your normal wired setting does not change.
+      - `ipv4.method shared`: while `omy-direct` is on, the `USER PC` gives OMY an address, as a router does.
+      - `connection.autoconnect no`: `omy-direct` does not turn on by itself. It turns on only when you run the command in step 3.
+3. Turn on `omy-direct`, so that the `USER PC` starts giving OMY an address. Do this each time you connect OMY with the cable.
+   ```bash
+   nmcli connection up omy-direct
+   ```
+
+:::warning
+Turn on `omy-direct` only when the cable goes straight to OMY. With it on, the `USER PC` hands out addresses, which can disturb other networks. When you finish, turn it off:
+
+```bash
+nmcli connection down omy-direct
+```
+:::
+
+</TabItem>
+</Tabs>
+
+Then power on OMY (press and release the power button until it turns white).
+Each time OMY OS boots, it sets the SBC’s hostname to the serial number (SN) written on the product (e.g., SNPR44B9999).
+
+<MediaRow>
+  <TutorialMedia
+    label="The front panel of the OMY base. The power button, lit white, is outlined in red."
+    src="/img/systems/omy/quick_start_guide/setup_guide/omy_power_button.webp"
+    shape="free"
+    width={744}
+    height={491}
+    boxes={[{x: 0.654, y: 0.533, w: 0.155, h: 0.235, color: '#ff0000'}]}
+    caption="Power button"
+  />
+  <TutorialMedia
+    label="The label on the OMY base. The serial number, SNPR44B9039, is outlined in red."
+    src="/img/systems/omy/quick_start_guide/setup_guide/omy_serial_number.webp"
+    shape="free"
+    width={744}
+    height={491}
+    caption="Serial number"
+  />
+</MediaRow>
+
+Static IP assignment and other network settings for more advanced connection options are supported through the Manager.

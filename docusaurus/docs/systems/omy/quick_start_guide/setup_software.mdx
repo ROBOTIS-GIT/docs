@@ -1,0 +1,174 @@
+import SectionCard from '@site/src/components/SectionCard';
+import NetworkConnection from '@site/docs/systems/omy/_partials/network_connection.mdx';
+
+# Software Setup Guide
+
+This guide prepares the robot PC and the user PC after [Hardware Setup](/docs/systems/omy/quick_start_guide/setup_hardware).
+
+:::info[You only need to do this once]
+After the first setup, start from [Bringup](/docs/systems/omy/quick_start_guide/bringup) each time you use OMY.
+:::
+
+- Steps 1 to 4 prepare the **robot PC**. The robot PC included with OMY comes pre-configured with the robot software.
+- Steps 5 and 6 prepare the **user PC**. You need them to run the camera node for demonstration recording.
+
+<SectionCard>
+
+## 1. Connect to the Network
+
+<NetworkConnection />
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Connect to the Robot PC
+
+(Assuming the SN is `SNPR44B9999`)
+To access via SSH over the local network from a Linux environment, use the following command:
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+:::tip
+No password is required for SSH access. If you have connection issues, please double-check that you have entered the command correctly, especially the **username** `root`.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Start the Robot Container
+
+1. Connect to the OMY via SSH.
+2. open_manipulator package is located in `/data/docker/open_manipulator`. Navigate to this location using `cd`:
+```bash
+cd /data/docker/open_manipulator
+```
+3. Update the package, remove the current container, and recreate it with the latest docker image. `stop` asks you to confirm: press **y**. If it says that the container is not running, go on.
+
+:::warning
+`stop` removes the container. Files stored only inside the container are lost; keep your files in `/workspace`. See [Container Volume Map](/docs/systems/omy/specifications/software#container-volume-map).
+:::
+
+```bash
+git checkout jazzy
+./docker/container.sh stop
+git pull
+./docker/container.sh start
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Install Cyclo Manager
+
+:::info
+After Cyclo Manager is installed and set up once, it starts automatically when the robot boots.
+When you power on the robot later, you only need to open Cyclo Manager from your browser.
+:::
+
+### How to Install
+
+:::info
+**[Cyclo Manager](/docs/software/cyclo/manager/install)** runs on the **OMY robot PC**. Install it on the robot PC.
+Run these commands on the robot PC, not inside the container. Open a new terminal and connect with SSH, or type `exit` to leave the container first.
+:::
+
+1. Install the Python package `cyclo-manager`:
+
+```bash
+pip3 install cyclo-manager
+```
+
+2. Add the CLI to your `PATH` and set up the Cyclo Manager environment:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+cyclo_manager up
+```
+
+3. Open Cyclo Manager. In a browser on your PC, open `http://omy-SNPR44B9999.local:3000`, replacing `SNPR44B9999` with the serial number printed on the robot. From the main page, open the Cyclo Manager dashboard.
+
+### Update the s6 Agent
+
+After the first installation, the s6 agent inside a managed container may not match the installed Cyclo Manager version.
+If the container agent and Cyclo Manager are not compatible, some Cyclo Manager operations may not work as expected.
+
+Check the **Container Agents** section in Version Management after opening the dashboard.
+If an agent update is available, update the s6 agent before using Cyclo Manager for regular operation.
+For details, see [Agent Update](/docs/systems/omy/quick_start_guide/in_depth_guide/software_update#agent-update).
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Prepare the User PC
+
+Run the commands of steps 5 and 6 in a new terminal on your PC (**Ctrl + Alt + T**), not in a terminal connected to OMY.
+
+:::warning
+This setup is intended for development on the **user PC**. The **robot PC** included with OMY comes pre-configured with the same software stack.
+:::
+
+The user PC runs [open_manipulator](https://github.com/ROBOTIS-GIT/open_manipulator), the robot software of OMY, in a Docker container; [Cyclo Intelligence](/docs/software/cyclo/cyclo_intelligence) for imitation learning comes later, in [Imitation Learning › Setup](/docs/systems/omy/imitation_learning/setup#1-install-cyclo-intelligence).
+
+### Prerequisites
+
+* **Operating System**: Any Linux distribution
+
+  * The container runs **Ubuntu 24.04 + ROS 2 Jazzy**
+  * The Host OS version does **not** need to match.
+
+* **Docker Engine**
+
+  * Install using the [official Docker guide](https://docs.docker.com/engine/install/)
+  * After installation:
+
+    ```bash
+    sudo usermod -aG docker $USER
+    sudo systemctl enable docker
+    docker run hello-world
+    ```
+
+* **Git**
+
+  ```bash
+  sudo apt install git
+  ```
+
+* **NVIDIA Container Toolkit**
+  * Follow the [official installation guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#with-apt-ubuntu-debian)
+    * Required steps:
+      1. Configure the production repository
+      2. Install `nvidia-container-toolkit`
+      3. Configure Docker runtime using `nvidia-ctk`
+      4. Restart Docker daemon
+
+    * For detailed configuration, see the [Docker configuration guide](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker)
+
+</SectionCard>
+
+<SectionCard>
+
+## 6. Start the User PC Container
+
+1. Clone the open_manipulator repository:
+
+```bash
+cd ~
+git clone -b jazzy https://github.com/ROBOTIS-GIT/open_manipulator.git
+cd open_manipulator
+```
+
+2. Start the container and enter it:
+
+```bash
+./docker/container.sh start
+./docker/container.sh enter
+```
+
+To stop the container or see the other commands, see [Container Management](/docs/systems/omy/quick_start_guide/in_depth_guide/container_management#manage-the-container-from-a-terminal). Keep your files in `/workspace`: see [Container Volume Map](/docs/systems/omy/specifications/software#container-volume-map).
+
+</SectionCard>

@@ -1,0 +1,42 @@
+---
+title: MOVIN TRACIN
+---
+
+import MovinCredit from '@site/src/components/MovinCredit';
+
+export const startPlayback = video => {
+  if (!video) return;
+  video.muted = true;
+  video.play().catch(error => {
+    if (error.name === 'NotAllowedError') video.controls = true;
+  });
+};
+
+# MOVIN TRACIN
+
+<div className="coming-soon">
+  <div className="coming-soon-content">
+    <h3>Coming Soon</h3>
+    <p>The AI Sapiens K1 motion capture guide for MOVIN TRACIN will be added here.</p>
+  </div>
+</div>
+
+<figure style={{margin: '1.5rem auto 2rem', maxWidth: '1000px'}}>
+  <video
+    src="https://d1fh8myvj31ndm.cloudfront.net/assets/6995e20a37fd3dd5fc4e1dfb_No%20Hand%20Render_mp4.mp4"
+    poster="https://d1fh8myvj31ndm.cloudfront.net/assets/6995e20a37fd3dd5fc4e1dfb_No%20Hand%20Render_poster.0000000.jpg"
+    aria-label="MOVIN TRACIN product introduction"
+    ref={startPlayback} muted playsInline
+    onEnded={event => {
+      const video = event.currentTarget;
+      video.currentTime = 0;
+      startPlayback(video);
+    }}
+    style={{display: 'block', width: '100%', height: 'auto', borderRadius: '8px'}}
+    width="1280" height="720"
+  >
+  </video>
+  <figcaption>
+    <MovinCredit productOnly />
+  </figcaption>
+</figure>

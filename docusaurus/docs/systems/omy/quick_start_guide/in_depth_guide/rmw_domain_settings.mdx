@@ -1,0 +1,61 @@
+import SectionCard from '@site/src/components/SectionCard';
+
+# RMW & ROS Domain ID
+
+OMY uses `ROS_DOMAIN_ID=30`. The `open_manipulator` container already sets it in its `~/.bashrc`, so you do not need to set it.
+
+<SectionCard>
+
+## Change ROS_DOMAIN_ID
+
+Click the `.bashrc` button.
+Set `ROS_DOMAIN_ID` to the same value on every container that must communicate over ROS 2 (for example `export ROS_DOMAIN_ID=30`).
+
+![Editing container .bashrc](/img/systems/omy/quick_start_guide/operation_guide/cyclo_manager/modifying_bashrc_cyclo_manager.png)
+
+If you change the `ROS_DOMAIN_ID` for [Cyclo Manager](/docs/software/cyclo/manager/dashboard#container-management), you must **restart** the Cyclo Manager container.
+Cyclo Manager is already running, so the new value takes effect only after a restart.
+
+:::info
+Environment variables in the container are managed in the `.bashrc` file.
+:::
+
+</SectionCard>
+
+<SectionCard>
+
+## Using rmw_fastrtps_cpp
+
+OMY uses Zenoh RMW by default. If you want to use Fast DDS instead, update `RMW_IMPLEMENTATION` in `~/.bashrc` inside every container that runs ROS 2 nodes.(open_manipulator, cyclo intelligence, cyclo manager, etc.)
+
+Connect the ssh to the robot and enter the container.
+
+```bash
+ssh robotis@omy-snpr44b0000.local
+```
+
+Then, on the robot:
+
+```bash
+./data/docker/open_manipulator/docker/container.sh enter
+```
+
+Open the `~/.bashrc` file with nano.
+```bash
+nano ~/.bashrc
+```
+
+Find the line that says `export RMW_IMPLEMENTATION=rmw_zenoh_cpp` and change it to `export RMW_IMPLEMENTATION=rmw_fastrtps_cpp`.
+
+Save and exit the file.(ctrl + x, y, enter)
+
+Restart the container from the **host terminal**:
+
+```bash
+exit
+docker restart open_manipulator
+```
+
+If you use cyclo intelligence, you also need to update `RMW_IMPLEMENTATION` in `~/.bashrc` inside the cyclo intelligence container.
+
+</SectionCard>

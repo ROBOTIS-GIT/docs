@@ -1,3 +1,9 @@
+---
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
 # Multi-turn error — clearing procedure (OMY)
 
 If you see logs like the following while running bringup, a multi-turn error has occurred.
@@ -15,6 +21,8 @@ If you see logs like the following while running bringup, a multi-turn error has
 Use **one** of the methods below, depending on whether you use **noVNC on the robot** or a **PC connected to the debug USB port**.
 
 ---
+
+<SectionCard>
 
 ## Method 1: noVNC and Dynamixel Wizard 2.0
 
@@ -133,7 +141,11 @@ Align the robot to the home position using the **home-position slits** as shown.
 
 Run bringup again and confirm the multi-turn error no longer appears.
 
+</SectionCard>
+
 ---
+
+<SectionCard>
 
 ## Method 2: Debug USB port and Dynamixel Wizard 2.0
 
@@ -226,3 +238,5 @@ Align the robot using the **home-position slits**.
 ### 9. Verify with bringup
 
 Run bringup again and confirm the error no longer appears.
+
+</SectionCard>

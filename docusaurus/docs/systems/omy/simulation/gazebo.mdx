@@ -1,18 +1,28 @@
+import SectionCard from '@site/src/components/SectionCard';
+
 # Getting Started with Gazebo
 
 :::info
 It is recommended to run this on a PC other than the OMY device.
 :::
 
+<SectionCard>
+
 ## Overview
 You can launch Gazebo and RViz individually, or launch RViz together with the physical hardware.
 
-## 1. Prepare the Open Manipulator Docker Container
+</SectionCard>
 
-Refer to the `Setup Guide` to configure the Open Manipulator Docker Container environment.
+<SectionCard>
+
+## Launch Gazebo
+
+### 1. Prepare the Open Manipulator Docker Container
+
+Refer to [Software Setup](/docs/systems/omy/quick_start_guide/setup_software#5-prepare-the-user-pc) to configure the Open Manipulator Docker Container environment.
 
 
-## 2. Enable GUI Access
+### 2. Enable GUI Access
 
 Open a new terminal and run the following command:
 
@@ -21,19 +31,17 @@ xhost +
 ```
 
 
-## 3. Access the Running Container
+### 3. Access the Running Container
 
 ```bash
 ./docker/container.sh enter
 ```
 
 :::info
-At least one **Zenoh daemon** must be running in the communication network. If no Zenoh daemon is running, ROS 2 nodes cannot discover or communicate with each other.
-
-For the recommended setup, run `zenohd` in a terminal inside the **OpenMANIPULATOR Docker container**.
+ROS 2 programs talk to each other through a [Zenoh daemon](/docs/systems/omy/specifications/software#middleware). Open another terminal, enter the same container, and run `zenohd`. Leave that terminal open.
 :::
 
-## 4. Launch Gazebo
+### 4. Launch Gazebo
 
 Launch the simulation environment using:
 
@@ -42,10 +50,20 @@ ros2 launch open_manipulator_bringup omy_f3m_gazebo.launch.py
 ```
 
 
-## 5. Run MoveIt and GUI in Simulation
+### 5. Run MoveIt and GUI in Simulation
 
-Refer to the **Operation** page to control the robot within the Gazebo environment.
+Refer to [MoveIt 2](/docs/systems/omy/quick_start_guide/operation_guide/robot_control) to control the robot within the Gazebo environment. [Keyboard Teleop](/docs/systems/omy/quick_start_guide/operation_guide/robot_control#keyboard-teleop) also works with Gazebo.
 
+If you are using Gazebo, you should add the argument `use_sim:=true`:
+
+```bash
+ros2 launch open_manipulator_moveit_config omy_f3m_moveit.launch.py use_sim:=true
+# Launch MoveIt in simulation mode
+```
+
+</SectionCard>
+
+<SectionCard>
 
 ## Simulation Views
 
@@ -57,3 +75,5 @@ Refer to the **Operation** page to control the robot within the Gazebo environme
 ### OMY_3M
 
 ![OMY 3M Simulation](/img/systems/omy/simulation/gazebo/omy_3m_gazebo.png)
+
+</SectionCard>

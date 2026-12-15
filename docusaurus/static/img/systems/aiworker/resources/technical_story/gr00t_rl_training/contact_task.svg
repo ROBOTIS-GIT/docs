@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="510" viewBox="0 90 1160 510" role="img" aria-labelledby="title desc"><title id="title">The bimanual task: establish pose, then maintain engagement</title><desc id="desc">A workpiece grasp and a tool grasp jointly determine the driver-to-screw relationship.</desc>
+<defs><marker id="a-ink" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#193345"/></marker><marker id="a-muted" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#5c7180"/></marker><marker id="a-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d7e2e8"/></marker><marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#126c9c"/></marker><marker id="a-bluebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#edf6fc"/></marker><marker id="a-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#477d32"/></marker><marker id="a-greenbg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#eff7e9"/></marker><marker id="a-orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ae641f"/></marker><marker id="a-orangebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#fff4e8"/></marker><marker id="a-gray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#788895"/></marker><marker id="a-graybg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#f3f6f8"/></marker><marker id="a-white" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="1160" height="600" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="36" y="113" width="529" height="63" rx="10" fill="#eff7e9" stroke="none" stroke-width="1.5"/>
+<text x="57" y="152" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#477d32" text-anchor="start">Workpiece arm: hold the motor pose</text>
+<rect x="589" y="113" width="535" height="63" rx="10" fill="#edf6fc" stroke="none" stroke-width="1.5"/>
+<text x="610" y="152" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#126c9c" text-anchor="start">Tool arm: grasp and position the drill</text>
+<rect x="36" y="207" width="199" height="71" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="63" cy="242" r="16" fill="#193345" stroke="none"/>
+<text x="63" y="248" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="89" y="250" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">Pick motor</text>
+<polyline points="235,242 256,242" fill="none" stroke="#5c7180" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<rect x="256" y="207" width="199" height="71" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="283" cy="242" r="16" fill="#193345" stroke="none"/>
+<text x="283" y="248" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="309" y="250" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">Grasp drill</text>
+<polyline points="455,242 476,242" fill="none" stroke="#5c7180" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<rect x="476" y="207" width="199" height="71" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="503" cy="242" r="16" fill="#193345" stroke="none"/>
+<text x="503" y="248" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="529" y="250" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">Align</text>
+<polyline points="675,242 696,242" fill="none" stroke="#5c7180" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<rect x="696" y="207" width="199" height="71" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="723" cy="242" r="16" fill="#193345" stroke="none"/>
+<text x="723" y="248" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="749" y="250" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">Fasten</text>
+<polyline points="895,242 916,242" fill="none" stroke="#5c7180" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-muted)"/>
+<rect x="916" y="207" width="199" height="71" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<circle cx="943" cy="242" r="16" fill="#193345" stroke="none"/>
+<text x="943" y="248" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="969" y="250" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">Withdraw</text>
+<rect x="36" y="311" width="535" height="190" rx="12" fill="#ffffff" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="59" y="344" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#ae641f" text-anchor="start">Approach / alignment</text>
+<rect x="214" y="446" width="178" height="28" rx="5" fill="#f3f6f8" stroke="#788895" stroke-width="1.5"/>
+<circle cx="303" cy="442" r="19" fill="#ffffff" stroke="#788895"/>
+<polyline points="303,373 303,471" fill="none" stroke="#788895" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="323" y="371" width="20" height="53" rx="4" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<polyline points="333,424 333,438" fill="none" stroke="#126c9c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="341,402 306,402" fill="none" stroke="#ae641f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#a-orange)"/>
+<text x="60" y="392" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Driver</text>
+<text x="60" y="414" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">axis</text>
+<text x="391" y="468" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Workpiece</text>
+<rect x="589" y="311" width="535" height="190" rx="12" fill="#ffffff" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="612" y="344" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#477d32" text-anchor="start">Engaged / steady relative pose</text>
+<rect x="767" y="446" width="178" height="28" rx="5" fill="#f3f6f8" stroke="#788895" stroke-width="1.5"/>
+<circle cx="856" cy="442" r="19" fill="#ffffff" stroke="#788895"/>
+<polyline points="856,373 856,471" fill="none" stroke="#788895" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="846" y="371" width="20" height="53" rx="4" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<polyline points="856,424 856,438" fill="none" stroke="#126c9c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="856" cy="442" r="25" fill="none" stroke="#477d32"/>
+<text x="613" y="392" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Driver</text>
+<text x="613" y="414" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">axis</text>
+<text x="944" y="468" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Workpiece</text>
+<rect x="36" y="535" width="1088" height="42" rx="8" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="562" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Conceptual contact geometry. The illustrated axes do not represent measured force, torque, or a calibrated fixture.</text>
+</svg>

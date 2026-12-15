@@ -1,4 +1,181 @@
-# FAQ
+---
+title: Frequently Asked Questions
+description: Questions that OMY users often asked on the ROBOTIS Discord server, with the answers of ROBOTIS.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+import {TutorialMedia} from '@site/src/components/Tutorial';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# Frequently Asked Questions
+
+Questions that OMY users often asked on the ROBOTIS Discord server, with the answers of ROBOTIS. If your question is not here, ask on [Discord](https://discord.gg/robotis).
+
 You can find frequently asked questions about the OMY in the FAQ section of the Discord server.
 
 - **Discord Server**: [https://discord.gg/robotis](https://discord.gg/robotis)
+
+<SectionCard>
+
+## What Happens When I Press the Emergency Stop Switch? \{#emergency-stop}
+
+The follower stops at once and stays where it is.
+
+<TutorialMedia
+  label="The emergency stop switch, a red button in a yellow guard. It is pressed down and stays down. Then it is turned the way the arrows show, and it comes up again."
+  src="/img/systems/omy/quick_start_guide/emergency_stop_press_release.webm"
+  poster="/img/systems/omy/quick_start_guide/emergency_stop_press_release.webp"
+  shape="free"
+  width={640}
+  height={554}
+/>
+
+The bringup cannot reach the motors, so it stops controlling the follower. Its log shows lines like these for about a second: in its terminal, or under the log icon of the **Robot** box if you started it from Cyclo Manager. Your numbers are different.
+
+```text
+FastSyncRead Rx Fail [Dxl Size : 6] [Error code : -3001]
+[ERROR] [1796112208.172291901] [dynamixel_hardware_interface]: Communication Fail --> SYNC_READ_FAIL
+[ERROR] [1796112208.172459492] [dynamixel_hardware_interface]: Dynamixel Read Fail (Duration: 2.48978ms/500ms)
+[ERROR] [1796112209.172687304] [controller_manager]: Deactivating following controllers as their hardware components read cycle resulted in an error: [ arm_controller joint_state_broadcaster ]
+```
+
+To move the follower again, start the bringup again. How you do it depends on how you started it.
+
+### Started in a Terminal
+
+For example, teleoperation or the follower bringup for a model.
+
+1. If an AI model was running, first click **Stop** on the Inference page of Cyclo Intelligence. A model that still runs moves the follower as soon as the bringup starts again. If **Stop** says `current-pose hold failed`, go on, and click **Stop** once more after step 5
+2. Press **Ctrl + C** in the terminal of the bringup
+3. Release the switch: turn the red button the way the arrows show, until it comes up
+4. If you use the leader, rest its handle on its holder
+5. Make sure that nothing is near the arm. Then run the same command again in the same terminal. The follower can move as soon as it starts
+
+### Started from Cyclo Manager
+
+1. Click **■** in the **Robot** box. The light turns red
+2. Release the switch
+3. Make sure that nothing is near the arm. Then click **▶** in the **Robot** box, as in [Bringup › 5. Bring Up OMY](/docs/systems/omy/quick_start_guide/bringup#5-bring-up-omy). The follower moves to its initial position
+
+### While Unpacking
+
+Do not run the unpack command again. It may run only in the packed posture, and the arm stopped on its way out of it.
+
+1. Press **Ctrl + C** in the terminal of the unpack command
+2. Release the switch
+3. Bring the arm back to the packed posture as in [Manual Packing Procedure for OMY](/docs/systems/omy/support/manual_packing_procedure), or ask [ROBOTIS](/docs/systems/omy/support/contact_us). Then unpack again
+
+In every case, Cyclo Intelligence and the camera node can keep running. If the bringup then says `There is no status packet!`, see [Motors Are Not Found](/docs/systems/omy/support/troubleshooting/motors/motor_not_found).
+
+</SectionCard>
+
+<SectionCard>
+
+## Does OMY Have a Force/Torque Sensor? \{#force-torque-sensor}
+
+No. OMY has no built-in force/torque sensor.
+
+Estimating external force from the current of the joint motors is possible in theory, but hard in practice: gravity, inertia, friction, and the reducers all change the current as the pose of the arm changes. To measure external force or to control force, add a separate force/torque sensor. Choose a small, light sensor because of the payload of OMY, and one with a ROS 2 driver.
+
+</SectionCard>
+
+<SectionCard>
+
+## Can I Use a Different Gripper, Such as a Suction Gripper? \{#other-gripper}
+
+ROBOTIS does not sell a suction end effector. To use your own tool, you need to change the source files and the YAML files. ROBOTIS cannot give official support for your own changes.
+
+</SectionCard>
+
+<SectionCard>
+
+## Can the Wrist Camera Run at USB 3.0? \{#camera-usb}
+
+No. The cable from the base to the camera supports up to USB 2.1, so the **CAMERA ONLY** port runs at USB 2.1. The message that the camera is connected with USB 2.1 (`Reduced performance is expected`) is normal.
+
+Connect the camera to the user PC through the included USB hub. See [The Camera Is Not Found or Shows No Image](/docs/systems/omy/support/troubleshooting/camera/camera_no_image).
+
+</SectionCard>
+
+<SectionCard>
+
+## How Do I Connect OMY and My PC? \{#network}
+
+ROBOTIS recommends connecting OMY and the PC to the same router. To connect them directly with one LAN cable, follow the **Direct LAN Cable** tab of [Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software?omy-network=direct#1-connect-to-the-network): the PC then gives OMY an address. If they still do not connect, see [I Cannot Connect to the Robot PC](/docs/systems/omy/support/troubleshooting/connection/robot_pc_connection).
+
+</SectionCard>
+
+<SectionCard>
+
+## How Do I Add More Cameras for Recording? \{#more-cameras}
+
+OMY comes with one camera, on the wrist. To record from one more camera, start it, then add its topic to the robot settings of Cyclo Intelligence.
+
+**1. Start the camera.** On your PC, open a new terminal and enter the open_manipulator container. Put the address of your OMY, from [Setup › 3. Find the Robot's Address](/docs/systems/omy/imitation_learning/setup#3-find-the-robots-address), in place of `192.168.0.42`.
+
+```bash
+cd ~/open_manipulator
+./docker/container.sh enter
+```
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+```
+
+Use the commands below only for a camera you added, since a config entry names a topic to record but does not start the camera:
+
+```bash
+# check which device the camera is on
+v4l2-ctl --list-devices
+
+# USB camera
+ros2 run usb_cam usb_cam_node_exe --ros-args \
+  --remap __node:=camera2 \
+  -p video_device:=/dev/video6 \
+  -r image_raw:=camera2/image_raw \
+  -r image_raw/compressed:=camera2/image_raw/compressed \
+  -r camera_info:=camera2/camera_info
+
+# RealSense camera
+ros2 launch realsense2_camera rs_launch.py camera_name:=camera2
+```
+
+Device paths are assigned by the host, so they change between machines and after a replug. One camera often exposes several `/dev/videoN` nodes; the streaming one is usually the lowest-numbered capture node.
+
+**2. Add its topic to the robot settings.** On your PC, outside the containers, open the settings of OMY:
+
+```bash
+nano ~/cyclo_intelligence/shared/shared/robot_configs/omy_f3m_config.yaml
+```
+
+Under `images`, add the new camera below `cam_wrist`, with the same indentation. This example is the USB camera above:
+
+```yaml
+        images:
+          cam_wrist:
+            topic: /camera/cam_wrist/color/image_rect_raw/compressed
+            msg_type: sensor_msgs/msg/CompressedImage
+          camera2:
+            topic: /camera2/image_raw/compressed
+            msg_type: sensor_msgs/msg/CompressedImage
+```
+
+For the RealSense camera, use its topic that ends with `/compressed`. To see it, run `ros2 topic list | grep camera2` in a terminal where you pasted the `export` line.
+
+Save with **Ctrl + O** and **Enter**, and close with **Ctrl + X**. Cyclo Intelligence reads these settings only when it starts: press **Ctrl + C** where `cyclo_intelligence` runs, and run it again. Then check the new camera in **Camera Views** on the Record page. For more about these settings, see **Change Collected Data** in [Cyclo Intelligence › Data Recording](/docs/software/cyclo/intelligence/data_recording#home-page).
+
+The user PC and the robot must be on the same network, so that Cyclo Intelligence receives the topics of the robot.
+
+</SectionCard>
+
+<SectionCard>
+
+## How Do I Request a Repair? \{#repair}
+
+To request repair and service, go to [ROBOTIS A/S Request](https://www.robotis.com/shop/rma.php).
+
+To ship the robot, fold it into the packed position. If OMY still works, use the pack command in [Bringup Guide › Packing](/docs/systems/omy/quick_start_guide/bringup#packing). If it does not, follow the [Manual Packing Procedure for OMY](/docs/systems/omy/support/manual_packing_procedure).
+
+</SectionCard>

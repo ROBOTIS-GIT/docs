@@ -1,3 +1,5 @@
+import SectionCard from '@site/src/components/SectionCard';
+
 # OS Update
 
 OMY uses [Mender](https://mender.io/) for over-the-air (OTA) OS updates. This page describes how to update the OS image with the `mender-update` command.
@@ -5,6 +7,8 @@ OMY uses [Mender](https://mender.io/) for over-the-air (OTA) OS updates. This pa
 :::warning
 Updating the OS erases all data except the `/data` partition. Any files outside `/data` (including on-board configuration and user data) will be lost. Back up anything important before you begin.
 :::
+
+<SectionCard>
 
 ## Prerequisites
 
@@ -14,13 +18,17 @@ Updating the OS erases all data except the `/data` partition. Any files outside 
 ping -c 3 robotis.com
 ```
 
-- Access to the OMY terminal over SSH. See [SSH connection](/docs/systems/omy/quick_start_guide/setup_guide#ssh-connection) for details.
+- Access to the OMY terminal over SSH. See [SSH connection](/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc) for details.
+
+</SectionCard>
+
+<SectionCard>
 
 ## Update procedure
 
 ### 1. Connect to OMY
 
-Connect to OMY over SSH. Replace `SNPR44B9999` with your robot's serial number. See [SSH connection](/docs/systems/omy/quick_start_guide/setup_guide#ssh-connection) for details.
+Connect to OMY over SSH. Replace `SNPR44B9999` with your robot's serial number. See [SSH connection](/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc) for details.
 
 ```bash
 ssh root@omy-SNPR44B9999.local
@@ -78,6 +86,12 @@ If you do not commit the update, Mender automatically rolls back to the previous
 
 ![verify os version](/img/systems/omy/support/os_update_2.png)
 
+</SectionCard>
+
+<SectionCard>
+
 ## Troubleshooting
 
 If OMY does not boot after the update, Mender rolls back to the previous image on the next reboot. If the problem persists or you run into any other issues, reach out on our [Discord server](https://discord.gg/robotis).
+
+</SectionCard>

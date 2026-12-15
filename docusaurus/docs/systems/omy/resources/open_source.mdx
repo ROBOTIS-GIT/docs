@@ -1,4 +1,5 @@
 import GitHubRepositoryLink from '@site/src/components/GitHubRepositoryLink';
+import SectionCard from '@site/src/components/SectionCard';
 
 # Open Source
 
@@ -7,20 +8,26 @@ The OMY open-source stack combines ROS 2 packages for the manipulator with an en
 :::tip[Where should I start?]
 
 - To set up and operate OMY, start with [`open_manipulator`](https://github.com/ROBOTIS-GIT/open_manipulator).
-- To record demonstrations, prepare datasets, train policies, and run inference, start with the [Imitation Learning Overview](/docs/systems/omy/imitation_learning/overview) and continue with [Cyclo Intelligence](/docs/systems/omy/imitation_learning).
+- To record demonstrations, prepare datasets, train policies, and run inference, start with the [Imitation Learning Setup](/docs/systems/omy/imitation_learning/setup).
 - For constraint-aware Cartesian and joint-space motion on the real robot, use [Cyclo Control](/docs/systems/omy/advanced_features/cyclo_control).
 - For Isaac Lab simulation and robot assets, see [`cyclo_lab`](https://github.com/ROBOTIS-GIT/cyclo_lab).
 
 :::
 
+<SectionCard>
+
 ## OMY Repositories
 
 | Category | Repository | What it provides | Guide |
 |:---------|:-----------|:-----------------|:------|
-| <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Robot platform</span><span className="badge badge--secondary repository-category-badge">ROS 2</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/open_manipulator">ROBOTIS-GIT/open_manipulator</GitHubRepositoryLink> | Robot descriptions, bringup, controllers, MoveIt configuration, teleoperation, and hardware integration for OMY | [Software Overview](/docs/systems/omy/specifications/software) |
-| <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Imitation learning</span><span className="badge badge--secondary repository-category-badge">Data workflow</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/cyclo_intelligence">ROBOTIS-GIT/cyclo_intelligence</GitHubRepositoryLink> | Demonstration recording, dataset preparation, training guidance, policy backend control, and robot inference from a web UI | [Cyclo Intelligence](/docs/systems/omy/imitation_learning) |
+| <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Robot platform</span><span className="badge badge--secondary repository-category-badge">ROS 2</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/open_manipulator">ROBOTIS-GIT/open_manipulator</GitHubRepositoryLink> | Robot descriptions, bringup, controllers, MoveIt configuration, teleoperation, and hardware integration for OMY | [Software Architecture](/docs/systems/omy/specifications/software) |
+| <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Imitation learning</span><span className="badge badge--secondary repository-category-badge">Data workflow</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/cyclo_intelligence">ROBOTIS-GIT/cyclo_intelligence</GitHubRepositoryLink> | Demonstration recording, dataset preparation, training guidance, policy backend control, and robot inference from a web UI | [Imitation Learning](/docs/systems/omy/imitation_learning/setup) |
 | <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Motion control</span><span className="badge badge--secondary repository-category-badge">QP controller</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/cyclo_control">ROBOTIS-GIT/cyclo_control</GitHubRepositoryLink> | MoveL and MoveJ controllers with interpolation, constraint handling, and self-collision avoidance for real-robot motion | [Cyclo Control](/docs/systems/omy/advanced_features/cyclo_control) |
 | <span className="repository-category-list"><span className="badge badge--secondary repository-category-badge">Simulation</span><span className="badge badge--secondary repository-category-badge">Isaac Lab</span></span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/cyclo_lab">ROBOTIS-GIT/cyclo_lab</GitHubRepositoryLink> | Isaac Lab-based simulation environments, tasks, and USD robot assets for OMY | [Simulation Overview](/docs/systems/omy/simulation) |
+
+</SectionCard>
+
+<SectionCard>
 
 ## Simulation Models
 
@@ -34,14 +41,22 @@ These robot-description and simulation models support visualization, testing, an
 
 See the [Simulation Overview](/docs/systems/omy/simulation) for format descriptions and setup guidance.
 
+</SectionCard>
+
+<SectionCard>
+
 ## Additional Resources
 
 | Resource | Available files | Guide |
 |:---------|:----------------|:------|
 | **OMY-F3M drawings** | [PDF](https://www.robotis.com/service/download.php?no=2217) · [DWG](https://www.robotis.com/service/download.php?no=2216) · [STEP](https://www.robotis.com/service/download.php?no=2218) | [Hardware Specifications](/docs/systems/omy/specifications/hardware) |
 | **OMY-L100 drawings** | [PDF](https://www.robotis.com/service/download.php?no=2220) · [DWG](https://www.robotis.com/service/download.php?no=2219) · [STEP](https://www.robotis.com/service/download.php?no=2221) | [Hardware Specifications](/docs/systems/omy/specifications/hardware) |
-| **Docker image** | [robotis/open-manipulator](https://hub.docker.com/r/robotis/open-manipulator) | [Setup Guide](/docs/systems/omy/quick_start_guide/setup_guide) |
+| **Docker image** | [robotis/open-manipulator](https://hub.docker.com/r/robotis/open-manipulator) | [Software Setup](/docs/systems/omy/quick_start_guide/setup_software#3-start-the-robot-container) |
 | **Tutorial videos** | [ROBOTIS Open Source Team](https://www.youtube.com/@ROBOTISOpenSourceTeam) | [Video Gallery](/docs/systems/omy/video_gallery) |
+
+</SectionCard>
+
+<SectionCard>
 
 ## Open Source Licenses
 
@@ -59,3 +74,5 @@ Always check the `LICENSE`, notices, and third-party license files in each repos
 See the [ROBOTIS Open Source catalog](/docs/common/opensource) for CYCLO, shared software, models, datasets, and resources for other ROBOTIS products.
 
 :::
+
+</SectionCard>

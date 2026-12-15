@@ -1,10 +1,18 @@
-# OMY
+import SectionCard from '@site/src/components/SectionCard';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Hardware Specification
 
 The OMY hardware platform is a teleoperation system specifically designed for `imitation learning applications`. It consists of two main components: the OMY-F3M follower robot arm and the OMY-L100 leader device. The follower robot features a `6-DOF` robot arm with high-precision DYNAMIXEL-Y actuators, capable of handling payloads up to `3kg` with sub-millimeter repeatability. The leader device provides intuitive 6-DOF control through a lightweight, ergonomic design that translates human hand movements into precise robot commands. This leader-follower system enables human operators to demonstrate complex manipulation tasks that can be learned and replicated by AI systems, with real-time communication via Ethernet and high-resolution joint control for accurate data collection.
 
 ![omy_f3m](/img/systems/omy/specifications/hardware/omy_product.png)
 
-## Included Common Items
+<SectionCard>
+
+## Product Models
+
+### Included Common Items
 
 | Item | Qty |
 |:-----|:---:|
@@ -16,7 +24,12 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 | SMPS for OMY-L100 | 1 |
 | E stop | 1 |
 
-## [Follower] Hardware Overview
+</SectionCard>
+
+<SectionCard>
+
+## Follower Specification
+
 ![](/img/systems/omy/specifications/hardware/omy_f3m.png)
 
 | Item | OMY-F3M |
@@ -28,7 +41,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 | Operating Voltage | 24 [VDC] |
 | Joint Resolution | -π(rad) ~ π(rad), -262,144 ~ 262,144[pulse/rev] |
 | Joint Range | Joint 1, 2 : ±360°<br />Joint 3 : ±150°<br />Joint 4, 5, 6 : ±360° |
-| DYNAMIXEL-Y Specification | Joint 1,2 : YM080-230-A099-RH<br />Joint 3,4,5,6 : YM070-210-A099-RH |
+| Actuator | DYNAMIXEL-Y<br />Joint 1,2 : YM080-230-A099-RH<br />Joint 3,4,5,6 : YM070-210-A099-RH |
 | Repeatability | ±0.05 [mm] |
 | Brake Force | 200% of the continuous torque for each joint |
 | TCP Speed | < 900 [mm/s] |
@@ -38,28 +51,85 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 | Robot Hand | RH-P12-RN |
 | Camera | Intel RealSense D405 |
 
-## [Follower] Layout
+For the control tables of the Base Unit and End Unit, see [Control Table](/docs/systems/omy/specifications/control_table).
+
+### Base Unit
+
+#### Back Panel
+
+![](/img/systems/omy/specifications/hardware/omy_follower_base_unit.png)
+
+#### Pin Assignment
+
+![](/img/systems/omy/specifications/hardware/omy_follower_base_panel.png)
+
+### End Unit
+
+![](/img/systems/omy/specifications/hardware/omy_follower_end_unit.png)
+
+#### End Tool Support Specifications
+
+| Item | Specification |
+|:---:|:---:|
+| Power Output | 24V / 1A |
+| Interface | RS485, Max 4 Mbps |
+| Protocol | Dynamixel Protocol 2.0, Modbus-RTU(Only 30001 ~ 39999, 40001 ~ 49999) |
+| Connector | M8 8pin |
+
+#### Pin Assignment
+
+![](/img/systems/omy/specifications/hardware/omy_follower_end_panel.png)
+
+</SectionCard>
+
+<SectionCard>
+
+## Leader Specification
+
+![](/img/systems/omy/specifications/hardware/omy_l100.png)
+
+| Item | OMY-L100 |
+|:---:|:---:|
+| DOF | 6 |
+| Reach | 560 [mm] |
+| Weight | 1.46 [kg] |
+| Operating Voltage | 12 [VDC] |
+| Joint Resolution | -π(rad) ~ π(rad), -2,048 ~ 2,048 [pulse/rev] |
+| Joint Range | Joint 1 : ±180°<br />Joint 2 : -70° ~ +100°<br />Joint 3, 4, 5, 6 : ±180°<br />Joint 7 : -90° ~ +60° |
+| Actuator | DYNAMIXEL-X<br />Joint 1, 2, 3 : XH540-W150<br />Joint 4,5,6 : XC330-T288<br />Joint 7 : XC330-T181 |
+| Host Interface | U2D2 (USB 2.0) |
+| Internal Communications | TTL Multidrop Bus |
+| Communication Baudrate | 4 [Mbps] |
+
+</SectionCard>
+
+<SectionCard>
+
+## Mechanical Specifications
+
+### Layout
+
+<Tabs groupId="omy-arm">
+<TabItem value="omy-f3m" label="OMY-F3M (Follower)" default>
+
 ![](/img/systems/omy/specifications/hardware/omy_follower_layout.png)
 
-### **Drawing Files**
-  
-| File Type | Download Link |
-|-----------|---------------|
-| PDF | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2217) |
-| DWG | [💾 Download DWG](https://www.robotis.com/service/download.php?no=2216) |
-| STEP | [📦 Download STEP](https://www.robotis.com/service/download.php?no=2218) |
+</TabItem>
+<TabItem value="omy-l100" label="OMY-L100 (Leader)">
 
-## [Follower] Workspace
+![](/img/systems/omy/specifications/hardware/omy_leader_layout.png)
+
+</TabItem>
+</Tabs>
+
+### Workspace
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_workspace.png)
 
-### **Drawing File**
-  
-| File Type | Download Link |
-|-----------|---------------|
-| PDF | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2222) |
+### Inertia
 
-## [Follower] Inertia
+<Tabs groupId="omy-arm">
+<TabItem value="omy-f3m" label="OMY-F3M (Follower)" default>
 
 | Joint | Mass [g] | COG X [mm] | COG Y [mm] | COG Z [mm] | Ixx @ COG [g·mm²] | Iyy @ COG [g·mm²] | Izz @ COG [g·mm²] |
 |:-----:|---------:|-----------:|-----------:|-----------:|------------------:|------------------:|------------------:|
@@ -73,7 +143,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 <details>
 <summary>Raw inertia data (full)</summary>
 
-### Joint 1
+#### Joint 1
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint1.png)
 
@@ -94,7 +164,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz :  5.1792838e+03  2.7276724e+06  1.7934953e+05
   - Izx Izy Izz :  3.3357961e+03  1.7934953e+05  2.2826576e+06
 
-### Joint 2
+#### Joint 2
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint2.png)
 
@@ -115,7 +185,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz :  2.3958819e+03  5.0353401e+07 -4.3825716e+05
   - Izx Izy Izz :  5.7893960e+04 -4.3825716e+05  4.5014360e+06
 
-### Joint 3
+#### Joint 3
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint3.png)
 
@@ -136,7 +206,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -9.4142428e+02  2.1920087e+07  1.9179387e+05
   - Izx Izy Izz : -1.8551757e+04  1.9179387e+05  2.7761559e+06
 
-### Joint 4
+#### Joint 4
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint4.png)
 
@@ -157,7 +227,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -4.5863379e+03  1.5652147e+06  1.5339913e+05
   - Izx Izy Izz : -1.7759142e+03  1.5339913e+05  1.2159839e+06
 
-### Joint 5
+#### Joint 5
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint5.png)
 
@@ -178,7 +248,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -1.7759143e+03  1.2159839e+06  1.5339913e+05
   - Izx Izy Izz : -4.5863376e+03  1.5339913e+05  1.5652147e+06
 
-### Joint 6
+#### Joint 6
 
 ![](/img/systems/omy/specifications/hardware/omy_follower_joint6.png)
 
@@ -201,64 +271,8 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 
 </details>
 
-## [Follower] Base Unit
-
-### Back Panel
-
-![](/img/systems/omy/specifications/hardware/omy_follower_base_unit.png)
-
-### Pin Assignment
-
-![](/img/systems/omy/specifications/hardware/omy_follower_base_panel.png)
-
-## [Follower] End Unit
-
-![](/img/systems/omy/specifications/hardware/omy_follower_end_unit.png)
-
-### End Tool Support Specifications
-
-| Item | Specification |
-|:---:|:---:|
-| Power Output | 24V / 1A |
-| Interface | RS485, Max 4 Mbps |
-| Protocol | Dynamixel Protocol 2.0, Modbus-RTU(Only 30001 ~ 39999, 40001 ~ 49999) |
-| Connector | M8 8pin |
-
-### Pin Assignment
-
-![](/img/systems/omy/specifications/hardware/omy_follower_end_panel.png)
-
-## [Leader] Hardware Overview
-
-![](/img/systems/omy/specifications/hardware/omy_l100.png)
-
-| Item | OMY-L100 |
-|:---:|:---:|
-| DOF | 6 |
-| Reach | 560 [mm] |
-| Weight | 1.46 [kg] |
-| Operating Voltage | 12 [VDC] |
-| Joint Resolution | -π(rad) ~ π(rad), -2,048 ~ 2,048 [pulse/rev] |
-| Joint Range | Joint 1 : ±180°<br />Joint 2 : -70° ~ +100°<br />Joint 3, 4, 5, 6 : ±180°<br />Joint 7 : -90° ~ +60° |
-| DYNAMIXEL-Y Specification | Joint 1, 2, 3 : XH540-W150<br />Joint 4,5,6 : XC330-T288<br />Joint 7 : XC330-T181 |
-| Host Interface | U2D2 (USB 2.0) |
-| Internal Communications | TTL Multidrop Bus |
-| Communication Baudrate | 4 [Mbps] |
-
-## [Leader] Layout
-
-![](/img/systems/omy/specifications/hardware/omy_leader_layout.png)
-
-### **Drawing Files**
-  
-| File Type | Download Link |
-|-----------|---------------|
-| PDF | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2220) |
-| DWG | [💾 Download DWG](https://www.robotis.com/service/download.php?no=2219) |
-| STEP | [📦 Download STEP](https://www.robotis.com/service/download.php?no=2221) |
-
-
-## [Leader] Inertia
+</TabItem>
+<TabItem value="omy-l100" label="OMY-L100 (Leader)">
 
 | Joint | Mass [g] | COG X [mm] | COG Y [mm] | COG Z [mm] | Ixx @ COG [g·mm²] | Iyy @ COG [g·mm²] | Izz @ COG [g·mm²] |
 |:-----:|---------:|-----------:|-----------:|-----------:|------------------:|------------------:|------------------:|
@@ -274,7 +288,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
 <details>
 <summary>Raw inertia data (full)</summary>
 
-### Joint 1
+#### Joint 1
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint1.png)
 
@@ -295,7 +309,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -2.3381798e+02  9.4342296e+04  3.3483623e+02
   - Izx Izy Izz :  3.4164910e+02  3.3483623e+02  8.3389570e+04
 
-### Joint 2
+#### Joint 2
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint2.png)
 
@@ -316,7 +330,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -7.3954672e+01  6.3363675e+06  8.8108892e+01
   - Izx Izy Izz : -1.9593893e+01  8.8108892e+01  1.4701194e+05
 
-### Joint 3
+#### Joint 3
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint3.png)
 
@@ -337,7 +351,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz :  2.2744961e+01  6.4271022e+05 -1.0224619e+04
   - Izx Izy Izz :  9.8252974e+02 -1.0224619e+04  1.2915160e+04
 
-### Joint 4
+#### Joint 4
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint4.png)
 
@@ -358,7 +372,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz : -2.9200298e+00  2.2567035e+03  1.4882894e+02
   - Izx Izy Izz :  1.3438679e+00  1.4882894e+02  4.4783555e+03
 
-### Joint 5
+#### Joint 5
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint5.png)
 
@@ -379,7 +393,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz :  1.3438679e+00  4.4783555e+03  1.4882894e+02
   - Izx Izy Izz : -2.9200298e+00  1.4882894e+02  2.2567035e+03
 
-### Joint 6
+#### Joint 6
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint6.png)
 
@@ -400,7 +414,7 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Iyx Iyy Iyz :  1.9566971e+04  1.2581152e+05 -1.6911154e+03
   - Izx Izy Izz : -6.4079407e+03 -1.6911154e+03  1.4593436e+05
 
-### Joint 7
+#### Joint 7
 
 ![](/img/systems/omy/specifications/hardware/omy_leader_joint7.png)
 
@@ -422,3 +436,21 @@ The OMY hardware platform is a teleoperation system specifically designed for `i
   - Izx Izy Izz :  9.4024163e+00 -9.9427818e+01  2.3962266e+02
 
 </details>
+
+</TabItem>
+</Tabs>
+
+</SectionCard>
+
+<SectionCard>
+
+## Drawings and Downloads
+
+| Resource | OMY-F3M (Follower) | OMY-L100 (Leader) |
+|:---------|:-------------------|:------------------|
+| Drawing files (PDF) | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2217) | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2220) |
+| Drawing files (DWG) | [💾 Download DWG](https://www.robotis.com/service/download.php?no=2216) | [💾 Download DWG](https://www.robotis.com/service/download.php?no=2219) |
+| Drawing files (STEP) | [📦 Download STEP](https://www.robotis.com/service/download.php?no=2218) | [📦 Download STEP](https://www.robotis.com/service/download.php?no=2221) |
+| Workspace drawing (PDF) | [📄 Download PDF](https://www.robotis.com/service/download.php?no=2222) | – |
+
+</SectionCard>

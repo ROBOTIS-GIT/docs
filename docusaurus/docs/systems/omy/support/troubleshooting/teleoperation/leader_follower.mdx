@@ -1,0 +1,82 @@
+---
+title: The Leader Does Not Work or the Follower Jumps
+description: Start with the leader on its holder, test the leader alone, and check its USB connection and cable.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# The Leader Does Not Work or the Follower Jumps
+
+During [Teleoperation](/docs/systems/omy/quick_start_guide/operation_guide/teleoperation), the follower moves suddenly, a leader joint is stuck, or the leader is not found.
+
+<SectionCard>
+
+## 1. Start with the leader's handle on its holder
+
+Before you start teleoperation, rest the handle of the leader (OMY-L100) on its holder.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Test the leader alone
+
+1. Stop teleoperation, so that the follower does not move with the leader. Press **Ctrl + C** where `omy_ai.launch.py` runs. If the light in the **Robot** box of Cyclo Manager is green, click **■** in that box too.
+2. Connect to OMY and enter the robot container. Replace `SNPR44B9999` with your serial number.
+
+   ```bash
+   ssh root@omy-SNPR44B9999.local
+   ```
+
+   ```bash
+   cd /data/docker/open_manipulator
+   ./docker/container.sh enter
+   ```
+
+3. Start only the leader:
+
+   ```bash
+   ros2 launch open_manipulator_bringup omy_l100_leader_ai.launch.py
+   ```
+
+4. Move the leader by hand. With gravity compensation working, it moves smoothly and does not drop under its own weight.
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. The leader is not found on the robot's USB port
+
+The robot PC may have stopped its USB ports because of over-current protection.
+
+1. Shut down the robot, unplug its power cable, and wait a few minutes. Then start it again.
+2. Before you connect anything, check on the robot PC (over SSH) that no new over-current messages appear:
+
+   ```bash
+   dmesg | grep -i over-current
+   ```
+
+3. Connect the leader directly to another USB port of the robot, not through the hub.
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. A leader joint is stuck
+
+Check the TTL cable under the first joint of the leader. If it is wound more than one turn, it can tangle and hold the joint.
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Request a repair
+
+If the problem continues, request a repair.
+
+To request repair and service, go to [ROBOTIS A/S Request](https://www.robotis.com/shop/rma.php).
+
+</SectionCard>

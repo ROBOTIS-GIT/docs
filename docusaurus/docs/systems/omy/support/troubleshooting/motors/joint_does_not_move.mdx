@@ -1,0 +1,33 @@
+---
+title: A Joint Does Not Move
+description: Listen for the brake when you turn the torque on and off, and request a repair if the joint is silent.
+displayed_sidebar: omySidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/omy/support/troubleshooting)
+
+# A Joint Does Not Move
+
+One joint stays still while the other joints move, for example after the arm hit something. The log may show `Dynamixel Read Fail` or `Dynamixel Write Fail`.
+
+<SectionCard>
+
+## 1. Listen for the brake
+
+Connect DYNAMIXEL Wizard 2.0 as in [Multi-turn error — clearing procedure (OMY)](/docs/systems/omy/support/troubleshooting_guide), with noVNC or with the debug USB port.
+
+Turn **Torque** on and off for each joint. A working joint makes a short click from its brake. If the joint that does not move makes no click, its brake cable may be broken.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Request a repair
+
+To request repair and service, go to [ROBOTIS A/S Request](https://www.robotis.com/shop/rma.php).
+
+To ship the robot, pack it as in [Manual Packing Procedure for OMY](/docs/systems/omy/support/manual_packing_procedure). If one joint does not move, move the other joints so that the arm fits the box as well as possible.
+
+</SectionCard>

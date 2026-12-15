@@ -1,3 +1,5 @@
+import SectionCard from '@site/src/components/SectionCard';
+
 # Cyclo Control
 
 This guide shows how to run the Cyclo Control from [`cyclo_control`](https://github.com/ROBOTIS-GIT/cyclo_control) on OMY.
@@ -12,10 +14,16 @@ Its QP(Quadratic Programming)-based controller is especially useful because it d
 ⚠️ The controller only provides self-collision avoidance, and it is not guaranteed in all situations. Always operate the robot carefully and avoid fast or sudden movements.
 :::
 
+<SectionCard>
+
 ## Supported Controllers
 
 - `controller_type:=movel`**(Default)**: Generates interpolated arm motion from the current hand pose to the requested goal pose.
 - `controller_type:=movej`: Generates interpolated arm motion from the current joint configuration to the requested joint goal.
+
+</SectionCard>
+
+<SectionCard>
 
 ## Understanding `MoveL` and `MoveJ`
 
@@ -27,9 +35,13 @@ Its QP(Quadratic Programming)-based controller is especially useful because it d
 
 This is different from a simple pose or joint command that only describes the desired target state. `MoveL` and `MoveJ` are higher-level motion commands because they also imply a transition from the current state to the goal, including how long that transition should take.
 
+</SectionCard>
+
+<SectionCard>
+
 ## Prerequisites
 
-- Complete the hardware and software steps in the **Setup Guide**.
+- Complete the hardware and software steps in [Hardware Setup](/docs/systems/omy/quick_start_guide/setup_hardware) and [Software Setup](/docs/systems/omy/quick_start_guide/setup_software).
 - In the default open_manipulator Docker container environment, clone [`cyclo_control`](https://github.com/ROBOTIS-GIT/cyclo_control) into `~/ros2_ws/src`, then follow the installation steps in the README.
 - Ensure OMY is on a stable surface with enough clearance for arm motion.
 - Make sure the emergency stop is reachable at all times during operation.
@@ -40,6 +52,10 @@ The default commands in this guide are written for `OMY_F3M`.
 When running with the `OMY_3M` model, replace `omy_f3m` with `omy_3m` in the bringup command and override the robot model path if needed.
 :::
 
+</SectionCard>
+
+<SectionCard>
+
 ## Bring Up OMY
 
 Start the OMY follower bringup first. Run this on the `ROBOT PC`:
@@ -47,10 +63,19 @@ Start the OMY follower bringup first. Run this on the `ROBOT PC`:
 ```bash
 cd open_manipulator/docker
 ./container.sh enter
+```
+
+Then, inside the container:
+
+```bash
 ros2 launch open_manipulator_bringup omy_f3m_follower_ai.launch.py
 ```
 
 Keep that terminal running. Open a new terminal for the motion controller commands below.
+
+</SectionCard>
+
+<SectionCard>
 
 ## Launch MoveL Controller
 
@@ -59,6 +84,11 @@ Open two new terminals and run the same environment setup in both:
 ```bash
 cd open_manipulator/docker
 ./container.sh enter
+```
+
+Then, inside the container:
+
+```bash
 source /opt/ros/jazzy/setup.bash
 source ~/ros2_ws/install/setup.bash
 ```
@@ -109,12 +139,16 @@ ros2 topic pub --once /omy_movel_controller/movel robotis_interfaces/msg/MoveL "
 
 ![movel_control](/img/systems/omy/advanced_features/cyclo_control/omy_movel.gif)
 
+</SectionCard>
+
+<SectionCard>
+
 ## Launch MoveJ Controller
 
 This controller is used to execute a joint-space target command.
 
 ```bash
-ros2 launch robotis_motion_controller_ros omy_controller.launch.py controller_type:=movej
+ros2 launch cyclo_motion_controller_ros omy_controller.launch.py controller_type:=movej
 ```
 
 It subscribes to `~/movej` under the node namespace, which becomes `/omy_movej_controller/movej` with the default node name.
@@ -137,6 +171,10 @@ The controller interpolates from the current joint state to the requested joint 
 
 ![movej_control](/img/systems/omy/advanced_features/cyclo_control/omy_movej.gif)
 
+</SectionCard>
+
+<SectionCard>
+
 ## Launch Arguments
 
 - `controller_type`: Selects `movej` or `movel`. Default: `movel`.
@@ -147,6 +185,10 @@ The controller interpolates from the current joint state to the requested joint 
 - `marker_goal_topic`: `MoveL` topic published by the interactive marker. Default: `/omy_movel_controller/movel`.
 - `marker_scale`: Marker size in RViz.
 - `urdf_path` and `srdf_path`: Override the OMY robot model files.
+
+</SectionCard>
+
+<SectionCard>
 
 ## Key Topics
 
@@ -165,11 +207,19 @@ The controller interpolates from the current joint state to the requested joint 
 
 - `/omy_movej_controller/movej`: Joint-space command topic for `movej`
 
+</SectionCard>
+
+<SectionCard>
+
 ## Troubleshooting
 
 - If the marker does not appear in RViz after setting `start_interactive_marker:=true`, check that the `InteractiveMarkers` display is added and that the `base_frame` is set correctly.(default set to `link0`)
 - If the `movel` controller does not move, check the terminal log to see whether `/joint_states` is updating and whether `MoveL` commands are arriving on `/omy_movel_controller/movel`.
 - If `movej` does not respond, confirm the published joint names match the OMY model joints.
+
+</SectionCard>
+
+<SectionCard>
 
 ## Controller Parameters
 
@@ -209,6 +259,10 @@ The main parameters live in `cyclo_motion_controller_ros/config/omy_config.yaml`
 - `ee_pose_topic`: Published current end-effector pose topic.
 - `controller_error_topic`: Published controller error topic.
 
+</SectionCard>
+
+<SectionCard>
+
 ## Safety and Usage Tips
 
 :::danger
@@ -219,3 +273,5 @@ The main parameters live in `cyclo_motion_controller_ros/config/omy_config.yaml`
 - Start with small motions first to confirm the robot model, frames, and topics are configured correctly.
 - Always stay within reach of the emergency stop during operation.
 - Stop the controller immediately with `Ctrl+C` if it is safe to do so and the robot behaves unexpectedly.
+
+</SectionCard>

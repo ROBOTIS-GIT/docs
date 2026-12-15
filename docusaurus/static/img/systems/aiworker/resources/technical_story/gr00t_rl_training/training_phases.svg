@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="640" viewBox="0 90 1160 640" role="img" aria-labelledby="title desc"><title id="title">Training Stages and Updated Modules</title><desc id="desc">Four explicit stages keep representation learning separate from action-policy learning.</desc>
+<defs><marker id="a-ink" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#193345"/></marker><marker id="a-muted" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#5c7180"/></marker><marker id="a-line" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#d7e2e8"/></marker><marker id="a-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#126c9c"/></marker><marker id="a-bluebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#edf6fc"/></marker><marker id="a-green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#477d32"/></marker><marker id="a-greenbg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#eff7e9"/></marker><marker id="a-orange" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ae641f"/></marker><marker id="a-orangebg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#fff4e8"/></marker><marker id="a-gray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#788895"/></marker><marker id="a-graybg" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#f3f6f8"/></marker><marker id="a-white" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ffffff"/></marker></defs>
+<rect x="0" y="0" width="1160" height="730" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="342" y="129" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">GR00T</text>
+<text x="342" y="154" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">base</text>
+<text x="515" y="129" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">RL Token</text>
+<text x="515" y="154" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">encoder</text>
+<text x="688" y="129" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">Decoder +</text>
+<text x="688" y="154" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">recon. head</text>
+<text x="861" y="129" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">Action</text>
+<text x="861" y="154" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">MLP</text>
+<text x="1034" y="129" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">Twin</text>
+<text x="1034" y="154" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#193345" text-anchor="middle">critics</text>
+<rect x="36" y="181" width="1088" height="91" rx="9" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="216" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">1  RL Token</text>
+<text x="54" y="245" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Feature reconstruction</text>
+<rect x="265" y="199" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="342" y="233" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="438" y="199" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="515" y="233" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="611" y="199" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="688" y="233" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="784" y="199" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="861" y="233" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">Not used</text>
+<rect x="957" y="199" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="1034" y="233" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">Not used</text>
+<rect x="36" y="291" width="1088" height="91" rx="9" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="326" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">2  Actor warmup</text>
+<text x="54" y="355" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Human-action MSE</text>
+<rect x="265" y="309" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="342" y="343" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="438" y="309" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="515" y="343" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="611" y="309" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="688" y="343" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">Not used</text>
+<rect x="784" y="309" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="861" y="343" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="957" y="309" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="1034" y="343" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">No update</text>
+<rect x="36" y="401" width="1088" height="91" rx="9" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="436" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">3  Critic warmup</text>
+<text x="54" y="465" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Bootstrapped TD</text>
+<rect x="265" y="419" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="342" y="453" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="438" y="419" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="515" y="453" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="611" y="419" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="688" y="453" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">Not used</text>
+<rect x="784" y="419" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="861" y="453" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="957" y="419" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="1034" y="453" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="36" y="511" width="1088" height="91" rx="9" fill="#f3f6f8" stroke="none" stroke-width="1.5"/>
+<text x="54" y="546" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#193345" text-anchor="start">4  RL training</text>
+<text x="54" y="575" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">Q + successful actions</text>
+<rect x="265" y="529" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="342" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="438" y="529" width="154" height="54" rx="9" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="515" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#126c9c" text-anchor="middle">Frozen</text>
+<rect x="611" y="529" width="154" height="54" rx="9" fill="#f3f6f8" stroke="#d7e2e8" stroke-width="1.5"/>
+<text x="688" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#788895" text-anchor="middle">Not used</text>
+<rect x="784" y="529" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="861" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="957" y="529" width="154" height="54" rx="9" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="1034" y="563" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#477d32" text-anchor="middle">Train</text>
+<rect x="36" y="640" width="176" height="30" rx="15" fill="#edf6fc" stroke="#126c9c" stroke-width="1.5"/>
+<text x="124.0" y="661" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#126c9c" text-anchor="middle">BLUE = FROZEN</text>
+<rect x="232" y="640" width="176" height="30" rx="15" fill="#eff7e9" stroke="#477d32" stroke-width="1.5"/>
+<text x="320.0" y="661" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#477d32" text-anchor="middle">GREEN = TRAIN</text>
+<text x="439" y="661" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#5c7180" text-anchor="start">After Stage 1, only the compact networks are updated.</text>
+</svg>

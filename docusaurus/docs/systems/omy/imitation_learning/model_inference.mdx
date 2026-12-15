@@ -1,11 +1,338 @@
 ---
-title: Model Inference
-description: Cyclo Intelligence model inference documentation for OMY.
+title: Inference
+description: Run the ACT model on OMY. The follower puts the cube into the box by itself.
 ---
 
-import CycloIntelligenceModelInference from '../../_partials/cyclo_intelligence/model_inference.mdx';
+import SectionCard from '@site/src/components/SectionCard';
+import {Clicks, MediaRow, ScreenshotBox, TutorialMedia} from '@site/src/components/Tutorial';
+import EStopWarning from '@site/docs/systems/omy/_partials/estop_warning.mdx';
 
-<CycloIntelligenceModelInference
-  robotFollowerBringupGuide="/docs/systems/omy/quick_start_guide/operation_guide/teleoperation#follower-bringup-for-inference"
-  robotFollowerBringupGuideLabel="OMY Follower Bringup for Inference"
+# Inference
+
+Take your hands off. The AI model moves the follower now.
+
+Before starting, complete [Training](/docs/systems/omy/imitation_learning/model_training).
+
+![The four terminals placed two by two on the screen. Terminal 1, on your PC: the camera node, with ros2 launch realsense2_camera rs_launch.py. Terminal 2, on OMY: follower bringup, with ros2 launch open_manipulator_bringup omy_f3m_follower_ai.launch.py. Terminal 3, on your PC: a Zenoh daemon for lerobot_server, with ros2 run rmw_zenoh_cpp rmw_zenohd. Terminal 4, on your PC: Cyclo Intelligence, with cyclo_intelligence.](/img/systems/omy/imitation_learning/model_inference/terminals_inference.webp)
+
+We recommend placing the terminals like this, so that you can see all four at once.
+
+<EStopWarning />
+
+:::danger[While the model runs]
+- **Do not run teleoperation (`omy_ai.launch.py`).** The model and the leader would both move the follower, and it shakes.
+- **Click Stop before you press Ctrl + C in Terminal 2.** A model that still runs moves the follower as soon as Terminal 2 starts again.
+:::
+
+<SectionCard>
+
+## 1. Start Everything, Without the Leader
+
+Rest the handle of the leader on its holder. The leader is not used while the model runs.
+
+Start one program in each terminal, in this order. Put the address of your OMY, from [Setup › 3. Find the Robot's Address](/docs/systems/omy/imitation_learning/setup#3-find-the-robots-address), in place of `192.168.0.42`.
+
+<details>
+  <summary>Closed a terminal? Open it again</summary>
+
+Open a terminal on your PC with **Ctrl + Alt + T**.
+
+Terminal 1, the open_manipulator container of your PC:
+
+```bash
+cd ~/open_manipulator
+./docker/container.sh enter
+```
+
+Terminal 2, the robot container on OMY. Replace `SNPR44B9999` with your serial number. No password is required.
+
+```bash
+ssh root@omy-SNPR44B9999.local
+```
+
+Then enter the robot container:
+
+```bash
+cd /data/docker/open_manipulator
+./docker/container.sh enter
+```
+
+Terminals 3 and 4, the Cyclo Intelligence container of your PC:
+
+```bash
+cd ~/cyclo_intelligence
+./docker/container.sh enter
+```
+
+</details>
+
+**Terminal 1, on your PC: the camera node**
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+ros2 launch realsense2_camera rs_launch.py camera_name:='cam_wrist'
+```
+
+**Terminal 2, on OMY: follower bringup**
+
+The follower must stand where it stood at the start of your tries.
+
+<details>
+  <summary>You moved the follower since then?</summary>
+
+Bring it back with the leader. With the handle of the leader on its holder, run the command below. The follower moves by itself: it stands up straight, moves to the ready pose, and then to the pose of the leader.
+
+```bash
+ros2 launch open_manipulator_bringup omy_ai.launch.py
+```
+
+After about 40 seconds, a line ends with `Configured and activated joint_trajectory_command_broadcaster`. Then press **Ctrl + C**. The follower stays at the start pose.
+
+</details>
+
+:::danger[Stop teleoperation first]
+Stop leader-follower teleoperation before running follower bringup. The robot can move as soon as bringup starts.
+:::
+
+```bash
+ros2 launch open_manipulator_bringup omy_f3m_follower_ai.launch.py ros2_control_type:=omy_f3m_smooth
+```
+
+`omy_f3m_smooth` makes the follower move smoothly.
+
+**Terminal 3, on your PC: a Zenoh daemon for lerobot_server**
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='connect/endpoints=["tcp/192.168.0.42:7447"]'
+ros2 run rmw_zenoh_cpp rmw_zenohd
+```
+
+**Terminal 4, on your PC: Cyclo Intelligence**
+
+```bash
+export ZENOH_CONFIG_OVERRIDE='transport/shared_memory/enabled=true;mode="client";connect/endpoints=["tcp/192.168.0.42:7447"]'
+cyclo_intelligence
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Open the Inference Page
+
+Open [http://localhost:7080](http://localhost:7080), choose `omy_f3m`, click **Set Robot Type**, then click **Inference** on the left.
+
+`lerobot_server` from [Training › 3. Start lerobot_server](/docs/systems/omy/imitation_learning/model_training#3-start-lerobot_server) must be running too: **LeRobot Docker** on this page shows `Running`.
+
+Copy this line. You paste it in the next section.
+
+```text
+/workspace/model/lerobot/act_cube_to_box/checkpoints/060000/pretrained_model
+```
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Load the Model
+
+<ScreenshotBox
+  label="The right-hand panel of the Inference page. Point 1 is the Model list, point 2 the LeRobot Docker row with Running, point 3 the Policy Path box, point 4 the Dataset FPS box."
+  src="/img/systems/omy/imitation_learning/model_inference/inference_load.webp"
+  width={406}
+  height={562}
+  marks={[
+    {n: 1, x: 0.0419, y: 0.0427},
+    {n: 2, x: 0.0419, y: 0.1246},
+    {n: 3, x: 0.0419, y: 0.6388},
+    {n: 4, x: 0.0419, y: 0.895},
+  ]}
+>
+
+<Clicks>
+
+1. **Model**: choose `ACT`
+2. **LeRobot Docker** says `Running`. If it does not, click **ON** and wait
+3. **Policy Path**: paste the line
+4. **Dataset FPS**: change `15` to `10`, before you click **Start**. Your dataset has 10 pictures a second, so the model plans its moves 0.1 seconds apart. With `15`, the arm moves 1.5 times faster than in your tries
+
+</Clicks>
+
+</ScreenshotBox>
+
+</SectionCard>
+
+<SectionCard>
+
+## 4. Try It in the 3D Viewer First
+
+:::warning
+Always run a new model in the 3D viewer before the real arm. If the arm in the 3D viewer moves wildly, do not go on. Train again.
+:::
+
+1. **3D Sim Deploy**, in **Deploy Target**
+2. **Start**, at the top of the Inference page. Only the arm in the 3D viewer moves. Watch it there, then click **Stop**
+
+<TutorialMedia
+  label="The Inference page. 3D Sim Deploy is chosen in Deploy Target, and Commands Blocked is shown. Start, at the top of the Inference page, is clicked, and later Stop."
+  src="/img/systems/omy/imitation_learning/model_inference/sim3d_page.webm"
+  poster="/img/systems/omy/imitation_learning/model_inference/sim3d_page.webp"
+  shape="free"
+  width={760}
+  height={458}
 />
+
+<TutorialMedia
+  label="The 3D viewer on the Inference page. The arm in it moves toward the cube, while the real arm stays where it is."
+  src="/img/systems/omy/imitation_learning/model_inference/sim3d_arm.webm"
+  poster="/img/systems/omy/imitation_learning/model_inference/sim3d_arm.webp"
+  shape="free"
+  width={428}
+  height={318}
+  caption="Only the arm in the 3D viewer moves. It can start the same move again and again, because the real arm stays where it is."
+/>
+
+</SectionCard>
+
+<SectionCard>
+
+## 5. Run It on the Real Arm
+
+Put the cube on its mark, with the same face up as when you recorded. At the start pose the camera cannot see the cube, so the model starts moving whether the cube is there or not.
+
+:::warning
+Clear the workspace before you start.
+:::
+
+<ScreenshotBox
+  label="The right-hand panel of the Inference page set for the real arm. Point 1 is Deploy Target, with Real Robot Deploy chosen. Point 2 is the Enable tick box of Slow Start, point 3 the Save button of Initial Pose."
+  src="/img/systems/omy/imitation_learning/model_inference/inference_real_robot.webp"
+  width={406}
+  height={594}
+  marks={[
+    {n: 1, x: 0.0419, y: 0.0505},
+    {n: 2, x: 0.0419, y: 0.771},
+    {n: 3, x: 0.0419, y: 0.9327},
+  ]}
+>
+
+<Clicks>
+
+1. **Real Robot Deploy**
+2. **Slow Start**: tick **Enable**. The arm then goes slowly to its first pose
+3. **Initial Pose**: click **Save**. A green note says `Initial pose saved.` Cyclo Intelligence keeps the pose of the follower now, the start pose, so that you can send the follower back to it in [6. Send the Follower Back and Try Again](#6-send-the-follower-back-and-try-again)
+4. **Start**, at the top of the Inference page. Now the real arm moves
+
+</Clicks>
+
+</ScreenshotBox>
+
+When it goes well, the model ends with the gripper above the box, as your tries did, and waits there. When the follower stops moving, click **Stop**. **Stop** pauses the model and keeps it loaded.
+
+### It Can Look Like This
+
+<TutorialMedia
+  label="One of our runs. The follower picks up the cube and puts it in the box by itself, then waits above the box. No hand is on the leader. At the top right, the picture of the wrist camera at the same moment, as the Inference page shows it."
+  src="/img/systems/omy/imitation_learning/model_inference/run_by_itself.webm"
+  poster="/img/systems/omy/imitation_learning/model_inference/run_by_itself.webp"
+  shape="free"
+  width={900}
+  height={624}
+/>
+
+Check that the follower moves by itself, with no hand on the leader.
+
+It can put the cube in the box as in the clip, or it can miss. How well it works depends on many things, such as what the camera sees, the light and your tries. To make it better, see [Improve](#improve).
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| Before **Start**, `/leader/joint_trajectory` in **Topic Monitor** shows a number above `0.0` | Teleoperation still runs. Press **Ctrl + C** where `omy_ai.launch.py` runs, then start only the follower, as in [1. Start Everything, Without the Leader](#1-start-everything-without-the-leader). Before **Start**, a red `0.0` there is right. |
+| `/tf` is yellow in **Topic Monitor**, or `/leader/joint_trajectory` is yellow while the model runs | This is normal after teleoperation. **Topic Monitor** still expects the faster rates it saw then, for example 300 messages a second from the leader, while the model sends 100. Click **↻** (Reset topic subscriptions) at the top right of **Topic Monitor**. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## 6. Send the Follower Back and Try Again
+
+The model does not bring the follower back. Send the follower back to the pose you saved, then start the model again.
+
+1. **Stop**, if you have not clicked it yet. **Return** works only while the model is stopped
+2. The first time, type `15` in the box between **Save** and **Return**. The follower then takes 15 seconds to go back
+3. **Return**. The follower goes back to the start pose. To stop it on the way, click **Stop**, which is now where **Return** was
+4. Put the cube back on its mark
+5. **Start**
+
+<MediaRow>
+  <TutorialMedia
+    label="The follower after Return. It waits above the box, then goes back to the saved start pose. The 15 seconds are shown 2 times faster."
+    src="/img/systems/omy/imitation_learning/model_inference/return_robot.webm"
+    poster="/img/systems/omy/imitation_learning/model_inference/return_robot.webp"
+    shape="free"
+    width={736}
+    height={552}
+    caption="The follower"
+  />
+  <TutorialMedia
+    label="The Initial Pose row of the Inference page at the same moment. Return is clicked, Stop shows where Return was while the follower moves, then Return shows again."
+    src="/img/systems/omy/imitation_learning/model_inference/return_page.webm"
+    poster="/img/systems/omy/imitation_learning/model_inference/return_page.webp"
+    shape="free"
+    width={736}
+    height={552}
+    caption="The Inference page, at the same moment"
+  />
+</MediaRow>
+
+To count how often it works, click **Success** or **Fail** next to **Try Results** after each try. The arrow next to them opens the list of your tries, with the success rate.
+
+### When You Are Done
+
+1. While the follower bringup in Terminal 2 is still running, click **Stop**, then **Clear**. Both first tell the follower to stay where it is, and that needs the follower bringup. **Clear** also unloads the model, so that the Inference page is ready for the next run, even if you leave Cyclo Intelligence running
+2. Then press **Ctrl + C** in Terminal 2, and then in Terminals 4, 3 and 1.
+
+<details className="omx-fix">
+  <summary>Something different?</summary>
+
+| You see | Do this |
+| --- | --- |
+| **Stop** or **Clear** fails with `current-pose hold failed` | Terminal 2 is not running. The model is already stopped, so start only the follower again in Terminal 2, as in [1. Start Everything, Without the Leader](#1-start-everything-without-the-leader), and click the same button again. Still failing? Press **Ctrl + C** in Terminal 4 and run `cyclo_intelligence` again. |
+
+</details>
+
+</SectionCard>
+
+<SectionCard>
+
+## Improve
+
+This section is for after your first run, if you want OMY to do the task better.
+
+How well imitation learning works depends on many things: what the camera sees, the light and the things around the robot, and how many tries you recorded and how alike they are.
+
+These are the usual reasons, not all of them. A model can also miss for other reasons, such as how it was trained. They come from the [LeRobot guide](https://huggingface.co/docs/lerobot/en/il_robots#tips-for-gathering-data) and its list of [what makes a good dataset](https://huggingface.co/blog/lerobot-datasets#what-makes-a-good-dataset).
+
+| What went wrong | What to do |
+| --- | --- |
+| The scene changed after you recorded | Run OMY in the same place, with the same board, light and things around it, as when you recorded. |
+| The cube or the box was not on its mark | Put them back on their marks, with the same face of the cube up. |
+| Your tries were not alike | Start every try with the handle of the leader on its holder, and pick up the cube the same way. Discard odd tries. |
+| People or other moving things in the view of the camera | Keep them out of the view, also while the model runs. |
+| The arm moves faster than in your tries | Set **Dataset FPS** to `10`, as in [3. Load the Model](#3-load-the-model). |
+
+Fix what went wrong. If it was your tries, record them again. Then do [Training](/docs/systems/omy/imitation_learning/model_training) and this page again.
+
+Still missing? Record more tries, or ask on [Discord](https://discord.gg/robotis).
+
+For every inference option, see **Model Inference** in the Cyclo manual.
+
+<a href="/docs/software/cyclo/intelligence/model_inference" class="button-shortcut">
+<span>Cyclo Intelligence Model Inference</span>
+</a>
+
+</SectionCard>

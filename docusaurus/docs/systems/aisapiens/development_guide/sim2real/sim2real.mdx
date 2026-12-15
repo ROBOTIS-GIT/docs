@@ -34,7 +34,7 @@ On each control tick, the node reads the robot state, decides the active mode, r
 
   <div className="sim2real-flow__output">
     <strong>Hardware command</strong>
-    <span>/joint_group_impedance_controller/commands</span>
+    <span>/joint_group_impedance_controller/<wbr />commands</span>
   </div>
 </div>
 
@@ -63,6 +63,7 @@ The main launch arguments are:
 | `control_rate` | `1000.0` | Realtime control loop rate in Hz. |
 | `joint_command_topic` | `/joint_group_impedance_controller/commands` | Final joint command output topic. |
 | `command_publisher_enabled` | `true` | Enables or disables publishing commands to the hardware controller. |
+| `device` | `gpu` | Policy inference device. `gpu` runs cached TensorRT engines and falls back to CPU for each policy; `cpu` uses ONNX Runtime only. |
 
 Before the control loop starts, the node waits for IMU feedback, joint states, and the first RC input sample.
 If any of them do not arrive within `wait_for_ready_timeout`, the node exits instead of starting without robot feedback or operator input.
@@ -95,7 +96,7 @@ The first active rule below wins before normal mode switching, RC selection, API
   <li>
     <strong>RC input unavailable</strong>
     <span>When accepted RC commands stop:</span>
-    <em>Response: zero velocity at <code>0.2</code> seconds and, at <code>5.0</code> seconds, force <code>Damping</code>, revoke API authority, and discard pending API service requests. This also applies while API authority is active.</em>
+    <em>Response: zero velocity at <code>0.2</code> seconds and, at <code>300</code> seconds, force <code>Damping</code>, revoke API authority, and discard pending API service requests. This also applies while API authority is active.</em>
     <div className="rc-input-timeout-timeline" role="list" aria-label="RC input timeout response timeline">
       <div className="rc-input-timeout-timeline__step" role="listitem">
         <i aria-hidden="true" />
@@ -109,7 +110,7 @@ The first active rule below wins before normal mode switching, RC selection, API
       </div>
       <div className="rc-input-timeout-timeline__step" role="listitem">
         <i aria-hidden="true" />
-        <span className="rc-input-timeout-timeline__time">5.0 s</span>
+        <span className="rc-input-timeout-timeline__time">300 s</span>
         <span>Force <code>Damping</code></span>
       </div>
     </div>
