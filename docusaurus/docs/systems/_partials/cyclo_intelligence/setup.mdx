@@ -81,7 +81,9 @@ cd ~/cyclo_intelligence
 git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
-For other Workers, use the path in `docker/README.md` under **Selective Source Checkout**. When updating an existing installation, finish or discard recording, Stop and Clear inference, and stop the launch before `git pull --ff-only`. Repeat the selected submodule update. When moving from 1.5.1 to the release with the combined Record and Inference workspace, rebuild the core (`./docker/container.sh start --build`) and selected Workers (for example, `./docker/container.sh start-lerobot --build`). External clients of the recording, command and conversion services also need the matching generated interfaces. Do not mix old images and new interfaces.
+For other Workers, use the path in `docker/README.md` under **Selective Source Checkout**. When updating an existing installation, finish or discard recording, Stop and Clear inference, and stop the launch before `git pull --ff-only`. Repeat the selected submodule update.
+
+**Upgrading from Cyclo Intelligence 1.5.1 to 1.6.0:** rebuild the core (`./docker/container.sh start --build`) and selected Workers (for example, `./docker/container.sh start-lerobot --build`). External clients of `RecordingCommand`, `InferenceCommand`, `EditDataset`, `SendCommand` or `StartConversion` must also rebuild against the matching service definitions. Do not mix old images and new interfaces.
 
 </section>
 

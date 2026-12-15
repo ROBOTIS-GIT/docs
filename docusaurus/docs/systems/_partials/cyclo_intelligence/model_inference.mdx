@@ -37,13 +37,15 @@ Start with **3D Sim Deploy**. Open Robot Viewer and select **Action** to see pre
 
 ## Inference Tab {/* #operate-inference-tab */}
 
-Select the robot on **Home**, then open **Record & Inference** and select the **Inference** tab. Set the policy path and, for language-conditioned models, the instruction. **Start** runs inference, **Stop** pauses it while keeping the model loaded, and **Clear** unloads it. None of these saves or discards a recording. See [Record & Inference workspace](/docs/software/cyclo/intelligence/data_recording#operate-workspace) for the shared views.
+Select the robot on **Home**, then open **Record & Inference** and select the **Inference** tab. Set the policy path and, for language-conditioned models, the instruction. **Start** runs inference, **Stop** pauses it while keeping the model loaded, and **Clear** unloads it. These controls do not save or discard a recording started manually in the [Record tab](/docs/software/cyclo/intelligence/data_recording#operate-workspace).
+
+In **Real Robot Deploy**, leave **Record** unchecked (the default) to run inference alone. To record an inference episode, prepare the task in the Record tab and check **Record** before starting. **Stop** or **Clear** saves that episode to the [inference recording folder](/docs/software/cyclo/intelligence/data_recording#recorded-dataset-location). The checkbox is not available in **3D Sim Deploy**.
 
 :::warning
 For robots without configured handoff, including the OMX and OMY workflows, stop teleoperation before starting the follower for inference. Follow <strong><Link to={props.robotFollowerBringupGuide}>{props.robotFollowerBringupGuideLabel || 'the follower bringup guide'}</Link></strong>. Do not let two controllers command the robot at once.
 :::
 
-On AI Worker SG2, BG2, W1 and W2 configurations with inference handoff, keep the control source visible to the robot operator. Switching to teleop interrupts model output. A previously running session can resume with fresh observations when the controller reports a ready model mode, including an automatic return reported by the controller. **Stop** cancels pending automatic resume. A merely loaded model does not start on a mode change. If source or feedback is lost, check the controller and status before explicitly starting again. This handoff governs real robot output, not preview or recording.
+On AI Worker SG2, BG2, W1 and W2 configurations with inference handoff, keep the control source visible to the robot operator. Switching to teleop interrupts model output and saves any inference-linked episode; a manual recording continues. A previously running session can resume with fresh observations when the controller reports a ready model mode, including an automatic return reported by the controller. With **Record** checked, a new inference episode starts before resuming. **Stop** cancels pending automatic resume. A merely loaded model does not start on a mode change. If source or feedback is lost, check the controller and status before explicitly starting again. Handoff does not affect preview.
 
 {props.robotSelectionGuide}
 

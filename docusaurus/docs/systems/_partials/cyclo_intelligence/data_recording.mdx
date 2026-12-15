@@ -196,10 +196,16 @@ Wait for the task information to sync before using the leader recording buttons.
 
 The task number and task name entered in **Record** determine the storage folder.
 
-Container path:
+Manual recording in the container:
 
 ```text
 /workspace/rosbag2/Task_<task_num>_<task_name>_MCAP/<episode_index>/
+```
+
+Episodes started with the **Record** checkbox in **Real Robot Deploy** use a separate folder and episode counter:
+
+```text
+/workspace/rosbag2/Task_<task_num>_<task_name>_inference_MCAP/<episode_index>/
 ```
 
 Host path:
