@@ -124,6 +124,10 @@ HF_USER=$(hf auth whoami -q)
 
 ## Train
 
+:::note[A note on training quality]
+The examples below are starting points. A policy needs enough demonstrations to cover the situations it will encounter and enough training to learn from them. Finding the right balance takes practice: evaluate the policy in situations not covered by the training examples, then use what you observe to decide whether to collect more demonstrations or adjust the number of training steps.
+:::
+
 The examples below save checkpoints under `--output_dir` without uploading the model. The dataset and model are separate Hub repositories: `--dataset.repo_id` identifies the training **input**, not the model to publish.
 
 To upload automatically after training, **replace** `--policy.push_to_hub=false` in your chosen command with **both** options below. Use a model repository you can write to. Otherwise, leave the example unchanged and upload a selected checkpoint later.
