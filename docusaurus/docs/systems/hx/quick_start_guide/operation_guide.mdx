@@ -47,9 +47,9 @@ ros2 launch robotis_hand_bringup hx5_d20_left.launch.py start_rviz:=true
 ros2 launch robotis_hand_bringup hx5_d20_right.launch.py start_rviz:=true
 ```
 
-Both options detect the fingertip revision automatically (`model:=auto`). Check the startup log for `hx5_d20_rev2` or `hx5_d20_rev3`.
+Both options detect the hand revision automatically (`model:=auto`). The startup log shows which model to select in the [tactile viewer](#view-fingertip-pressure).
 
-To select a known revision manually, append `model:=hx5_d20_rev2` or `model:=hx5_d20_rev3` to the command. If you are unsure, [check the hardware revision](/docs/systems/hx/quick_start_guide/setup_guide#identify-the-hardware-revision) first.
+To select a known revision manually, append `model:=hx5_d20_rev2` or `model:=hx5_d20_rev3` to the command.
 
 </TabItem>
 </Tabs>

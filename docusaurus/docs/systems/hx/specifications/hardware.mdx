@@ -38,18 +38,18 @@ The HX5-D20 Rev. 3 has a rounded fingertip with **10 sensing cells** arranged in
 
 | Feature | Rev. 2 | Rev. 3 |
 | :--- | :---: | :---: |
-| Fingertip | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev2.webp" alt="Rev. 2 fingertip with a flat top and angled back" width="120" /> | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev3.webp" alt="Rev. 3 fingertip with a rounded profile" width="120" /> |
+| Fingertip | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev2.webp" alt="Rev. 2 fingertip with a flat top and angled back. The arrow points left and slightly down from the sensing surface." width="120" /> | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev3.webp" alt="Rounded Rev. 3 fingertip. The arrow points up and left from the sensing surface." width="120" /> |
 | Sensor layout | <img src="/img/systems/hx5_d20/specifications/hardware/layout_rev2.svg" alt="Three rows of three cells" width="62" /><br />3 × 3 | <img src="/img/systems/hx5_d20/specifications/hardware/layout_rev3.svg" alt="Four rows of two, three, three and two cells" width="62" /><br />2–3–3–2 |
-| Cells per fingertip | 9 | 10 |
-| Cells per hand | 45 | 50 |
-| Finger Tip Version | `0` | `1` |
+| Taxels per fingertip | 9 | 10 |
 | ROS 2 model | <code>hx5_d20_<wbr />rev2</code> | <code>hx5_d20_<wbr />rev3</code> |
+
+*The blue arrows show which way each fingertip’s sensing surface faces.*
 
 </div>
 
 :::info[Which revision do I have?]
 
-ROS 2 reads **Finger Tip Version** at [controller address 113](/docs/systems/hx/specifications/control_table#finger-tip-version-113) during hardware startup. To check the revision without starting the controllers, follow the [Setup Guide](/docs/systems/hx/quick_start_guide/setup_guide#identify-the-hardware-revision).
+When you [start the hand](/docs/systems/hx/quick_start_guide/operation_guide#running-the-robotis-hand), the ROS 2 bringup script automatically detects the hand revision and shows the model in the startup log.
 
 :::
 
@@ -63,7 +63,7 @@ ROS 2 reads **Finger Tip Version** at [controller address 113](/docs/systems/hx/
 | Control Frequency         | 1 kHz                                           |
 | Weight                    | 1,000 g ± 2%                                    |
 | Operating Voltage         | 24 V                                            |
-| Fingertip tactile sensor  | 1 per finger, [9 or 10 cells depending on revision](#hardware-revisions) |
+| Fingertip tactile sensor  | 1 per finger, [9 or 10 taxels depending on the revision](#hardware-revisions), with each taxel reporting a value from 0 to 255 |
 | Operating Mode            | Direct Control Mode  <br /> Preset Motion Mode    |
 | Maximum Load for Envelop  | 15 kg                                           |
 | Max Finger Tip Force      | 14 N                                            |
