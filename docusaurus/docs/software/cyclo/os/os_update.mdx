@@ -54,7 +54,11 @@ ssh-keygen -R <device-address>
 
 :::
 
-Reconnect over SSH once the device has booted.
+Once the device has booted, reconnect over SSH as `root`.
+
+:::info
+For Cyclo OS 0.3.2 or later, see [Default Credentials](/docs/software/cyclo/cyclo_os#default-credentials) for the default `root` password.
+:::
 
 ```bash title="Device (SSH)"
 cat /etc/os-release
@@ -73,6 +77,8 @@ mender-update commit
 :::note
 Without commit, the device may roll back to the previous OS on a subsequent reboot.
 :::
+
+We recommend changing the passwords for both `root` and `cyclo` after committing the update.
 
 ## Rollback
 
