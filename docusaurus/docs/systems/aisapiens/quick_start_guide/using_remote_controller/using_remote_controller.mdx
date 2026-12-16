@@ -1,5 +1,5 @@
 ---
-description: Use the RadioMaster Pocket to start AI Sapiens K1 on a gantry, enter Ready Pose, balance in Velocity, and play a Mimic motion.
+description: Use the RadioMaster Pocket to start AI Sapiens K1, enter Ready Pose, balance in Velocity, play a Mimic motion, and power off on the gantry.
 hide_table_of_contents: true
 ---
 
@@ -14,7 +14,7 @@ import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
 
 <div className={styles.safety}>
 
-**Secure K1 to the gantry before power-on.** Clear the area. For [E-STOP](#e-stop-switch-guide), push both switches beside **POWER** outward together for **at least 0.5 seconds**.
+**Secure K1 to the gantry before power-on.** Clear the area. For [E-STOP](#e-stop-switch-guide), push both switches beside **POWER** outward together for **at least 0.5 seconds**. [K1’s red button](#how-to-use-the-physical-emergency-stop) cuts actuator power immediately.
 
 </div>
 
@@ -48,8 +48,8 @@ Find **SB** beside the round **DSC** port and **SC** beside **USB**. Each switch
   <Clip name="power" />
 
 1. With **SB and SC both up**, hold **POWER**. Release when the controller vibrates and look for the `ROBOTIS` logo.
-2. With K1 off, check that the [battery](/docs/systems/aisapiens/quick_start_guide/operation_guide/#insert-the-battery) is fully seated and the [red stop button](/docs/systems/aisapiens/quick_start_guide/operation_guide/#how-to-use-the-physical-emergency-stop) is released.
-3. Find the battery **power button** at the end of the LED row **nearest K1’s chest**. **Press it once and release it.** Check that **all five LEDs light up together**.
+2. With K1 off, align the [battery](/docs/systems/aisapiens/quick_start_guide/operation_guide/#insert-the-battery) with the ribbed sliders facing out and the **power button toward K1’s chest**. Use two fingers to **squeeze the sliders together**. Slide the battery straight in and release both sliders when it sits flush.
+3. Check that the [red stop button](#how-to-use-the-physical-emergency-stop) is released. **Press and release the battery power button once.** Check that **all five LEDs light up together**.
 4. **Press and hold the same button again.** The LEDs light up one by one. Release the button when all five are on. Wait for the controller readings to update.
 
 `Passive` means **Damping**. K1 can sag, so keep it supported.
@@ -134,22 +134,36 @@ Clear the area and center both sticks. From Velocity, pull **SB** toward you in 
 
 </Step>
 
+<Step id="power-off" label="Power off" title="Power off K1 and remove the battery">
+
+  <Clip name="shutdown" />
+
+1. Center both sticks. Wait for K1 to return to Velocity and stand steadily. **Secure K1 to the gantry** with both feet on the floor.
+2. Push **SC** one click toward the antenna, **from Down to Middle**. Look for `Fixstand` and wait about **3 seconds** for Ready Pose.
+3. **Raise K1 slowly** with the gantry until both feet clear the floor. Keep K1 supported.
+4. On the five-LED battery, **press and release the power button once**. All five LEDs light briefly. **Press again and hold** as they go out one by one. Release when the last LED (red) goes out.
+5. **Confirm K1 is off.** Use two fingers to **squeeze the ribbed sliders together**. Keep squeezing as you pull the battery straight out without twisting it. Release both sliders once the battery is clear.
+
+Finally, hold **POWER** on the controller until its screen turns off.
+
+</Step>
+
 </RemoteGuide>
 
 <SectionCard className={styles.stopCard}>
 
 ## Emergency Stop {/* #how-to-activate-or-deactivate-emergency-stop */}
 
-<div id="e-stop-switch-guide" className={styles.anchor} />
+### Remote controller switches {/* #e-stop-switch-guide */}
 
 <StopDetail />
 
-Push both switches beside **POWER** outward together, **left to the left, right to the right**. The red button on K1 cuts actuator power.
+Push both switches beside **POWER** outward together, **left to the left, right to the right**.
 
 <div className={styles.stopPair}>
 <div>
 
-### Activate · 0.5 s or longer {/* #activate-e-stop */}
+#### Activate · 0.5 s or longer {/* #activate-e-stop */}
 
   <Clip name="activate" />
 
@@ -158,7 +172,7 @@ Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-S
 </div>
 <div>
 
-### Release · 3 s or longer {/* #deactivate-e-stop */}
+#### Release · 3 s or longer {/* #deactivate-e-stop */}
 
   <Clip name="release" />
 
@@ -173,6 +187,33 @@ Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-S
 With E-STOP inactive, move either switch once in any direction. The guide opens without changing the stop state. These switches are reserved for E-STOP and do not adjust stick offsets.
 
 </details>
+
+### How to Use the Physical Emergency Stop
+
+Use the **red button on K1’s back** to cut power to the actuators immediately.
+
+<div className={styles.stopPair}>
+<div>
+
+#### Press the Emergency Stop
+
+  <Clip name="physicalPress" />
+
+Press the red button firmly **until it latches**. K1 enters the emergency stop state and actuator power shuts off.
+
+</div>
+<div>
+
+#### Release the Emergency Stop
+
+  <Clip name="physicalRelease" />
+
+**Check that K1 and the surrounding area are safe.** Twist the button **clockwise** along the `RESET` arrows and let it pop back out.
+
+</div>
+</div>
+
+After release, follow the normal [power-on](#power-on) and [mode selection](#mode-switching) steps before operating K1.
 
 </SectionCard>
 
@@ -316,15 +357,6 @@ The main screen uses EdgeTX sensor freshness. TELE retains the last fresh `Bat%`
 
 </details>
 
-<details className="ai-sapiens-telemetry-details" id="power-off">
-<summary>Power off K1 and the controller</summary>
-
-1. Center the sticks. Secure K1 to the gantry, then move SC up for Damping.
-2. Hold the battery power button for **1 second**. Confirm K1 is off before removing the battery.
-3. Hold the controller power button until the screen turns off.
-
-See the [power-off video](/docs/systems/aisapiens/quick_start_guide/operation_guide/#power-off).
-
-</details>
+[Step 8 · Power off K1 and the controller](#power-off)
 
 </div>

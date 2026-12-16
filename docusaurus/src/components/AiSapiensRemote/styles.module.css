@@ -62,7 +62,7 @@ html:has(.guide) {
   align-items: start;
 }
 
-.guide, .step, .anchor, .manual details[id] {
+.guide, .step, .stopCard :is(h3, h4), .manual details[id] {
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
 
@@ -168,7 +168,7 @@ html:has(.guide) {
   line-height: 1.5;
 }
 
-/* The seven panels share one grid cell. The tallest one sizes the guide
+/* All panels share one grid cell. The tallest one sizes the guide
    at the current width and font size. Keep the others out of the tab order. */
 @media screen and (scripting: enabled) {
   .panels:has(> [hidden]) {
@@ -467,7 +467,7 @@ html:has(.guide) {
   margin: .75rem 0 1rem;
 }
 
-.stopPair h3 {
+.stopPair h4 {
   font-size: 1.125rem;
   margin: 0 0 .6rem;
 }
@@ -485,7 +485,7 @@ html:has(.guide) {
   }
 
   .steps ol {
-    grid-template-columns: repeat(8,minmax(0,1fr));
+    grid-template-columns: repeat(4,minmax(0,1fr));
   }
 
   /* Reserve room for the support reminder in the three setup panels.
@@ -512,14 +512,6 @@ html:has(.guide) {
 
   .steps figcaption {
     font-size: .9rem;
-  }
-
-  .steps li {
-    grid-column: span 2;
-  }
-
-  .steps li:nth-child(5) {
-    grid-column: 2 / span 2;
   }
 
   .steps button {

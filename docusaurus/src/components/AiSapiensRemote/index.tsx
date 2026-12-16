@@ -96,7 +96,7 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
               </li>
             ))}
           </ol>
-          {/* Ready Pose and Velocity show the moving gantry in the video itself. */}
+          {/* The other steps that need support show the moving gantry in the video. */}
           <figure className={styles.attached}>
             <img src={useBaseUrl(images + 'pocket_gantry_attached.webp')} width="1024" height="512"
               alt="K1 suspended from the gantry with both feet off the floor." />
@@ -131,26 +131,28 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
   );
 }
 
-type ClipName = 'power' | 'ready' | 'velocity' | 'select' | 'mimic' | 'activate' | 'release';
-
 // The Pocket power sequence is modeled on ai_sapiens_rc_on.webm.
 // LCD frames use the 128 × 64 Pocket display buffer with example readings.
-// The five-LED battery panel is modeled on a physical sample, with POWER toward the chest.
-// E-STOP clips use the two estop_*.gif recordings in this repository.
+// The five-LED panel and its on/off sequences follow recordings of the sample battery.
+// Only the controller E-STOP clips use the two estop_*.gif recordings.
+// The physical stop cap and battery body are animated parts of the Rev. 3 torso mesh.
 // K1 model and motion data from ROBOTIS-GIT/ai_sapiens@4e5a39a03630d2328d2bfb94a2ccb3821a55e2ce:
 // ai_sapiens_description/urdf/k1_rev3/k1.urdf and its visual meshes,
 // ai_sapiens_description/mujoco/k1_rev3/scene_gantry.xml, ai_sapiens_sim2real/config/k1_config.yaml,
 // and assets/k1/{locomotion/velocity/walk_natural, mimic/squat/params/squat.csv}.
 // The wheeled gantry is an illustrative prop. It does not specify attachment hardware.
-const clips: Record<ClipName, [string, string, string]> = {
-  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC both up, hold POWER until the controller vibrates. Press and release the battery power button closest to K1’s chest once. Check that all five LEDs light up together. Press again and hold while the LEDs light up one by one. Release when all five are on.'],
+const clips = {
+  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. Press again and hold until all five light up one by one.'],
   ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Move SC on the right from up to middle. K1 moves from Damping to Ready Pose.'],
   velocity: ['pocket_velocity', 'pocket_velocity', 'With both sticks centered, lower K1 onto both feet using the gantry. Keep SB up and move SC from middle to down. Detach the gantry only when K1 balances on its own in Velocity.'],
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW.'],
   mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. Move SB from up to middle, then down. K1 performs a squat and automatically returns to Velocity.'],
-  activate: ['pocket_estop_activate', 'pocket_estop_activate', 'Push both switches outward together for at least 0.5 seconds.'],
-  release: ['pocket_estop_deactivate', 'pocket_estop_deactivate', 'When safe, hold both switches outward for at least three seconds.'],
-};
+  shutdown: ['pocket_and_k1_power_off', 'pocket_and_k1_power_off', 'Secure K1 to the gantry in Velocity. Move SC from Down to Middle for Ready Pose. Lift both feet clear of the floor. Press and release the battery button once, then hold it until the LEDs go out. Confirm K1 is off. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you pull the battery straight out. Release both once the battery is clear.'],
+  activate: ['pocket_estop_activate', 'pocket_estop_activate', 'Push both switches outward together for at least 0.5 seconds.', [800, 450]],
+  release: ['pocket_estop_deactivate', 'pocket_estop_deactivate', 'When safe, hold both switches outward for at least three seconds.', [800, 450]],
+  physicalPress: ['k1_estop_press', 'k1_estop_press', 'Press the red button on K1’s back until it latches and cuts actuator power.', [1600, 900]],
+  physicalRelease: ['k1_estop_release', 'k1_estop_release', 'When K1 and the surrounding area are safe, twist the red button clockwise in the direction of the RESET arrows and let it pop out.', [1600, 900]],
+} satisfies Record<string, [file: string, poster: string, label: string, size?: [number, number]]>;
 
 // Start each replay just before the wheel moves.
 const wheelActions = [
@@ -164,15 +166,14 @@ function timeLabel(seconds: number) {
 }
 
 // Keep playback controls below the switch positions, even when paused on a phone.
-export function Clip({name}: {name: ClipName}) {
-  const [file, poster, label] = clips[name];
+export function Clip({name}: {name: keyof typeof clips}) {
+  const [file, poster, label, [width, height] = [1792, 1136]] = clips[name];
   const url = useBaseUrl(videos + file + '.mp4');
   const ref = useRef<HTMLVideoElement>(null);
   const isBrowser = useIsBrowser();
   const [playing, setPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [time, setTime] = useState(0);
-  const isWalkthrough = name !== 'activate' && name !== 'release';
   const finished = duration > 0 && time >= duration;
   const elapsed = timeLabel(finished ? Math.ceil(duration) : time);
 
@@ -214,7 +215,7 @@ export function Clip({name}: {name: ClipName}) {
       <figure className={styles.player} data-remote-video="">
         <video ref={ref} className={styles.clip} aria-label={label} src={url}
           poster={useBaseUrl(images + poster + '.webp')} preload="metadata"
-          width={isWalkthrough ? 1792 : 800} height={isWalkthrough ? 1136 : 450}
+          width={width} height={height}
           muted controls={!isBrowser} playsInline
           onPlay={event => setPlaying(!event.currentTarget.paused)}
           onPause={event => setPlaying(!event.currentTarget.paused)}
