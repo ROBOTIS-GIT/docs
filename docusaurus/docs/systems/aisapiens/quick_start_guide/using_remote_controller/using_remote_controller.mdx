@@ -1,293 +1,330 @@
+---
+description: Use the RadioMaster Pocket to start AI Sapiens K1 on a gantry, enter Ready Pose, balance in Velocity, and play a Mimic motion.
+hide_table_of_contents: true
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+import {TutorialMedia} from '@site/src/components/Tutorial';
+import {ButtonDetail, Clip, ControllerMap, RemoteGuide, Step, StopDetail, VelocityControls} from '@site/src/components/AiSapiensRemote';
+import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
+
 # Using the Remote Controller
 
-This guide explains how to operate AI Sapiens using the RadioMaster remote controller.
-Use it as a quick reference when you receive the controller and need to check the robot status, select a robot mode, or use Emergency Stop.
+<div className={styles.manual}>
 
-For controller hardware specifications and product details, see the [RadioMaster Pocket Radio Controller](https://radiomasterrc.com/products/pocket-radio-controller-m2) product page.
+<div className={styles.safety}>
 
-<img
-  src="/img/systems/aisapiens/quick_start_guide/using_remote_controller/radiomaster_pocket_controls.png"
-  alt="RadioMaster Pocket remote controller controls"
-  style={{width: '100%', height: 'auto', display: 'block', margin: '0 auto'}}
+**Secure K1 to the gantry before power-on.** Clear the area. For [E-STOP](#e-stop-switch-guide), push both switches beside **POWER** outward together for **at least 0.5 seconds**.
+
+</div>
+
+<RemoteGuide>
+
+<Step id="quick-operation-flow" label="Set switches" gantry="attached" title="Set both SB and SC to Up">
+
+  <ControllerMap />
+
+Hold the RadioMaster Pocket with the screen facing you. Before power-on, push **both switches away from you, toward the antenna**. Center both sticks.
+
+<details className="ai-sapiens-telemetry-details">
+<summary>See the switch positions from above</summary>
+
+<TutorialMedia
+  src="/img/systems/aisapiens/quick_start_guide/using_remote_controller/pocket_switch_positions.webp"
+  label="Top view at power-on with both SB and SC up toward the antenna. Below, the same switch is shown in the up, middle and down positions."
+  shape="free"
+  width={720}
+  height={624}
 />
 
-:::info
-The controller appearance and the information shown on its display may change with future updates.
-:::
-
-:::warning
-Before operating the robot, make sure there is enough open space around AI Sapiens and keep your hand near the Emergency Stop controls.
-Do not continue operating if the controller shows a weak/lost link or missing battery telemetry.
-:::
-
-## Quick Operation Flow
-
-1. Place `SC` up for Damping. Press and hold the power button; when the controller vibrates, release the button and confirm that the `ROBOTIS` logo appears.
-2. Turn on AI Sapiens and wait for the controller status to update.
-3. Confirm that `UPLINK`, `DOWNLINK`, and `BATT TELE` are healthy on the `TELE` screen.
-4. After checking that the area is safe, move `SC` to the middle and wait for Ready Pose.
-5. For Velocity control, move `SC` down and `SB` up.
-6. For a Mimic motion, select it on the main screen, then move `SC` and `SB` down.
-7. Keep watching the controller display while operating the robot.
-
-## Controller Display Pages
-
-| Page | Purpose |
-| --- | --- |
-| Main screen | AI Sapiens, battery/link status, and Mimic selection. |
-| `ROBOTIS Docs` / Channel Monitor | Documentation QR code and channel output values. |
-| `TELE` pages | `Robot Status`, `K1 Battery`, `ELRS Link`, and `ELRS RF` status and diagnostics. |
-
-Press `RTN` to return to the main screen. `PAGE <` and `PAGE >` cycle through the main display pages.
-Press `TELE` to open `Robot Status`, then use `PAGE >` for the other Lua pages.
-Select Mimic modes from the main screen, not from the `TELE` pages.
-
-## Status Screen
-
-Press the `TELE` button to open the controller Lua telemetry screen.
-The first page is the main robot status page.
-Use `PAGE >` to move through additional diagnostic pages, and press `RTN` to return to the main screen.
-
-{/* IMAGE PLACEHOLDER: Add an image of the TELE Robot Status page showing UPLINK, DOWNLINK, K1 BATT, and BATT TELE. */}
-
-### Main Status Page
-
-The main status page shows the values that matter most during normal operation.
-
-| Display | What it means | Normal reading | What to do if it is not normal |
-| --- | --- | --- | --- |
-| `UPLINK` | Radio control path from the controller to the robot receiver. | `OK` | If it shows `WEAK` or `LOST`, stop operation and move closer to the robot or check the radio link. |
-| `DOWNLINK` | Telemetry path from the robot back to the controller. | `OK` or `OK ?` | If it shows `WEAK`, `LOST`, or `LOST ?`, robot status values may not update reliably. |
-| `K1 BATT` | Robot battery percentage and voltage. | A percentage and voltage value, such as `83%` and `24.8V`. | If it shows `?` or `?V`, check `BATT TELE`. |
-| `BATT TELE` | Battery telemetry status. | `OK` | If it shows `NO BATT`, the controller is not receiving recent robot battery telemetry. Do not rely on the displayed battery value. |
-
-The controller also shows a compact `Link` status on the main screen.
-Use the meaning below when reading that display:
-
-<details className="ai-sapiens-telemetry-details">
-<summary>Main screen Link status meanings</summary>
-
-| Link display | Meaning |
-| --- | --- |
-| `OK` | The radio link and battery telemetry are healthy. |
-| `WEAK` | The radio link is present but weak. Operate only after improving the link. |
-| `LOST` | The radio link is lost. Stop operating immediately. |
-| `NO BATT` | The radio link is present, but recent robot battery telemetry is missing. Check robot power and battery telemetry before operating. |
+Find **SB** beside the round **DSC** port and **SC** beside **USB**. Each switch clicks into three positions. **Up** points toward the antenna. **Middle** is the first click toward you. **Down** is the second.
 
 </details>
 
-The main screen and the `TELE` pages use slightly different battery telemetry timing.
-The main screen follows the native EdgeTX sensor freshness state, while the `TELE` pages retain the last fresh `Bat%` or `RxBt` value for up to 800 ms.
-During a brief telemetry delay, the main screen may therefore show `Link NO BATT` before `BATT TELE` changes to `NO BATT` on the `Robot Status` page.
-If `NO BATT` persists, stop relying on the displayed K1 battery value and check the robot power and telemetry connection.
+</Step>
 
-### Diagnostic Pages
+<Step id="power-on" label="Power on" gantry="attached" title="Turn on the controller, then K1">
 
-Use `PAGE >` from the `TELE` screen to view more details.
+  <Clip name="power" />
+
+1. With **SB and SC both up**, hold **POWER**. Release when the controller vibrates and look for the `ROBOTIS` logo.
+2. With K1 off, check that the [battery](/docs/systems/aisapiens/quick_start_guide/operation_guide/#insert-the-battery) is fully seated and the [red stop button](/docs/systems/aisapiens/quick_start_guide/operation_guide/#how-to-use-the-physical-emergency-stop) is released.
+3. Find the battery **power button** at the end of the LED row **nearest K1’s chest**. **Press it once and release it.** Check that **all five LEDs light up together**.
+4. **Press and hold the same button again.** The LEDs light up one by one. Release the button when all five are on. Wait for the controller readings to update.
+
+`Passive` means **Damping**. K1 can sag, so keep it supported.
+
+<small>The animation shows a five-LED battery. The startup ID and battery level are examples.</small>
+
+</Step>
+
+<Step id="status-screen" label="Check link" gantry="attached" title="Press TELE and check Robot Status">
+
+<div className={styles.linkCheck}>
+
+  <ButtonDetail />
+
+  <dl>
+    <div><dt>UPLINK</dt><dd>OK</dd></div>
+    <div><dt>DOWNLINK</dt><dd>OK or OK ?</dd></div>
+    <div><dt>K1 BATT</dt><dd>Percentage and voltage</dd></div>
+    <div><dt>BATT TELE</dt><dd>OK</dd></div>
+  </dl>
+</div>
+
+**Stop on `WEAK`, `LOST`, `LOST ?` or `NO BATT`.** [Check a warning or missing value](#main-status-page).
+
+Once all four checks pass, press **RTN** for the main screen.
+
+</Step>
+
+<Step id="ready-pose" label="Ready Pose" title="Enter Ready Pose on the gantry">
+
+  <Clip name="ready" />
+
+Keep **SB up**. Pull **SC** on the right **one click toward you**. Stop at **Middle**. The display changes from `Passive` to `Fixstand`. Wait about **3 seconds** for K1 to reach Ready Pose.
+
+**Keep the gantry attached.** K1 holds Ready Pose but cannot balance on its own yet.
+
+<small>[K1 Rev. 3 simulation](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/4e5a39a03630d2328d2bfb94a2ccb3821a55e2ce/ai_sapiens_description/urdf/k1_rev3/k1.urdf). The starting posture may vary. The straps illustrate support only.</small>
+
+</Step>
+
+<Step id="velocity" label="Velocity" title="Balance in Velocity before release">
+
+  <Clip name="velocity" />
+
+1. **Center both sticks.** Use the gantry to lower K1 slowly until both feet touch the floor.
+2. Keep **SB up**. Move **SC** from **Middle** to **Down** with one more click toward you.
+3. Check for `Demo_Mode`. With both sticks centered, watch for K1 to balance on its own in Velocity.
+
+**Detach the gantry only when K1 stands steadily.** If K1 still needs support, stop here and keep it attached.
+
+<small>[Simulated sequence](/docs/systems/aisapiens/development_guide/sim2sim/#test-the-deployment-flow). The switches do not release the gantry.</small>
+
+</Step>
+
+<Step id="selecting-and-playing-a-mimic-motion" label="Select motion" title="Select a Mimic motion">
+
+With K1 stable in Velocity and the gantry removed, keep **SC down**, **SB up** and both sticks centered.
+
+  <Clip name="select" />
+
+The **wheel** beside **MDL** is also **ENTER**. Press it inward. While `EDIT` blinks, turn the wheel to choose a motion.
+
+Press the wheel again or press **RTN** to confirm. Check the motion name and look for a steady `VIEW` in the lower right.
+
+<small>This example uses `Mimic_squat`. Motion names, numbers and battery readings may vary.</small>
+
+</Step>
+
+<Step id="play-mimic" label="Play Mimic" title="Keep SC down and lower SB">
+
+  <Clip name="mimic" />
+
+Clear the area and center both sticks. From Velocity, pull **SB** toward you in two clicks. The first click is **Middle**. The second is **Down** and starts Mimic.
+
+**K1 automatically returns to [Velocity](#velocity-controls) when the motion ends**, even with SB down.
+
+- **Replay** — Keep SC down. Move SB to the middle and back down.
+- **Stop early** — With SC down, raise SB all the way up for Velocity. The middle position alone won’t stop playback.
+- **[Change motions](#selecting-and-playing-a-mimic-motion)** — Set SB up and leave SC down.
+
+<small>K1 Rev. 3 squat simulation. The display shows `Demo_Mode` during both Mimic and Velocity. [Motion did not start?](#motion-troubleshooting)</small>
+
+</Step>
+
+</RemoteGuide>
+
+<SectionCard className={styles.stopCard}>
+
+## Emergency Stop {/* #how-to-activate-or-deactivate-emergency-stop */}
+
+<div id="e-stop-switch-guide" className={styles.anchor} />
+
+<StopDetail />
+
+Push both switches beside **POWER** outward together, **left to the left, right to the right**. The red button on K1 cuts actuator power.
+
+<div className={styles.stopPair}>
+<div>
+
+### Activate · 0.5 s or longer {/* #activate-e-stop */}
+
+  <Clip name="activate" />
+
+Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-STOP overlay stays on.
+
+</div>
+<div>
+
+### Release · 3 s or longer {/* #deactivate-e-stop */}
+
+  <Clip name="release" />
+
+**Secure K1 to the gantry first.** When safe, hold both switches outward until the gauge empties and `DEACTIVATED` appears. From the main screen, [check the link](#status-screen) before resuming.
+
+</div>
+</div>
 
 <details className="ai-sapiens-telemetry-details">
-<summary>Robot Status: Overall connection and battery status</summary>
+<summary>How to see the E-STOP guide on the controller</summary>
 
-| Value | Meaning |
+With E-STOP inactive, move either switch once in any direction. The guide opens without changing the stop state. These switches are reserved for E-STOP and do not adjust stick offsets.
+
+</details>
+
+</SectionCard>
+
+## Quick Reference {/* #controller-display-pages */}
+
+<details className="ai-sapiens-telemetry-details" id="controller-layout">
+<summary>Controller buttons and switch directions</summary>
+
+<ControllerMap more />
+
+<ButtonDetail wheel />
+
+**TELE** is the bottom button in the left column. Press **RTN** at the top to return to the main screen. Press the **wheel** beside **MDL** for **ENTER**. Turn the same wheel to scroll.
+
+The two trim switches beside **POWER** control [E-STOP](#e-stop-switch-guide). See [Step 1](#quick-operation-flow) for SB and SC. The layout and display may vary with updates. See [RadioMaster Pocket specifications](https://radiomasterrc.com/products/pocket-radio-controller-m2).
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="mode-switching">
+<summary>All SB and SC combinations</summary>
+
+**SC takes priority.** SB selects an action only when SC is down. `Demo_Mode` appears in several states. Check the switch positions and K1’s balance before proceeding.
+
+<div className={styles.switches}>
+
+| SC | SB | Display and robot response |
+| --- | --- | --- |
+| Up | Any | `Passive` — Damping. K1 can sag. Keep the gantry attached. |
+| Middle | Any | `Fixstand` — K1 holds Ready Pose and needs the gantry. |
+| Down | Up | `Demo_Mode` — Use the sticks for Velocity control. |
+| Down | Middle | `Demo_Mode` — No new request. The current mode may continue. |
+| Down | Down | `Demo_Mode` — Lowering SB starts Mimic. Velocity resumes automatically when playback ends. |
+
+</div>
+
+Start with **SB and SC both up**. The startup check rejects SC down with SB in the middle. To [replay](#play-mimic), move SB to the middle and back down. Moving SB all the way up with SC down requests Velocity.
+
+SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#activate-e-stop).
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="velocity-controls">
+<summary>Walk and turn with the sticks</summary>
+
+Follow [Step 5](#velocity) to enter Velocity and release the gantry safely. Keep **SC down** and **SB up**.
+
+<VelocityControls />
+
+- **Left stick** — Move forward, backward or sideways.
+- **Right stick** — Turn left or right. Up and down have no effect.
+
+Move gradually. Center the sticks to stop walking or turning. **Secure K1 to the gantry** before moving SC to the middle for Ready Pose or up for Damping.
+
+See [`k1_config.yaml`](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/4e5a39a03630d2328d2bfb94a2ccb3821a55e2ce/ai_sapiens_sim2real/config/k1_config.yaml) for the velocity policy and the default return mode after Mimic.
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="motion-troubleshooting">
+<summary>The Mimic motion did not start</summary>
+
+Center the sticks. Check that [Robot Status](#status-screen) shows a healthy link, the robot software is running, and `VIEW` shows the intended motion. Retry only when K1 is stable in Velocity and the area is clear.
+
+- **Already holding SB down?** Keep SC down. Bring SB to the middle, then lower it again. Holding SB down does not restart a motion.
+- **Seeing `Demo_Mode`?** This also appears in Velocity. Check that SC is down before lowering SB.
+- **Only one motion fails?** Check that the motion is [configured on K1](/docs/systems/aisapiens/development_guide/sim2real/#built-in-k1-modes).
+- **Starting pose different?** K1 can [block a motion if the starting tilt differs too much](/docs/systems/aisapiens/development_guide/sim2real/#mimic-entry-check).
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="main-status-page">
+<summary>Link and battery warnings</summary>
+
+Check `Link` in the upper right of the main screen. `OK` means the radio link and battery data are healthy.
+
+`Link LOST` can appear while K1 is off. Wait for a healthy link before operating. `VIEW` only tells you that you are viewing the selected motion.
+
+- **WEAK / LOST / LOST ?** — Stop operating. From a safe position, move closer or check the radio link. The controller may be showing old values.
+- **NO BATT** — Stop operating. The link may be up, but the battery reading is missing or stale. Check K1 power and the telemetry connection before relying on the value.
+
+If `K1 BATT` shows `?` or `?V`, check `BATT TELE`. Keep monitoring the screen while operating.
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="diagnostic-pages">
+<summary>Controller screens and TELE diagnostics</summary>
+
+The main screen shows link and battery status and lets you select Mimic motions. Use `PAGE <` and `PAGE >` to see the `ROBOTIS Docs` QR code and Channel Monitor output.
+
+Press **TELE** for `Robot Status` and **PAGE >** for each additional Lua page. Press **RTN** to return to the main screen. These readings are useful when troubleshooting or contacting support.
+
+<details className="ai-sapiens-telemetry-details">
+<summary>Robot Status — link quality and missing readings</summary>
+
+| Field | How to read it |
 | --- | --- |
-| `UPLINK` | RC control link quality from the controller to the robot receiver. It uses `RQly`: `OK` at `70-100%`, `WEAK` at `1-69%`, and `LOST` at `0%` or missing. |
-| `DOWNLINK` | Telemetry return quality from the robot back to the controller. `OK`, `WEAK`, or `LOST` with a percentage comes from `TQly`. `OK ?` means `TQly` is unavailable but recent battery telemetry confirms that telemetry is arriving. `LOST ?` means neither current `TQly` nor recent battery telemetry is available. |
-| `K1 BATT` | Robot battery percentage and voltage from `Bat%` and `RxBt`. If recent battery telemetry is missing, the value is shown as `?` or `?V`. |
-| `BATT TELE` | Battery telemetry state. `OK` means recent `Bat%` or `RxBt` data exists. `NO BATT` means both battery sources are missing or stale. |
+| `UPLINK` | Controller to K1 receiver, measured by `RQly`. Healthy at 70–100%, weak at 1–69%, lost at 0% or missing. |
+| `DOWNLINK` | K1 to controller. The percentage comes from `TQly`. If it is unavailable, `OK ?` means recent battery data is arriving. `LOST ?` means neither source is current. |
+| `K1 BATT` | `Bat%` gives the percentage and `RxBt` the voltage. `?` or `?V` marks a missing reading. |
+| `BATT TELE` | `OK` when either battery source is recent. `NO BATT` when both are missing or stale. |
+
+The main screen uses EdgeTX sensor freshness. TELE retains the last fresh `Bat%` or `RxBt` for up to **800 ms**, so the main screen can show `Link NO BATT` first.
 
 </details>
 
 <details className="ai-sapiens-telemetry-details">
-<summary>K1 Battery: Robot battery diagnostics</summary>
+<summary>K1 Battery — battery readings</summary>
 
-| Value | Meaning |
+| Field | How to read it |
 | --- | --- |
-| `K1 BATT` | Robot battery percentage and voltage. `Bat%` is `0-100%`; `RxBt` is shown in volts. |
-| `BATT TELE` | `OK` when recent `Bat%` or `RxBt` data exists; `NO BATT` when battery telemetry is missing or stale. |
-| `Curr` | Discharge current in amps when available. It may be hidden if the value is not current. |
-| `Capa` | Consumed capacity in mAh when available. In the current HAT mirror, this is usually `0` and should not be treated as remaining battery capacity. |
+| `K1 BATT` | Charge (`Bat%`, 0–100%) and voltage (`RxBt`, volts). |
+| `BATT TELE` | `OK` if either source is recent. `NO BATT` if neither is. |
+| `Curr` | Discharge current in amps. It may disappear if the reading is stale. |
+| `Capa` | Consumed capacity in mAh. The current HAT mirror usually reports 0. Do not use it to estimate remaining charge. |
 
 </details>
 
 <details className="ai-sapiens-telemetry-details">
-<summary>ELRS Link: RC uplink diagnostics</summary>
+<summary>ELRS Link — control signal to K1</summary>
 
-| Value | Meaning |
+| Field | How to read it |
 | --- | --- |
-| `1RSS` | Receiver antenna 1 signal strength. Negative values are normal; less negative is stronger. |
-| `2RSS` | Receiver antenna 2 signal strength. Negative values are normal; less negative is stronger. |
-| `RQly` | RC uplink quality in percent. `70-100%` is healthy, `1-69%` is weak, and `0%` or missing means lost. |
+| `1RSS` / `2RSS` | Signal strength at receiver antennas 1 and 2. Negative values are normal. Closer to zero is stronger. |
+| `RQly` | Uplink quality. `OK` at 70–100%, `WEAK` at 1–69%, `LOST` at 0% or missing. |
 | `RSNR` | Uplink signal-to-noise ratio in dB. Higher is better. |
-| `ANT` | Receiver antenna selection value. Use it mainly for antenna diversity diagnostics. |
+| `ANT` | Selected receiver antenna, useful for checking antenna diversity. |
 
 </details>
 
 <details className="ai-sapiens-telemetry-details">
-<summary>ELRS RF: RF and telemetry downlink diagnostics</summary>
+<summary>ELRS RF — radio settings and return signal</summary>
 
-| Value | Meaning |
+| Field | How to read it |
 | --- | --- |
-| `RFMD` | ELRS RF mode or packet-rate indicator. Compare it with the configured ELRS mode. |
-| `TPWR` | Radio transmit power in mW. It should match the configured transmit power. |
-| `TRSS` | Telemetry/downlink signal strength as seen by the transmitter side. Negative values are normal; less negative is stronger. |
-| `TQly` | Telemetry return quality in percent. `70-100%` is healthy, `1-69%` is weak, and `0%` or missing means lost or unavailable. |
-| `TSNR` | Downlink signal-to-noise ratio in dB. Higher is better. |
+| `RFMD` | RF mode or packet rate. Compare it with the configured ELRS mode. |
+| `TPWR` | Transmit power in mW. Compare it with the configured power. |
+| `TRSS` | Return signal strength at the transmitter. Negative values are normal. Closer to zero is stronger. |
+| `TQly` | Return quality. 70–100% is healthy, 1–69% is weak, and 0% or missing means lost or unavailable. See `DOWNLINK` for the fallback when unavailable. |
+| `TSNR` | Return signal-to-noise ratio in dB. Higher is better. |
 
 </details>
 
-If you only need to operate the robot, check `Robot Status` first.
-Use the diagnostic pages when the main status page does not look normal or when sharing information with support.
+</details>
 
-## Mode Switching
+<details className="ai-sapiens-telemetry-details" id="power-off">
+<summary>Power off K1 and the controller</summary>
 
-**`SC` selects the main robot state. `SB` matters only when `SC` is down.**
+1. Center the sticks. Secure K1 to the gantry, then move SC up for Damping.
+2. Hold the battery power button for **1 second**. Confirm K1 is off before removing the battery.
+3. Hold the controller power button until the screen turns off.
 
-The image below shows the `SB` positions from above, with the antenna side at the top and the user side at the bottom.
-`SB` and `SC` use the same `UP`, `MIDDLE`, and `DOWN` orientation.
-
-<figure className="radiomaster-sb-positions">
-  <img
-    src="/img/systems/aisapiens/quick_start_guide/using_remote_controller/radiomaster_sb_positions_top_view.png"
-    alt="Top-view illustration of the RadioMaster Pocket showing the SB switch in its up, middle, and down positions"
-  />
-</figure>
-
-<details className="ai-sapiens-telemetry-details">
-<summary>SC and SB mode combinations</summary>
-
-| `SC` | `SB` | Screen | Robot action | When to use it |
-| --- | --- | --- | --- | --- |
-| Up | Any | `Passive` | **Damping:** Resists joint movement without pulling the robot toward a target pose. The robot may sag, and this is not motor-off or E-STOP. | Recommended at startup and for a safe fallback. Control loss, input timeout, or a safety error also requests Damping automatically. |
-| Middle | Any | `Fixstand` | **Ready Pose:** Moves to the prepared standing pose over about 3 seconds, then actively holds it. | After checking that the area is safe, before entering Velocity or Mimic control. |
-| Down | Up | `Demo_Mode` | **Velocity control:** Uses the policy configured in `ai_sapiens/ai_sapiens_sim2real/config/k1_config.yaml`. | When driving the robot with the gimbals. |
-| Down | Middle | `Demo_Mode` | No new mode request; the current mode normally remains active. | Use only as a neutral selection between active requests. It is not Damping or E-STOP. |
-| Down | Down | `Demo_Mode` | Play the selected Mimic motion. | After selecting the desired motion on the main screen. |
+See the [power-off video](/docs/systems/aisapiens/quick_start_guide/operation_guide/#power-off).
 
 </details>
 
-**`SC` takes priority, so `SB` has no effect while `SC` is up or in the middle.**
-The recommended flow is: start with `SC` up, check the surroundings, move `SC` to the middle and wait for Ready Pose, then move `SC` down and select the required `SB` position.
-To stop active control, move `SC` to the middle for Ready Pose or up for Damping.
-Do not start with `SC` down and `SB` in the middle; the startup safety check does not accept this combination.
-
-### Velocity Controls
-
-Move `SC` down and `SB` up to enter Velocity control, then use the gimbals as follows:
-
-<figure
-  className="radiomaster-velocity-controls"
-  role="img"
-  aria-label="The left gimbal controls forward, backward, left, and right movement. The right gimbal controls left and right turning, while its vertical axis is not used."
->
-  <div className="radiomaster-velocity-controls__canvas">
-    <img
-      src="/img/systems/aisapiens/quick_start_guide/using_remote_controller/radiomaster_velocity_controls_base.png"
-      alt=""
-    />
-    <svg
-      className="radiomaster-velocity-controls__overlay"
-      viewBox="0 0 1672 941"
-      aria-hidden="true"
-    >
-      <defs>
-        <marker id="radiomaster-move-arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M0,0 L7,3.5 L0,7 Z" className="radiomaster-velocity-controls__marker--move" />
-        </marker>
-        <marker id="radiomaster-turn-arrow" markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
-          <path d="M0,0 L7,3.5 L0,7 Z" className="radiomaster-velocity-controls__marker--turn" />
-        </marker>
-      </defs>
-      <line x1="423" y1="457" x2="710" y2="457" className="radiomaster-velocity-controls__line radiomaster-velocity-controls__line--move" markerStart="url(#radiomaster-move-arrow)" markerEnd="url(#radiomaster-move-arrow)" />
-      <line x1="575" y1="335" x2="575" y2="580" className="radiomaster-velocity-controls__line radiomaster-velocity-controls__line--move" markerStart="url(#radiomaster-move-arrow)" markerEnd="url(#radiomaster-move-arrow)" />
-      <line x1="972" y1="457" x2="1228" y2="457" className="radiomaster-velocity-controls__line radiomaster-velocity-controls__line--turn" markerStart="url(#radiomaster-turn-arrow)" markerEnd="url(#radiomaster-turn-arrow)" />
-      <line x1="1095" y1="360" x2="1095" y2="555" className="radiomaster-velocity-controls__unused-line" />
-      <path d="M1081,340 L1109,368 M1109,340 L1081,368" className="radiomaster-velocity-controls__unused-mark" />
-    </svg>
-  </div>
-  <figcaption className="radiomaster-velocity-controls__legend">
-    <span><i className="radiomaster-velocity-controls__key radiomaster-velocity-controls__key--move" />Move</span>
-    <span><i className="radiomaster-velocity-controls__key radiomaster-velocity-controls__key--turn" />Turn</span>
-    <span><i className="radiomaster-velocity-controls__key radiomaster-velocity-controls__key--unused" />Not used</span>
-  </figcaption>
-</figure>
-
-| Gimbal input | Robot movement |
-| --- | --- |
-| Left gimbal up / down | Move forward / backward |
-| Left gimbal left / right | Move left / right |
-| Right gimbal left / right | Turn left / right |
-| Right gimbal up / down | Not used for Velocity control |
-
-Move the gimbals gradually and return them to the center to stop the commanded movement.
-
-### Selecting and Playing a Mimic Motion
-
-Select the motion on the main screen, then trigger it with `SC` and `SB`.
-
-{/* IMAGE PLACEHOLDER: Add an image of the main screen showing Mode 00/09, the mimic name, and VIEW/EDIT state. */}
-
-On the RadioMaster Pocket, `ENTER` means **pressing the scroll wheel inward like a button**.
-
-1. On the main screen, press `ENTER` to change `VIEW` to `EDIT`.
-2. Rotate the scroll wheel to select a Mimic motion.
-3. Press `ENTER` or `RTN` to return to `VIEW`.
-4. Move `SC` down, then move `SB` down to play the selected motion.
-
-{/* IMAGE PLACEHOLDER: Add a short GIF showing mode selection on the main screen, moving SC down, and moving SB down. */}
-
-Holding `SB` down does not restart the motion.
-To play it again, move `SB` to the middle or up, then move it down again.
-
-If the robot does not play the selected motion, check that `SC` and `SB` are both down, `UPLINK` is `OK`, and the robot software is running normally.
-
-## How to Activate or Deactivate Emergency Stop
-
-The remote controller includes a dedicated Emergency Stop (E-STOP) function using the E-STOP switches.
-Use this function when you need to stop AI Sapiens immediately from the remote controller.
-
-:::warning
-Always keep enough space around the robot before activating or releasing E-STOP.
-Release E-STOP only after confirming that the robot and the surrounding area are safe.
-:::
-
-:::tip
-If E-STOP is inactive and you are unsure how to use it, move either E-STOP switch in any direction once.
-The controller will show the activation and deactivation guide without changing the E-STOP state.
-:::
-
-### E-STOP Switch Guide
-
-The E-STOP instruction overlay shows the activation and deactivation gestures on the controller display.
-
-{/* IMAGE PLACEHOLDER: Add an image or GIF showing any E-STOP switch input opening the E-STOP instruction overlay. */}
-
-**The E-STOP switches are reserved for the E-STOP gesture and guide display**, so they do not adjust the joystick offset.
-
-### Activate E-STOP
-
-To activate E-STOP:
-
-1. **Push both E-STOP switches outward simultaneously**: the left switch **to the left** and the right switch **to the right**.
-2. Hold both E-STOP switches outward for at least 0.5 seconds.
-
-While holding the switches, the E-STOP gauge fills on the controller display and the controller beeps several times.
-When activation is complete, the display shows `ACTIVATED`.
-
-![Activating E-STOP with both switches](/img/systems/aisapiens/quick_start_guide/using_remote_controller/estop_activate.gif)
-
-When E-STOP is active, the controller keeps the E-STOP overlay visible.
-
-### Deactivate E-STOP
-
-To deactivate E-STOP:
-
-1. Make sure it is safe to release the emergency stop.
-2. **Push both E-STOP switches outward simultaneously**: the left switch **to the left** and the right switch **to the right**.
-3. Hold both E-STOP switches outward for at least 3 seconds.
-
-While holding the switches, the E-STOP gauge decreases on the controller display.
-When deactivation is complete, the display shows `DEACTIVATED`.
-
-![Deactivating E-STOP with both switches](/img/systems/aisapiens/quick_start_guide/using_remote_controller/estop_deactivate.gif)
-
-After E-STOP is deactivated, the E-STOP overlay is cleared and the controller returns to the main screen.
+</div>
