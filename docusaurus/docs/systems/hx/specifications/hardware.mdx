@@ -1,11 +1,11 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import HXUrdfViewer from '@site/src/components/HXUrdfViewer';
-import {HX5_D20_RIGHT_VIEWER} from '@site/src/components/HXUrdfViewer/presets';
+import {HX5_D20_RIGHT_VIEWER, HX5_D20_REV3_RIGHT_VIEWER} from '@site/src/components/HXUrdfViewer/presets';
 
 # ROBOTIS Hand
 
-<img src="/img/systems/hx5_d20/specifications/hardware/hx5_d20_rev2.png" width="400"/>
+<img src="/img/systems/hx5_d20/specifications/hardware/hx5_d20_rev2.png" alt="ROBOTIS Hand HX5-D20 Rev. 2" width="400"/>
 
 ## Product Models
 <img src="/img/systems/hx5_d20/specifications/hardware/hx5_d20_lineup_R.png"/>
@@ -15,11 +15,43 @@ import {HX5_D20_RIGHT_VIEWER} from '@site/src/components/HXUrdfViewer/presets';
 High-DOF multi-finger robot hands designed for AI Worker / OMY platforms.
 
 <Tabs groupId="robot-type">
-<TabItem value="hx5-d20" label="HX5-D20">
+<TabItem value="hx5-d20" label="HX5-D20" className="hx-revisions">
 
-<div style={{marginBottom: '2rem'}}>
+### Interactive Model
+
+Select a hardware revision to inspect the right hand. Zoom in on the thumb and fingertips to compare their shapes.
+
+<Tabs groupId="hx5-d20-revision" lazy>
+<TabItem value="rev3" label="Rev. 3">
+  <HXUrdfViewer {...HX5_D20_REV3_RIGHT_VIEWER} />
+</TabItem>
+<TabItem value="rev2" label="Rev. 2">
   <HXUrdfViewer {...HX5_D20_RIGHT_VIEWER} />
+</TabItem>
+</Tabs>
+
+### Hardware Revisions
+
+The HX5-D20 Rev. 3 has a rounded fingertip with **10 sensing cells** arranged in four rows. Rev. 2 has **9 sensing cells** in a square grid. Each cell reports a raw pressure value from 0 to 255.
+
+<div className="hx-revision-comparison">
+
+| Feature | Rev. 2 | Rev. 3 |
+| :--- | :---: | :---: |
+| Fingertip | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev2.webp" alt="Rev. 2 fingertip with a flat top and angled back" width="120" /> | <img src="/img/systems/hx5_d20/specifications/hardware/fingertip_rev3.webp" alt="Rev. 3 fingertip with a rounded profile" width="120" /> |
+| Sensor layout | <img src="/img/systems/hx5_d20/specifications/hardware/layout_rev2.svg" alt="Three rows of three cells" width="62" /><br />3 × 3 | <img src="/img/systems/hx5_d20/specifications/hardware/layout_rev3.svg" alt="Four rows of two, three, three and two cells" width="62" /><br />2–3–3–2 |
+| Cells per fingertip | 9 | 10 |
+| Cells per hand | 45 | 50 |
+| Finger Tip Version | `0` | `1` |
+| ROS 2 model | <code>hx5_d20_<wbr />rev2</code> | <code>hx5_d20_<wbr />rev3</code> |
+
 </div>
+
+:::info[Which revision do I have?]
+
+ROS 2 reads **Finger Tip Version** at [controller address 113](/docs/systems/hx/specifications/control_table#finger-tip-version-113) during hardware startup. To check the revision without starting the controllers, follow the [Setup Guide](/docs/systems/hx/quick_start_guide/setup_guide#identify-the-hardware-revision).
+
+:::
 
 ### Main Specifications
 
@@ -31,7 +63,7 @@ High-DOF multi-finger robot hands designed for AI Worker / OMY platforms.
 | Control Frequency         | 1 kHz                                           |
 | Weight                    | 1,000 g ± 2%                                    |
 | Operating Voltage         | 24 V                                            |
-| TIP Sensor                | 9-array sensor, 0 ~ 255 value                   |
+| Fingertip tactile sensor  | 1 per finger, [9 or 10 cells depending on revision](#hardware-revisions) |
 | Operating Mode            | Direct Control Mode  <br /> Preset Motion Mode    |
 | Maximum Load for Envelop  | 15 kg                                           |
 | Max Finger Tip Force      | 14 N                                            |
@@ -60,6 +92,9 @@ High-DOF multi-finger robot hands designed for AI Worker / OMY platforms.
 | Command Format    | DYNAMIXEL Protocol 2.0, Modbus-RTU       |
 
 > \* Exact low-level control mode and interfaces will be finalized with the ROS 2 drivers.
+
+<Tabs groupId="robot-type">
+<TabItem value="hx5-d20" label="HX5-D20">
 
 ### Device ID Assignment
 
@@ -128,3 +163,6 @@ High-DOF multi-finger robot hands designed for AI Worker / OMY platforms.
 | 162 |  Left Pinky MCP Pitch | finger_l_joint18 |    0° ~ 115°|
 | 163 |  Left Pinky PIP       | finger_l_joint19 |    0° ~ 90° |
 | 164 |  Left Pinky DIP       | finger_l_joint20 |    0° ~ 90° |
+
+</TabItem>
+</Tabs>

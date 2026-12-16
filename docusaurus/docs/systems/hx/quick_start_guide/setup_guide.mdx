@@ -29,10 +29,18 @@ This guide will walk you through the process of setting up your ROBOTIS Hand har
  - Connect the **SMPS** and the **4-pin robot cable** to the U2D2 Power Hub<br />
  - Connect the **4-pin robot cable** to the 4-pin port of the HX5-D20
 
+:::info[HX5-D20 hardware revisions]
+
+Rev. 2 and Rev. 3 use the same connections. ROS 2 detects the fingertip revision automatically during hardware startup. You can also [check the revision before starting the controllers](#identify-the-hardware-revision).
+
+:::
+
 </TabItem>
 </Tabs>
 
 ## Software Setup
+
+Use [ROBOTIS Hand 1.1.0 or later](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand/CHANGELOG.rst) for HX5-D20 Rev. 3 support.
 
 ### Prerequisites
 - **Operating System**: Any Linux distribution<br />
@@ -93,6 +101,22 @@ volumes:
    # Stop container
    ./docker/container.sh stop
    ```
+
+### Identify the Hardware Revision
+
+With the HX5-D20 connected and powered on, enter the container and run the command for your hand. Close DYNAMIXEL Wizard and stop any running hand controllers first so the serial port is available. Replace `/dev/ttyUSB0` if your U2D2 uses a different port.
+
+```bash
+# Right hand
+ros2 run robotis_hand_bringup detect_hand_model --port /dev/ttyUSB0 --controller-id 110
+
+# Left hand
+ros2 run robotis_hand_bringup detect_hand_model --port /dev/ttyUSB0 --controller-id 140
+```
+
+The tool reads [Finger Tip Version (113)](/docs/systems/hx/specifications/control_table#finger-tip-version-113) without starting any robot nodes. For example, `110: hx5_d20_rev3` identifies a right hand with Rev. 3 fingertips. A Rev. 2 hand reports `hx5_d20_rev2`.
+
+[Compare the fingertip layouts](/docs/systems/hx/specifications/hardware#hardware-revisions) or continue to the [Operation Guide](/docs/systems/hx/quick_start_guide/operation_guide).
 
 ### Docker Command Guide
 

@@ -70,6 +70,7 @@ The default value for the RAM area is the value set when power is applied to the
 | 100         | 2                | 40051               | RAM      | Realtime Tick              | R          | 0                 | 0 ~ 32,767  | 1 [msec]  |
 | 102         | 2                | 40052               | RAM      | Present Input Voltage      | R          | -                 | -           | 0.01 [V]  |
 | 106         | 1                | 40054 (Lo byte)     | RAM      | Status                     | R          | 0                 | -           | -         |
+| 113         | 1                | -                   | -        | [Finger Tip Version](#finger-tip-version-113) | R | - | 0, 1 | - |
 | 122         | 2                | N/A                 | EEPROM   | Indirect Address 1         | RW         | 0                 | 512 ~ 1,023 | -         |
 | 124         | 2                | N/A                 | EEPROM   | Indirect Address 2         | RW         | 0                 | 512 ~ 1,023 | -         |
 | ...         | ...              | ...                 | ...      | ...                        | ...        | ...               | ...         | ...       |
@@ -430,6 +431,17 @@ Represents the current status of ROBOTIS Hand.
 | 1 | - | Unused, always '0' |
 | 0 | Input Voltage Error | When the applied voltage is outside the set operating voltage range |
 
+
+### Finger Tip Version (113)
+
+The HX5-D20 hand controller reports the fingertip revision in one byte. ROS 2 reads this value during hardware startup to select the hand description and the pressure channels for each fingertip.
+
+| Value | Hardware revision | ROS 2 model |
+| --- | --- | --- |
+| `0` | HX5-D20 Rev. 2 | `hx5_d20_rev2` |
+| `1` | HX5-D20 Rev. 3 | `hx5_d20_rev3` |
+
+See [Identify the hardware revision](/docs/systems/hx/quick_start_guide/setup_guide#identify-the-hardware-revision) for the command to read this value.
 
 ### Indirect Address (122 ~ 632), Indirect Data (634 ~ 889)
 Users can use this function to collect and use necessary control tables.  

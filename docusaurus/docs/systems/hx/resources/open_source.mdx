@@ -7,7 +7,7 @@ The ROBOTIS Hand open-source stack provides the ROS 2 software, robot descriptio
 :::tip[Where should I start?]
 
 - To set up and operate the hand, start with [`robotis_hand`](https://github.com/ROBOTIS-GIT/robotis_hand) and the [Setup Guide](/docs/systems/hx/quick_start_guide/setup_guide).
-- For the currently available simulation model, see the [Simulation Overview](/docs/systems/hx/simulation).
+- For simulation models and launch options, see the [Simulation Overview](/docs/systems/hx/simulation).
 
 :::
 
@@ -20,12 +20,12 @@ The ROBOTIS Hand open-source stack provides the ROS 2 software, robot descriptio
 
 ## Simulation Models
 
-The following robot-description and simulation models are available for ROBOTIS Hand.
+Choose the [HX5-D20 hardware revision](/docs/systems/hx/specifications/hardware#hardware-revisions) that matches your fingertips. Each MuJoCo folder contains scenes for the left hand, the right hand and both hands together.
 
-| Format | Repository location | Use |
-|:-------|:--------------------|:----|
-| <span className="badge badge--secondary repository-category-badge">URDF</span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/urdf">robotis_hand_description/urdf</GitHubRepositoryLink> | ROS 2 robot description and visualization |
-| <span className="badge badge--secondary repository-category-badge">MJCF</span> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/mujoco/hx5_d20_rev2">robotis_hand_description/mujoco/hx5_d20_rev2</GitHubRepositoryLink> | HX5-D20 rev2 MuJoCo models and left-, right-, and dual-hand scenes |
+| Model | Gazebo / RViz | MuJoCo |
+|:------|:--------------|:-------|
+| HX5-D20 Rev. 3 | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/urdf/hx5_d20_rev3">URDF</GitHubRepositoryLink> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/mujoco/hx5_d20_rev3">MJCF</GitHubRepositoryLink> |
+| HX5-D20 Rev. 2 | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/urdf/hx5_d20_rev2">URDF</GitHubRepositoryLink> | <GitHubRepositoryLink href="https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/mujoco/hx5_d20_rev2">MJCF</GitHubRepositoryLink> |
 
 USD models are not currently listed for ROBOTIS Hand.
 
