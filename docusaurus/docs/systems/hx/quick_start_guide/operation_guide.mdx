@@ -20,7 +20,7 @@ After accessing the ROBOTIS Hand Docker container, start the Zenoh daemon. For c
 zenohd
 ```
 
-For more information on Zenoh, see [Zenoh Communication](/docs/systems/hx5_d20/quick_start_guide/zenoh_communication).
+For more information on Zenoh, see [Zenoh Communication](/docs/systems/hx/quick_start_guide/zenoh_communication).
 
 In a separate terminal, access the same Docker container and launch the ROBOTIS Hand bringup script:
 <Tabs groupId="robot-type">
@@ -42,7 +42,7 @@ Once the command is executed, the system will perform the following steps:
 1. **Initial Positioning**: The ROBOTIS Hand moves to its initial position
 2. **Topic Subscription**: The node begins subscribing to the input topic
 
-The ROBOTIS Hand controller will now subscribe to the input topic described in the [Software Specifications](/docs/systems/hx5_d20/specifications/software#controller-configuration-joint-mapping).
+The ROBOTIS Hand controller will now subscribe to the input topic described in the [Software Specifications](/docs/systems/hx/specifications/software#controller-configuration-joint-mapping).
 
 (Optional) For visualization, add the option `start_rviz:=true` at the end of the command:
 <Tabs groupId="robot-type">
