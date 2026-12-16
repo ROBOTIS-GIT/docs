@@ -76,7 +76,15 @@ const cycloSidebar: SidebarsConfig[string] = [
         ],
       },
       doc('software/cyclo/cyclo_flow', 'Cyclo Flow'),
-      doc('software/cyclo/cyclo_os', 'Cyclo OS'),
+      {
+        type: 'category',
+        label: 'Cyclo OS',
+        link: {type: 'doc', id: 'software/cyclo/cyclo_os'},
+        items: [
+          doc('software/cyclo/os/os_update', 'OS Update'),
+          doc('software/cyclo/os/build', 'Build'),
+        ],
+      },
     ],
   },
 ];

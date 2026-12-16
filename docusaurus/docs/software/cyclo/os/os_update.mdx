@@ -1,0 +1,97 @@
+---
+title: OS Update
+description: Update the Cyclo OS image with the mender-update command.
+---
+
+Cyclo OS uses [Mender](https://mender.io/) for over-the-air (OTA) OS updates. This page describes how to update the OS image with the `mender-update` command.
+
+## Prerequisites
+
+- Download the `.mender` file for your product and version from [Cyclo OS Releases](https://github.com/ROBOTIS-GIT/cyclo_os/releases). Choose `aisapiens-k1` for AI Sapiens K1 or `omy` for OMY.
+- Connect to the device as root over SSH. See your product's setup guide for connection details.
+- Stop the robot and place it in a safe position before updating.
+
+## Update Procedure
+
+### 1. Install the OS Image
+
+:::danger
+Updating the OS erases all data outside `/data` (Docker images and container data under `/data/docker-data` are preserved). Back up important files and configuration to another machine before proceeding.
+:::
+
+From your computer, copy the `.mender` file for your product and OS version to the device:
+
+```bash title="Local computer"
+scp /path/to/update.mender root@<device-address>:update.mender
+```
+
+```bash title="Device (SSH)"
+mender-update install ~/update.mender
+```
+
+Installation may take several minutes.
+
+:::warning
+Do not interrupt the update or turn off the power while installation is in progress.
+:::
+
+### 2. Reboot
+
+After installation succeeds, reboot to apply the new OS:
+
+```bash title="Device (SSH)"
+reboot
+```
+
+### 3. Verify the New OS
+
+:::note
+If SSH reports `REMOTE HOST IDENTIFICATION HAS CHANGED!`, verify the device identity and new host key, then remove the saved key for the address used to connect:
+
+```bash title="Local computer"
+ssh-keygen -R <device-address>
+```
+
+:::
+
+Once the device has booted, reconnect over SSH as `root`.
+
+:::info
+For Cyclo OS 0.3.2 or later, see [Default Credentials](/docs/software/cyclo/cyclo_os#default-credentials) for the default `root` password.
+:::
+
+```bash title="Device (SSH)"
+cat /etc/os-release
+```
+
+Confirm that the product and version are correct and that the device works as expected.
+
+### 4. Commit the Update
+
+If verification passes, commit the update to make it permanent:
+
+```bash title="Device (SSH)"
+mender-update commit
+```
+
+:::note
+Without commit, the device may roll back to the previous OS on a subsequent reboot.
+:::
+
+We recommend changing the passwords for both `root` and `cyclo` after committing the update.
+
+## Rollback
+
+If the new OS does not work correctly, roll back before committing:
+
+```bash title="Device (SSH)"
+mender-update rollback
+```
+
+After rollback succeeds, reboot:
+
+```bash title="Device (SSH)"
+reboot
+```
+
+For help, visit our [Discord server](https://discord.gg/robotis).
