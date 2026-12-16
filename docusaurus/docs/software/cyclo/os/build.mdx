@@ -28,7 +28,7 @@ cd cyclo_os
 git checkout <release-tag-or-commit>
 ```
 
-Replace `<release-tag-or-commit>` with the revision to build. Public source release is planned.
+Replace `<release-tag-or-commit>` with the revision to build.
 
 ## 3. Build the Image
 
@@ -36,10 +36,10 @@ Run the command for your product from the repository root:
 
 ```bash title="Build computer"
 # AI Sapiens K1
-./scripts/kas-container.sh --ssh-dir /path/to/build-ssh build kas/aisapiens-k1.yml
+./scripts/kas-container.sh build kas/aisapiens-k1.yml
 
 # OMY
-./scripts/kas-container.sh --ssh-dir /path/to/build-ssh build kas/omy.yml
+./scripts/kas-container.sh build kas/omy.yml
 ```
 
 ## Build Outputs
