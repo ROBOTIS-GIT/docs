@@ -19,7 +19,7 @@ const patterns = [
   {
     id: 'estop', color: 'Red', rhythm: 'Moves in one direction', title: 'Emergency stop',
     detail: 'One of K1’s two stop switches is active, or the controller sent an E-STOP command on channel 12 (CH12).',
-    recommendation: 'After releasing the E-STOP, turn K1 off and back on before resuming operation.',
+    recommendation: 'After releasing the E-STOP, turn K1 off. Set both SB and SC to Up and center both sticks. Turn K1 back on and check the controller link.',
   },
   {
     id: 'dxl', color: 'Blue', rhythm: '3 flashes per second', title: 'DXL link error',
@@ -96,6 +96,7 @@ export default function ChestLED() {
             <video ref={video} src={src} width="1440" height="960" muted loop playsInline
               preload="metadata" aria-label={`Simulated K1 chest LED. ${active.color}. ${active.rhythm}.`}
               onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+              onEmptied={() => setPlaying(false)}
               onClick={toggle} />
             <button type="button" onClick={toggle} aria-label={playing ? 'Pause LED preview' : 'Play LED preview'}>
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">

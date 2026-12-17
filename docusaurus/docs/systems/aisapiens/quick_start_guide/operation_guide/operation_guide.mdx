@@ -184,7 +184,7 @@ Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-S
 
 **Secure K1 to the gantry first.** When safe, hold both switches outward until the gauge empties and `DEACTIVATED` appears.
 
-After release, **turn K1 off and back on**. [Check the controller link](#status-screen) before resuming operation.
+After release, **turn K1 off**. [Set both SB and SC to Up](#quick-operation-flow) and center both sticks. Turn K1 back on and [check the controller link](#status-screen) before resuming operation.
 
 </div>
 </div>
@@ -216,9 +216,9 @@ Press the red button firmly **until it latches**. K1 enters the emergency stop s
 
   <Clip name="physicalRelease" />
 
-**Check that K1 and the surrounding area are safe.** Twist the button **clockwise** along the `RESET` arrows and let it pop back out.
+**Secure K1 to the gantry first.** Check that K1 and the surrounding area are safe. Twist the button **clockwise** along the `RESET` arrows and let it pop back out.
 
-After release, **turn K1 off and back on**. Follow the normal [power-on procedure](#power-on) and [check the controller link](#status-screen) before [selecting a mode](#mode-switching).
+After release, **turn K1 off**. [Set both SB and SC to Up](#quick-operation-flow) and center both sticks. [Turn K1 back on](#power-on) and [check the controller link](#status-screen) before [selecting a mode](#mode-switching).
 
 </div>
 </div>
@@ -257,7 +257,9 @@ The line below the motion name shows **what the switches request**. K1’s actua
 
 </div>
 
-Start with **SB and SC both up**. The startup check rejects SC down with SB in the middle. To [replay](#play-mimic), move SB to the middle and back down. Moving SB all the way up with SC down requests Velocity.
+Start with **SB and SC both up** and both sticks centered. At startup, K1 accepts only `Damping` or `ReadyPose` as the first mode request.
+
+To [replay](#play-mimic), move SB to the middle and back down. Moving SB all the way up with SC down requests Velocity.
 
 SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#activate-e-stop).
 
