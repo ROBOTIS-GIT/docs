@@ -4,13 +4,13 @@ import styles from './ChestLED.module.css';
 
 const restartBoth = 'We recommend turning off both K1 and the controller. Turn the controller back on first, then K1.';
 
-// K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The diffused light is
-// simulated from K1 HAT C5 Status Auto output at 40 ms intervals.
-// cyclo_firmware@29876783, products/k1_hat_c5/app/App/Src/services/led_service.c
+// K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The clips use the 14 LED
+// values in k1-led-100fps.csv, sampled at 50 fps or 100 fps for 90 ms changes.
+// cyclo_firmware@e13a6e2b, products/k1_hat_c5/app/App/Src/services/led_service.c
 const patterns = [
   {
     id: 'normal', color: 'Cyan', rhythm: '2 pulses every 2 s', title: 'Normal',
-    detail: 'The first pulse is brighter than the second. The light stays dim between pairs.',
+    detail: 'The first pulse is brighter than the second. The light stays dim for 1.3 seconds before the next pair.',
   },
   {
     id: 'waiting', color: 'Orange', rhythm: 'Moves in one direction', title: 'Waiting',
