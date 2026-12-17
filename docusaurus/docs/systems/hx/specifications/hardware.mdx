@@ -49,7 +49,19 @@ The HX5-D20 Rev. 3 has a rounded fingertip with **10 sensing cells** arranged in
 
 :::info[Which revision do I have?]
 
-When you [start the hand](/docs/systems/hx/quick_start_guide/operation_guide#running-the-robotis-hand), the ROS 2 bringup script automatically detects the hand revision and shows the model in the startup log.
+With [`robotis_hand`](https://github.com/ROBOTIS-GIT/robotis_hand) v1.1.1 or later, you can check the revision without moving the hand. Run this read-only command inside the [ROBOTIS Hand Docker container](/docs/systems/hx/quick_start_guide/setup_guide#container-management) when no other process is using the serial port.
+
+Replace `/dev/ttyUSB0` with your serial port. Use `110` for the right hand or `140` for the left.
+
+```bash
+cd ~/ros2_ws/src/robotis_hand/robotis_hand_bringup
+python3 -m robotis_hand_bringup.hand_detection \
+  --port /dev/ttyUSB0 --controller-id 110
+```
+
+If detection fails, check the power supply, USB connection, serial port, and controller ID, then try again.
+
+[Starting the hand](/docs/systems/hx/quick_start_guide/operation_guide#running-the-robotis-hand) automatically detects the model, logs it, and moves the hand to its initial position.
 
 :::
 

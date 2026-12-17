@@ -298,9 +298,21 @@
   "/docs/systems/hx5_d20/resources/release_notes": "/docs/systems/hx/resources/release_notes",
   "/docs/systems/hx5_d20/simulation/gazebo": "/docs/systems/hx/simulation/gazebo",
   "/docs/systems/hx5_d20/simulation": "/docs/systems/hx/simulation",
-  "/docs/systems/hx5_d20/specifications/control_table": "/docs/systems/hx/specifications/control_table",
+  "/docs/systems/hx5_d20/specifications/control_table": {
+    "to": "/docs/systems/hx/specifications/control_table",
+    "anchors": {
+      "indirect-address-122632-indirect-data-634889": "indirect-address-122--632-indirect-data-634--889",
+      "tablesync-id-read-address-read-size-write-address-write-size-read-data-write-data-10242013": "tablesync-id-read-address-read-size-write-address-write-size-read-data-write-data-1024--2013"
+    }
+  },
   "/docs/systems/hx5_d20/specifications/hardware": "/docs/systems/hx/specifications/hardware",
-  "/docs/systems/hx5_d20/specifications/software": "/docs/systems/hx/specifications/software",
+  "/docs/systems/hx5_d20/specifications/software": {
+    "to": "/docs/systems/hx/specifications/software",
+    "anchors": {
+      "controller-configuration-joint-mapping": "controller-configuration--joint-mapping",
+      "controller-yaml-example-link": "controller-yaml-example"
+    }
+  },
   "/docs/systems/hx5_d20/support/contact_us": "/docs/systems/hx/support/contact_us",
   "/docs/systems/hx5_d20/support/faq": "/docs/systems/hx/support/faq",
   "/docs/systems/hx5_d20/support/issues": "/docs/systems/hx/support/issues",
