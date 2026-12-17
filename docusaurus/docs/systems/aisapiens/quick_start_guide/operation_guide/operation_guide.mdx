@@ -53,8 +53,7 @@ Find **SB** beside the round **DSC** port and **SC** beside **USB**. Each switch
 3. Check that the [red stop button](#how-to-use-the-physical-emergency-stop) is released. **Press and release the battery power button once.** Check that **all five LEDs light up together**.
 4. **Press and hold the same button again.** The LEDs light up one by one. Release the button when all five are on. Wait for the controller readings to update.
 
-A moving orange light on the chest means K1 is waiting for a control request.
-`Passive` means **Damping**. K1 can sag, so keep it supported.
+With both switches up, the main screen shows `Damping` below the motion name. An orange light moving across K1’s chest means K1 is waiting for a control request. **Keep K1 supported** because it can sag in Damping.
 
 <small>The animation shows a five-LED battery. The startup ID and battery level are examples.</small>
 
@@ -76,7 +75,7 @@ A moving orange light on the chest means K1 is waiting for a control request.
 
 **Stop on `WEAK`, `LOST`, `LOST ?` or `NO BATT`.** [Check a warning or missing value](#main-status-page).
 
-Once all four checks pass, press **RTN** for the main screen.
+Once all four checks pass, press **RTN**. Check that the main screen still shows `Damping`.
 
 </Step>
 
@@ -86,7 +85,7 @@ Once all four checks pass, press **RTN** for the main screen.
 
   <Clip name="ready" />
 
-Keep **SB up**. Pull **SC** on the right **one click toward you**. Stop at **Middle**. The display changes from `Passive` to `Fixstand`. Wait about **3 seconds** for K1 to reach Ready Pose.
+Keep **SB up**. Pull **SC** on the right **one click toward you** to **Middle**. The display changes from `Damping` to `ReadyPose`. Wait about **3 seconds** for K1 to reach Ready Pose.
 
 **Keep the gantry attached.** K1 holds Ready Pose but cannot balance on its own yet.
 
@@ -94,13 +93,13 @@ Keep **SB up**. Pull **SC** on the right **one click toward you**. Stop at **Mid
 
 </Step>
 
-<Step id="velocity" label="Velocity" title="Balance in Velocity before release">
+<Step id="velocity" label="Locomotion" title="Select Locomotion and check K1’s balance">
 
   <Clip name="velocity" />
 
 1. **Center both sticks.** Use the gantry to lower K1 slowly until both feet touch the floor.
 2. Keep **SB up**. Move **SC** from **Middle** to **Down** with one more click toward you.
-3. Check for `Demo_Mode`. With both sticks centered, watch for K1 to balance on its own in Velocity.
+3. Check for `Locomotion` on the controller. K1 now tries to balance in **Velocity**. Keep both sticks centered.
 
 **Detach the gantry only when K1 stands steadily.** If K1 still needs support, stop here and keep it attached.
 
@@ -116,7 +115,7 @@ With K1 stable in Velocity and the gantry removed, keep **SC down**, **SB up** a
 
 The **wheel** beside **MDL** is also **ENTER**. Press it inward. While `EDIT` blinks, turn the wheel to choose a motion.
 
-Press the wheel again or press **RTN** to confirm. Check the motion name and look for a steady `VIEW` in the lower right.
+Press the wheel again or press **RTN** to confirm. Check the motion name and look for a steady `VIEW` in the lower right. The line below the motion name still reads `Locomotion`.
 
 <small>This example uses `Mimic_squat`. Motion names, numbers and battery readings may vary.</small>
 
@@ -126,15 +125,18 @@ Press the wheel again or press **RTN** to confirm. Check the motion name and loo
 
   <Clip name="mimic" />
 
-Clear the area and center both sticks. From Velocity, pull **SB** toward you in two clicks. The first click is **Middle**. The second is **Down** and starts Mimic.
+Clear the area and center both sticks. With K1 stable in Velocity, pull **SB** toward you in two clicks.
 
-**K1 automatically returns to [Velocity](#velocity-controls) when the motion ends**, even with SB down.
+1. **Middle** — `Locomotion` changes to a dash (`-`). K1 stays in Velocity.
+2. **Down** — `SelectedMode` appears and K1 starts the selected motion.
 
-- **Replay** — Keep SC down. Move SB to the middle and back down.
-- **Stop early** — With SC down, raise SB all the way up for Velocity. The middle position alone won’t stop playback.
+**K1 automatically returns to [Velocity](#velocity-controls) when the motion ends.** While both switches stay down, the display still reads [`SelectedMode`](#mode-switching).
+
+- **Replay** — Keep SC down. Move SB to Middle, then back to Down.
+- **Stop early** — Push SB all the way up for `Locomotion`. Middle alone won’t stop playback.
 - **[Change motions](#selecting-and-playing-a-mimic-motion)** — Set SB up and leave SC down.
 
-<small>K1 Rev. 3 squat simulation. The display shows `Demo_Mode` during both Mimic and Velocity. [Motion did not start?](#motion-troubleshooting)</small>
+<small>K1 Rev. 3 squat simulation. [Motion did not start?](#motion-troubleshooting)</small>
 
 </Step>
 
@@ -143,7 +145,7 @@ Clear the area and center both sticks. From Velocity, pull **SB** toward you in 
   <Clip name="shutdown" />
 
 1. Center both sticks. Wait for K1 to return to Velocity and stand steadily. **Secure K1 to the gantry** with both feet on the floor.
-2. Push **SC** one click toward the antenna, **from Down to Middle**. Look for `Fixstand` and wait about **3 seconds** for Ready Pose.
+2. Push **SC** one click toward the antenna, **from Down to Middle**. The display changes to `ReadyPose` regardless of SB’s position. Wait about **3 seconds** for Ready Pose.
 3. **Raise K1 slowly** with the gantry until both feet clear the floor. Keep K1 supported.
 4. On the five-LED battery, **press and release the power button once**. All five LEDs light briefly. **Press again and hold** as they go out one by one. Release when the last LED (red) goes out.
 5. **Confirm K1 is off.** Use two fingers to **squeeze the ribbed sliders together**. Keep squeezing as you pull the battery straight out without twisting it. Release both sliders once the battery is clear.
@@ -241,17 +243,17 @@ The two trim switches beside **POWER** control [E-STOP](#e-stop-switch-guide). S
 <details className="ai-sapiens-telemetry-details" id="mode-switching">
 <summary>All SB and SC combinations</summary>
 
-**SC takes priority.** SB selects an action only when SC is down. `Demo_Mode` appears in several states. Check the switch positions and K1’s balance before proceeding.
+The line below the motion name shows **what the switches request**. K1’s actual mode can differ. **SC takes priority.** SB changes this line only when SC is down.
 
 <div className={styles.switches}>
 
-| SC | SB | Display and robot response |
+| SC | SB | Display and meaning |
 | --- | --- | --- |
-| Up | Any | `Passive` — Damping. K1 can sag. Keep the gantry attached. |
-| Middle | Any | `Fixstand` — K1 holds Ready Pose and needs the gantry. |
-| Down | Up | `Demo_Mode` — Use the sticks for Velocity control. |
-| Down | Middle | `Demo_Mode` — No new request. The current mode may continue. |
-| Down | Down | `Demo_Mode` — Lowering SB starts Mimic. Velocity resumes automatically when playback ends. |
+| Up | Any | `Damping` — K1 can sag. Keep the gantry attached. |
+| Middle | Any | `ReadyPose` — K1 holds Ready Pose and still needs the gantry. |
+| Down | Up | `Locomotion` — Use the sticks for Velocity control. |
+| Down | Middle | `-` — No new mode request. The current motion can continue. |
+| Down | Down | `SelectedMode` — Lowering SB starts the selected motion. When it ends, K1 returns to Velocity even if the display still reads `SelectedMode`. |
 
 </div>
 
@@ -264,7 +266,7 @@ SC up ends active control by requesting Damping. The joints resist movement with
 <details className="ai-sapiens-telemetry-details" id="velocity-controls">
 <summary>Walk and turn with the sticks</summary>
 
-Follow [Step 5](#velocity) to enter Velocity and release the gantry safely. Keep **SC down** and **SB up**.
+Follow [Step 5](#velocity) to enter Velocity and release the gantry safely. Keep **SC down** and **SB up**. The controller shows `Locomotion`.
 
 <VelocityControls />
 
@@ -282,8 +284,8 @@ See [`k1_config.yaml`](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/4e5a39a036
 
 Center the sticks. Check that [Robot Status](#status-screen) shows a healthy link, the robot software is running, and `VIEW` shows the intended motion. Retry only when K1 is stable in Velocity and the area is clear.
 
-- **Already holding SB down?** Keep SC down. Bring SB to the middle, then lower it again. Holding SB down does not restart a motion.
-- **Seeing `Demo_Mode`?** This also appears in Velocity. Check that SC is down before lowering SB.
+- **Seeing `Locomotion` or `-`?** Keep SC down. Pull SB past Middle to Down to request the motion.
+- **Already seeing `SelectedMode`?** Keep SC down. Move SB to Middle (`-`), then back to Down. Holding SB down does not restart a motion.
 - **Only one motion fails?** Check that the motion is [configured on K1](/docs/systems/aisapiens/development_guide/sim2real/#built-in-k1-modes).
 - **Starting pose different?** K1 can [block a motion if the starting tilt differs too much](/docs/systems/aisapiens/development_guide/sim2real/#mimic-entry-check).
 
@@ -306,7 +308,7 @@ If `K1 BATT` shows `?` or `?V`, check `BATT TELE`. Keep monitoring the screen wh
 <details className="ai-sapiens-telemetry-details" id="diagnostic-pages">
 <summary>Controller screens and TELE diagnostics</summary>
 
-The main screen shows link and battery status and lets you select Mimic motions. Use `PAGE <` and `PAGE >` to see the `ROBOTIS Docs` QR code and Channel Monitor output.
+The main screen shows link and battery status. Look below the motion name for the [mode requested by SC and SB](#mode-switching). Use `PAGE <` and `PAGE >` to see the `ROBOTIS Docs` QR code and Channel Monitor output.
 
 Press **TELE** for `Robot Status` and **PAGE >** for each additional Lua page. Press **RTN** to return to the main screen. These readings are useful when troubleshooting or contacting support.
 

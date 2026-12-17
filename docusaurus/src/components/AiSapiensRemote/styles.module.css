@@ -584,6 +584,21 @@ html:has(.guide) {
 
 }
 
+/* Keep longer LCD labels readable without splitting a word across lines. */
+@container (max-width: 320px) {
+  .steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps button {
+    flex-direction: row;
+    min-height: 2.5rem;
+    padding-inline: .25rem;
+    gap: .35rem;
+    text-align: left;
+  }
+}
+
 @container (max-width: 670px) {
   .stopPair {
     grid-template-columns: minmax(0, 1fr);
