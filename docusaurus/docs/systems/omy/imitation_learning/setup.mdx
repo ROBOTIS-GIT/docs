@@ -88,9 +88,7 @@ The last lines also say that the model sources were not downloaded. Download the
 
 ```bash
 cd ~/cyclo_intelligence
-git submodule update --init -- \
-  cyclo_brain/sdk/zenoh_ros2_sdk \
-  cyclo_brain/policy/lerobot/lerobot
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
 The last line starts with `Submodule path 'cyclo_brain/policy/lerobot/lerobot': checked out`.
@@ -103,16 +101,14 @@ The last line starts with `Submodule path 'cyclo_brain/policy/lerobot/lerobot': 
 | `curl: command not found` | Paste `sudo apt install curl`, then do this section again. |
 | `Refusing to modify an existing Cyclo checkout` | It was downloaded before. Update it with the lines under this table, then go on to the next section. |
 
-If it was downloaded before, update it:
+If it was downloaded before, finish or discard any recording, stop and clear inference, and stop the Cyclo launch before updating:
 
 ```bash
 cd ~/cyclo_intelligence && git pull --ff-only
-git submodule update --init -- \
-  cyclo_brain/sdk/zenoh_ros2_sdk \
-  cyclo_brain/policy/lerobot/lerobot
+git submodule update --init -- cyclo_brain/policy/lerobot/lerobot
 ```
 
-Then, in [3. Start lerobot_server](/docs/systems/omy/imitation_learning/model_training#3-start-lerobot_server) of Training, start `lerobot_server` with this line the first time:
+When upgrading from 1.5.1 to 1.6.0, use `./docker/container.sh start --build` instead of `start` in section 2 to rebuild the core. Then, in [3. Start lerobot_server](/docs/systems/omy/imitation_learning/model_training#3-start-lerobot_server) of Training, rebuild the matching Worker:
 
 ```bash
 ./docker/container.sh start-lerobot --build
@@ -332,7 +328,7 @@ Open [http://localhost:7080](http://localhost:7080) in your browser. Then click 
 
 Check that:
 
-- The camera picture is on the Record page. It shows the gripper and what is in front of OMY, turned on its side. That is normal: it is how the camera is mounted.
+- Open **Record & Inference** to see the camera picture. It shows the gripper and what is in front of OMY, turned on its side. That is normal: it is how the camera is mounted.
 - Under it, **Topic Monitor** shows only green dots: the camera, `/joint_states`, `/leader/joint_trajectory` and `/tf`.
 
 <details className="omx-fix">
@@ -356,7 +352,7 @@ Check that:
 
   Teleoperation runs on OMY. The camera node, Cyclo Intelligence and `lerobot_server` run on your PC. They all talk through the Zenoh daemon on OMY: the camera node and Cyclo Intelligence directly, with the line from section 3, and `lerobot_server` through the Zenoh daemon of Terminal 3. Cyclo Intelligence listens to the camera node and to teleoperation, so both must be running before it starts. The `export` line of Terminal 3 has no `mode="client"`: that Zenoh is a router of its own, connected to the one on OMY.
 
-  To stop, rest the handle of the leader on its holder. Then press **Ctrl + C** in Terminals 4, 3, 2 and 1. If a model is running, click **Stop** on the Inference page first. The follower stays where it is: its brakes hold it.
+  To stop, rest the handle of the leader on its holder. Then press **Ctrl + C** in Terminals 4, 3, 2 and 1. If a model is running, click **Stop** in the Inference tab first. The follower stays where it is: its brakes hold it.
 
 </details>
 
