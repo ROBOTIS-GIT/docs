@@ -671,6 +671,13 @@ html:has(.guide) {
   left: var(--gutter);
 }
 
+/* A link can land on the last disclosure before Docusaurus finishes opening
+   it. Reserve the full height for the scroll even during the first frame. */
+.manual details:target[data-collapsed='false'] > div {
+  display: block !important;
+  min-height: min-content;
+}
+
 .manual details > div > div {
   padding: 1.15rem var(--gutter) 1.3rem;
   margin: 0;

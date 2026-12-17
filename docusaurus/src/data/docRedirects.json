@@ -1,4 +1,5 @@
 {
+  "/docs/systems/aisapiens/quick_start_guide/using_remote_controller": "/docs/systems/aisapiens/quick_start_guide/operation_guide",
   "/docs/systems/aiworker/quick_start_guide/development_guide/cli_guide": "/docs/systems/aiworker/quick_start_guide/in_depth_guide/cli_bringup_teleoperation",
   "/docs/systems/aiworker/advanced_features": {
     "to": "/docs/systems/aiworker/overview/introduction#advanced-feature",

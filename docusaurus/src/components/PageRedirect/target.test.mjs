@@ -29,6 +29,7 @@ test('redirects an old section to a different document while preserving locale, 
 test('preserves actual legacy section links after overview pages are merged', () => {
   const redirects = JSON.parse(readFileSync(new URL('../../data/docRedirects.json', import.meta.url), 'utf8'));
   for (const [from, hash, expected] of [
+    ['/docs/systems/aisapiens/quick_start_guide/using_remote_controller', '#power-off', '/docs/systems/aisapiens/quick_start_guide/operation_guide#power-off'],
     ['/docs/systems/aiworker/quick_start_guide/setup_overview', '#recommended-order', '/docs/systems/aiworker/overview/introduction#quick-start-guide'],
     ['/docs/systems/aiworker/advanced_features', '#1-cyclo-control', '/docs/systems/aiworker/overview/introduction#advanced-feature'],
     ['/docs/systems/aiworker/imitation_learning/overview', '#recommended-tool', '/docs/software/cyclo/cyclo_intelligence#workflow'],

@@ -8,6 +8,18 @@ import styles from './styles.module.css';
 const images = '/img/systems/aisapiens/quick_start_guide/using_remote_controller/';
 const videos = '/videos/systems/aisapiens/';
 
+// Bookmarks from the original Operation Guide now open the matching step or reference.
+const legacySections = new Map([
+  ['how-to-turn-on-and-off-the-remote-controller', 'power-on'],
+  ['turn-on-the-remote-controller', 'power-on'],
+  ['turn-off-the-remote-controller', 'power-off'],
+  ['how-to-insert-and-remove-the-battery', 'power-on'],
+  ['insert-the-battery', 'power-on'],
+  ['remove-the-battery', 'power-off'],
+  ['how-to-power-on-and-off', 'power-on'],
+  ['how-to-switch-modes', 'mode-switching'],
+]);
+
 type StepProps = {
   id: string;
   label: string;
@@ -35,7 +47,8 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 
   // Keep the previous manual's links usable, including links into folded reference sections.
   useEffect(() => {
-    const anchor = location.hash.slice(1);
+    const fragment = location.hash.slice(1);
+    const anchor = legacySections.get(fragment) ?? fragment;
     if (!anchor) return;
     const selected = steps.findIndex(step => step.props.id === anchor);
     const target = document.getElementById(anchor);
@@ -85,7 +98,7 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
     <SectionCard className={styles.walkthrough}>
       <div ref={guide} className={styles.guide} data-remote-guide="">
         <noscript><style>{'[data-remote-panel][hidden]{display:block} [data-remote-guide] nav, [data-remote-guide] footer{display:none}'}</style></noscript>
-        <nav className={styles.steps} aria-label="Remote controller steps">
+        <nav className={styles.steps} aria-label="K1 operation steps">
           <ol>
             {steps.map(({props}, index) => (
               <li key={props.id}>
@@ -142,12 +155,12 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 // and assets/k1/{locomotion/velocity/walk_natural, mimic/squat/params/squat.csv}.
 // The wheeled gantry is an illustrative prop. It does not specify attachment hardware.
 const clips = {
-  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. Press again and hold until all five light up one by one.'],
-  ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Move SC on the right from up to middle. K1 moves from Damping to Ready Pose.'],
+  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. The chest LED stays off. Press again and hold until all five light up one by one. The chest LED lights up yellow.'],
+  ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check that the chest LED matches the light cyan shown here. Move SC on the right from up to middle. K1 moves from Damping to Ready Pose.'],
   velocity: ['pocket_velocity', 'pocket_velocity', 'With both sticks centered, lower K1 onto both feet using the gantry. Keep SB up and move SC from middle to down. Detach the gantry only when K1 balances on its own in Velocity.'],
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW.'],
   mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. Move SB from up to middle, then down. K1 performs a squat and automatically returns to Velocity.'],
-  shutdown: ['pocket_and_k1_power_off', 'pocket_and_k1_power_off', 'Secure K1 to the gantry in Velocity. Move SC from Down to Middle for Ready Pose. Lift both feet clear of the floor. Press and release the battery button once, then hold it until the LEDs go out. Confirm K1 is off. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you pull the battery straight out. Release both once the battery is clear.'],
+  shutdown: ['pocket_and_k1_power_off', 'pocket_and_k1_power_off', 'Secure K1 to the gantry in Velocity. Move SC from Down to Middle for Ready Pose. Lift both feet clear of the floor. Press and release the battery button once, then hold it until the battery LEDs go out. Release the button as the chest LED goes dark. Confirm K1 is off. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you pull the battery straight out. Release both once the battery is clear.'],
   activate: ['pocket_estop_activate', 'pocket_estop_activate', 'Push both switches outward together for at least 0.5 seconds.', [800, 450]],
   release: ['pocket_estop_deactivate', 'pocket_estop_deactivate', 'When safe, hold both switches outward for at least three seconds.', [800, 450]],
   physicalPress: ['k1_estop_press', 'k1_estop_press', 'Press the red button on K1’s back until it latches and cuts actuator power.', [1600, 900]],
