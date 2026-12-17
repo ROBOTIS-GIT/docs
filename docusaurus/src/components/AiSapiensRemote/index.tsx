@@ -147,6 +147,7 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 // The Pocket power sequence is modeled on ai_sapiens_rc_on.webm.
 // LCD frames use the 128 × 64 Pocket display buffer with example readings.
 // The five-LED panel and its on/off sequences follow recordings of the sample battery.
+// The chest diffuser uses the same 40 ms K1 HAT C5 samples as ChestLED.tsx.
 // Only the controller E-STOP clips use the two estop_*.gif recordings.
 // The physical stop cap and battery body are animated parts of the Rev. 3 torso mesh.
 // K1 model and motion data from ROBOTIS-GIT/ai_sapiens@4e5a39a03630d2328d2bfb94a2ccb3821a55e2ce:
@@ -155,8 +156,8 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 // and assets/k1/{locomotion/velocity/walk_natural, mimic/squat/params/squat.csv}.
 // The wheeled gantry is an illustrative prop. It does not specify attachment hardware.
 const clips = {
-  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. The chest LED stays off. Press again and hold until all five light up one by one. The chest LED lights up yellow.'],
-  ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check that the chest LED matches the light cyan shown here. Move SC on the right from up to middle. K1 moves from Damping to Ready Pose.'],
+  power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. The chest LED stays off. Press again and hold until all five light up one by one. Release the button. In this example, an orange light moves across K1’s chest as it waits for a control request.'],
+  ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check for two cyan pulses every 2 seconds on K1’s chest. The first pulse is brighter. Move SC on the right from up to middle. K1 moves from Damping to Ready Pose.'],
   velocity: ['pocket_velocity', 'pocket_velocity', 'With both sticks centered, lower K1 onto both feet using the gantry. Keep SB up and move SC from middle to down. Detach the gantry only when K1 balances on its own in Velocity.'],
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW.'],
   mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. Move SB from up to middle, then down. K1 performs a squat and automatically returns to Velocity.'],
