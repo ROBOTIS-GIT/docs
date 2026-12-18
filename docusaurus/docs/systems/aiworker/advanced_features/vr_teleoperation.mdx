@@ -1,5 +1,6 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import HX5Retargeting from '@site/docs/systems/_partials/hx5_retargeting.mdx';
 import RunZenohDaemon from '@site/docs/systems/aiworker/_partials/run_zenoh_daemon.mdx';
 import SectionCard from '@site/src/components/SectionCard';
 
@@ -103,7 +104,7 @@ cd docker
 
 In the Docker environment, launch the VR publisher node corresponding to your model.
 
-<Tabs groupId="robot-type">
+<Tabs groupId="robot-type" queryString>
 <TabItem value="gripper-type" label="Gripper Type">
 
 Note that `sg2` model is used as an example.
@@ -120,11 +121,16 @@ BG2 and SG2 share the `model:=sg2` VR publisher. For W1/W2, replace it with `mod
 </TabItem>
 <TabItem value="hand-type" label="Hand Type">
 
-Note that `sh5` model is used as an example.
+Both BH5 and SH5 use the default VR publisher model (`model:=sh5`). The publisher needs joint feedback from a running AI Worker.
+
+If you use the **Refined** retargeter, complete [hand calibration](#hand-calibration) before robot bringup. For either retargeter, start the SH5 publisher after bringup.
+
 ```bash
 ros2 launch robotis_vuer vr.launch.py model:=sh5
 ```
-Or use the shortcut:
+
+Alternatively, use the shortcut.
+
 ```bash
 vr model:=sh5
 ```
@@ -186,11 +192,11 @@ If the Vuer server is **restarted**, you must **refresh** the browser page and c
 
 ## Cyclo Control Setup
 
-VR teleoperation relies on `Cyclo Control` as the robot motion-control layer. It receives VR references and generates the arm trajectories that the robot follows. Ensure it is installed and configured before proceeding.
+[Cyclo Control](/docs/systems/aiworker/advanced_features/cyclo_control) converts VR tracking data into robot trajectories. If it is missing from the `ai_worker` container, follow the [installation instructions](https://github.com/ROBOTIS-GIT/cyclo_control#install-from-source).
 
-You can find the installation steps in the [`cyclo_control` repository](https://github.com/ROBOTIS-GIT/cyclo_control).
+### Hand retargeting for BH5 and SH5
 
-For more information, see **[Cyclo Control](/docs/systems/aiworker/advanced_features/cyclo_control)**.
+<HX5Retargeting aiWorker />
 
 </SectionCard>
 
@@ -207,7 +213,7 @@ cd ~/ai_worker
 
 <RunZenohDaemon />
 
-<Tabs groupId="robot-type">
+<Tabs groupId="robot-type" queryString>
 <TabItem value="gripper-type" label="Gripper Type">
 
 Note that `sg2` model is used here as an example.
@@ -216,9 +222,9 @@ The VR publisher can be shared between models, but Cyclo Motion Controller must 
 | Follower | VR Publisher (`vr.launch.py`) | Cyclo Motion Controller (`ai_worker_controller.launch.py`) |
 | --- | --- | --- |
 | BG2 | `model:=sg2` | `model:=bg2` |
-| SG2 | `model:=sg2` | `model:=sg2` |
-| W1 | `model:=f2` | `model:=f1` |
-| W2 | `model:=f2` | `model:=f2` |
+| SG2 | `model:=sg2` | `model:=sg2` (default) |
+| W1 | `model:=f2` | `model:=w1` |
+| W2 | `model:=f2` | `model:=w2` |
 
 ### 1. Bring up the robot.
 
@@ -245,7 +251,7 @@ Or use shortcut:
 motion_controller model:=sg2 controller_type:=vr
 ```
 
-For BG2, W1, or W2, replace `model:=sg2` with `model:=bg2`, `model:=f1`, or `model:=f2`, respectively. This selects the robot model used for motion calculation and collision checking.
+The controller defaults to SG2. For BG2, W1, or W2, replace `model:=sg2` with `model:=bg2`, `model:=w1`, or `model:=w2`, respectively. This selects the robot model used for motion calculation and collision checking.
 
 ### 3. Activate VR Publisher
 
@@ -279,10 +285,9 @@ Avoid resuming VR publishing when your hands are far from the previous pose, bec
 </TabItem>
 <TabItem value="hand-type" label="Hand Type">
 
-Note that `sh5` model is used here as an example.
-If you are using a `bh5`, use the `sh5` launch commands in this section.
+### 1. Bring up the robot
 
-### 1. Bring up the robot.
+In the `ai_worker` container, use the launch file for your Follower. For BH5, replace `ffw_sh5_follower_ai` with `ffw_bh5_follower_ai` in the command or shortcut below.
 
 ```bash
 ros2 launch ffw_bringup ffw_sh5_follower_ai.launch.py
@@ -293,12 +298,24 @@ Or use the shortcut:
 ffw_sh5_follower_ai
 ```
 
+**Start the VR publisher for teleoperation**
+
+Once the robot reaches its initial position, [start the SH5 publisher](#3-start-vr-publisher-node) with `vr model:=sh5` in the `robotis_applications` container.
+
+[Open the Vuer page](#4-open-the-vuer-page-quest-browser) or refresh it if you just calibrated. Select **Enter VR** and confirm that both hand markers appear.
+
 ### 2. Start Cyclo Motion Controller
 
-Once the robot has completed its bringup sequence and reached the initial position, launch the **Cyclo Motion Controller** in `vr` mode with the `hand` parameter enabled:
+In a **new terminal** in the `ai_worker` container, choose **one** hand retargeter. Both options enable arm and hand control.
+
+<Tabs groupId="hx5-retargeter" queryString>
+<TabItem value="original" label="DexPilot-based (default)">
+
+With `hand:=true`, the controller starts the DexPilot-based retargeter (`retargeting_teleop`) by default. To select it explicitly, add `hand_retargeter:=original`.
 
 ```bash
-ros2 launch cyclo_motion_controller_ros ai_worker_controller.launch.py controller_type:=vr hand:=true
+ros2 launch cyclo_motion_controller_ros \
+  ai_worker_controller.launch.py controller_type:=vr hand:=true
 ```
 
 Or use the shortcut:
@@ -306,15 +323,35 @@ Or use the shortcut:
 motion_controller controller_type:=vr hand:=true
 ```
 
+</TabItem>
+<TabItem value="refined" label="Refined">
+
+After [calibrating both hands](#hand-calibration), set `hand_retargeter:=refined` and match `hand_revision` to the HX5-D20 model in the bringup log. The AI Worker launch file defaults to `rev2`. For `hx5_d20_rev3`, use `hand_revision:=rev3`.
+
+```bash
+ros2 launch cyclo_motion_controller_ros \
+  ai_worker_controller.launch.py controller_type:=vr \
+  hand:=true hand_retargeter:=refined hand_revision:=rev2
+```
+
+Or use the shortcut.
+
+```bash
+motion_controller controller_type:=vr hand:=true hand_retargeter:=refined hand_revision:=rev2
+```
+
+The launch file starts `hand_retargeting` automatically. Check for `hand calibration loaded` on both sides and `Waiting for true on /reactivate` before continuing. If either calibration is missing, stop the controller and return to [hand calibration](#hand-calibration).
+
+</TabItem>
+</Tabs>
+
 ### 3. Activate VR Publisher and Controller
 
 :::warning
-**Pre-Activation Alignment**: Align your physical arms with the robot's current pose before activating to prevent sudden movements. Maintain a safe distance from the robot.
+Align your arms with the robot's current pose before activating and keep clear of the robot. The refined retargeter can move the fingers as soon as publishing starts, before the arms complete their startup checks.
 :::
 
-For `sh5`, VR teleoperation starts and stops with a hand gesture instead of a ROS topic or an external device.
-
-Make one hand squeeze and the other hand pinch, then hold that combination for 3 seconds to toggle the VR controller on or off.
+For both BH5 and SH5, squeeze one hand and pinch with the other for **3 seconds** to toggle VR teleoperation. This gesture sends the `/reactivate` signal to the controller and the refined retargeter.
 
 ![SH5 gesture](/img/systems/aiworker/advanced_features/vr_teleoperation/gesture.png)
 
@@ -325,7 +362,7 @@ Right after the controller is activated, the system checks the difference betwee
 ### 4. Pause and resume teleoperation
 
 - To stop teleoperation, make one hand squeeze and the other hand pinch, then hold for 3 seconds.
-- To start again, repeat Step 3.
+- To start again, realign your arms with the robot and repeat Step 3.
 
 </TabItem>
 </Tabs>
