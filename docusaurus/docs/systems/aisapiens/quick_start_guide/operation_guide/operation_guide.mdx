@@ -1,5 +1,5 @@
 ---
-description: Use the RadioMaster Pocket to start AI Sapiens K1, enter Ready Pose, balance in Velocity, play a Mimic motion, and power off on the gantry.
+description: Use the RadioMaster Pocket to start AI Sapiens K1, enter Ready Pose, select Locomotion, walk, play a Mimic motion, and power off on the gantry.
 hide_table_of_contents: true
 ---
 
@@ -99,9 +99,11 @@ Keep **SB up**. Pull **SC** on the right **one click toward you** to **Middle**.
 
 1. **Center both sticks.** Use the gantry to lower K1 slowly until both feet touch the floor.
 2. Keep **SB up**. Move **SC** from **Middle** to **Down** with one more click toward you.
-3. Check for `Locomotion` on the controller. K1 now tries to balance in **Velocity**. Keep both sticks centered.
+3. Check for `Locomotion` on the controller. This requests **Velocity** mode on K1. Keep both sticks centered while K1 tries to balance.
 
 **Detach the gantry only when K1 stands steadily.** If K1 still needs support, stop here and keep it attached.
+
+**Walking example** — Once the gantry is out of the way and the area is clear, gently push the **[left stick](#velocity-controls)** forward to walk. Return it to center to stop.
 
 <small>[Simulated sequence](/docs/systems/aisapiens/development_guide/sim2sim/#test-the-deployment-flow). The switches do not release the gantry.</small>
 
@@ -109,7 +111,7 @@ Keep **SB up**. Pull **SC** on the right **one click toward you** to **Middle**.
 
 <Step id="selecting-and-playing-a-mimic-motion" label="Select motion" title="Select a Mimic motion">
 
-With K1 stable in Velocity and the gantry removed, keep **SC down**, **SB up** and both sticks centered.
+With K1 standing steadily and the gantry removed, keep **SC down**, **SB up** and both sticks centered.
 
   <Clip name="select" />
 
@@ -125,7 +127,7 @@ Press the wheel again or press **RTN** to confirm. Check the motion name and loo
 
   <Clip name="mimic" />
 
-Clear the area and center both sticks. With K1 stable in Velocity, pull **SB** toward you in two clicks.
+Clear the area and center both sticks. Once K1 stands steadily and the display reads `Locomotion`, pull **SB** toward you in two clicks.
 
 1. **Middle** — `Locomotion` changes to a dash (`-`). K1 stays in Velocity.
 2. **Down** — `SelectedMode` appears and K1 starts the selected motion.
@@ -251,7 +253,7 @@ The line below the motion name shows **what the switches request**. K1’s actua
 | --- | --- | --- |
 | Up | Any | `Damping` — K1 can sag. Keep the gantry attached. |
 | Middle | Any | `ReadyPose` — K1 holds Ready Pose and still needs the gantry. |
-| Down | Up | `Locomotion` — Use the sticks for Velocity control. |
+| Down | Up | `Locomotion` — Use the sticks to [walk and turn](#velocity-controls). |
 | Down | Middle | `-` — No new mode request. The current motion can continue. |
 | Down | Down | `SelectedMode` — Lowering SB starts the selected motion. When it ends, K1 returns to Velocity even if the display still reads `SelectedMode`. |
 
@@ -259,7 +261,7 @@ The line below the motion name shows **what the switches request**. K1’s actua
 
 Start with **SB and SC both up** and both sticks centered. At startup, K1 accepts only `Damping` or `ReadyPose` as the first mode request.
 
-To [replay](#play-mimic), move SB to the middle and back down. Moving SB all the way up with SC down requests Velocity.
+To [replay](#play-mimic), move SB to the middle and back down. To select `Locomotion`, keep SC down and move SB all the way up.
 
 SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#activate-e-stop).
 
@@ -268,7 +270,7 @@ SC up ends active control by requesting Damping. The joints resist movement with
 <details className="ai-sapiens-telemetry-details" id="velocity-controls">
 <summary>Walk and turn with the sticks</summary>
 
-Follow [Step 5](#velocity) to enter Velocity and release the gantry safely. Keep **SC down** and **SB up**. The controller shows `Locomotion`.
+Follow [Step 5](#velocity) to check K1’s balance and move the gantry out of the way. Keep **SC down** and **SB up** so the controller shows `Locomotion`.
 
 <VelocityControls />
 
