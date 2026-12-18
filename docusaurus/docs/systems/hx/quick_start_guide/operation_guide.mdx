@@ -20,41 +20,79 @@ After accessing the ROBOTIS Hand Docker container, start the Zenoh daemon. For c
 zenohd
 ```
 
-For more information on Zenoh, see [Zenoh Communication](/docs/systems/hx5_d20/quick_start_guide/zenoh_communication).
+For more information on Zenoh, see [Zenoh Communication](/docs/systems/hx/quick_start_guide/zenoh_communication).
 
-In a separate terminal, access the same Docker container and launch the ROBOTIS Hand bringup script:
 <Tabs groupId="robot-type">
 <TabItem value="hx5-d20" label="HX5-D20">
 
+After starting Zenoh, open another terminal in the same container. Run **one** command for the side you connected.
+
+**Start the hand**
+
 ```bash
-# For the left hand
+# Left hand
 ros2 launch robotis_hand_bringup hx5_d20_left.launch.py
 
-# For the right hand
+# Right hand
 ros2 launch robotis_hand_bringup hx5_d20_right.launch.py
 ```
-**Check Hand Orientation:** You must use the launch file that matches your specific hardware (`hx5_d20_left` or `hx5_d20_right`). If the software configuration does not match the physical hand, the system **will not work**.
+
+**Start the hand with RViz** — Add `start_rviz:=true` to visualize the hand at startup.
+
+```bash
+# Left hand
+ros2 launch robotis_hand_bringup hx5_d20_left.launch.py start_rviz:=true
+
+# Right hand
+ros2 launch robotis_hand_bringup hx5_d20_right.launch.py start_rviz:=true
+```
+
+Both options detect the hand revision automatically (`model:=auto`). The startup log shows which model to select in the [tactile viewer](#view-fingertip-pressure).
+
+To select a known revision manually, append `model:=hx5_d20_rev2` or `model:=hx5_d20_rev3` to the command.
 
 </TabItem>
 </Tabs>
 
-Once the command is executed, the system will perform the following steps:
-1. **Initial Positioning**: The ROBOTIS Hand moves to its initial position
-2. **Topic Subscription**: The node begins subscribing to the input topic
+At startup, the hand moves to its initial position and the controller subscribes to the input topic listed in [Controller Configuration & Joint Mapping](/docs/systems/hx/specifications/software#controller-configuration--joint-mapping).
 
-The ROBOTIS Hand controller will now subscribe to the input topic described in the [Software Specifications](/docs/systems/hx5_d20/specifications/software#controller-configuration-joint-mapping).
+## View Fingertip Pressure
 
-(Optional) For visualization, add the option `start_rviz:=true` at the end of the command:
 <Tabs groupId="robot-type">
-<TabItem value="hx5-d20" label="HX5-D20">
+<TabItem value="hx5-d20" label="HX5-D20" className="hx-revisions">
+
+:::info[Select the revision in the tactile viewer]
+
+The [tactile visualization tools](https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_playground) default to Rev. 2 even when hardware startup detects Rev. 3. With the Rev. 2 setting, the Matplotlib viewer displays only nine of the ten Rev. 3 readings.
+
+:::
+
+Leave the hand running and open a second terminal in the same container. Choose the revision shown in the startup log. For a left hand, replace `hand_side:=right` with `hand_side:=left`.
+
+<Tabs groupId="hx5-d20-revision">
+<TabItem value="rev3" label="Rev. 3">
 
 ```bash
-# For the left hand
-ros2 launch robotis_hand_bringup hx5_d20_left.launch.py start_rviz:=true
-
-# For the right hand
-ros2 launch robotis_hand_bringup hx5_d20_right.launch.py start_rviz:=true
+ros2 run robotis_hand_playground matplot_visualize_tactile.py --ros-args \
+  -p model:=hx5_d20_rev3 -p hand_side:=right
 ```
+
+Expect ten cells per fingertip in four rows of 2, 3, 3 and 2.
+
+</TabItem>
+<TabItem value="rev2" label="Rev. 2">
+
+```bash
+ros2 run robotis_hand_playground matplot_visualize_tactile.py --ros-args \
+  -p model:=hx5_d20_rev2 -p hand_side:=right
+```
+
+Expect nine cells per fingertip in a 3 × 3 grid.
+
+</TabItem>
+</Tabs>
+
+Keep the fingertips free of contact while the viewer measures the baseline. After calibration, the colors show how pressure changes relative to that baseline. For the raw values, see [Fingertip Pressure Data](/docs/systems/hx/specifications/software#fingertip-pressure-data).
 
 </TabItem>
 </Tabs>
@@ -62,7 +100,7 @@ ros2 launch robotis_hand_bringup hx5_d20_right.launch.py start_rviz:=true
 ## Example Hand Motion
 This section provides a simple example for running predefined hand motions. It continuously alternates between smooth and quick cycles of finger pinch and grasp motions.
 
-<img src="/img/systems/hx5_d20/quick_start_guide/operation_guide/example_hand_motion.gif" alt="ROBOTIS Hand example motion" style={{display: 'block', margin: '0 auto', maxWidth: '100%'}} />
+<img src="/img/systems/hx/quick_start_guide/operation_guide/example_hand_motion.gif" alt="ROBOTIS Hand example motion" style={{display: 'block', margin: '0 auto', maxWidth: '100%'}} />
 <p style={{textAlign: 'center'}}><em>Example hand motion demo.</em></p>
 
 ### Run the Example Motion
@@ -129,7 +167,7 @@ ros2 run robotis_hand_teleop hx5_d20_right_teleop.py --hand-side right
 
 ### Keyboard Teleop Demo
 
-<img src="/img/systems/hx5_d20/quick_start_guide/operation_guide/keyboard_teleop.gif" alt="ROBOTIS Hand keyboard teleop demo" style={{display: 'block', margin: '16px auto 0', maxWidth: '100%'}} />
+<img src="/img/systems/hx/quick_start_guide/operation_guide/keyboard_teleop.gif" alt="ROBOTIS Hand keyboard teleop demo" style={{display: 'block', margin: '16px auto 0', maxWidth: '100%'}} />
 <p style={{textAlign: 'center'}}><em>Keyboard control of individual fingers.</em></p>
 
 </TabItem>

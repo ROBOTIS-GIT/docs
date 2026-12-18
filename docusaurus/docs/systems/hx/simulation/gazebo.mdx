@@ -1,0 +1,112 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Simulation
+
+## Overview
+You can launch Gazebo and RViz individually, or launch RViz together with the physical hardware.
+
+## 1. Prepare the Open Manipulator Docker Container
+
+Refer to the `Setup Guide` to configure the ROBOTIS Hand Docker Container environment.
+
+
+## 2. Enable GUI Access
+
+Open a new terminal and run the following command:
+
+```bash
+xhost +
+```
+
+
+## 3. Access the Running Container
+
+```bash
+./docker/container.sh enter
+```
+
+
+## 4. Launch Gazebo
+
+<Tabs groupId="hx5-d20-robot-type">
+<TabItem value="hx5-d20" label="HX5-D20">
+
+Choose one launch option and run the command for the left or right hand. Gazebo and standalone RViz default to Rev. 2. For Rev. 3, append `model:=hx5_d20_rev3` to the Gazebo or standalone RViz command.
+
+**Gazebo simulation**
+
+```bash
+# Left hand
+ros2 launch robotis_hand_bringup hx5_d20_left_gazebo.launch.py
+
+# Right hand
+ros2 launch robotis_hand_bringup hx5_d20_right_gazebo.launch.py
+```
+
+**RViz only** — Inspect the model without connecting a physical hand or starting Gazebo.
+
+```bash
+# Left hand
+ros2 launch robotis_hand_description hx5_d20_left.launch.py
+
+# Right hand
+ros2 launch robotis_hand_description hx5_d20_right.launch.py
+```
+
+**RViz with physical hardware** — Monitor the connected hand in RViz. The launch file [detects the hand revision automatically](/docs/systems/hx/quick_start_guide/operation_guide#running-the-robotis-hand).
+
+```bash
+# Left hand
+ros2 launch robotis_hand_bringup hx5_d20_left.launch.py start_rviz:=true
+
+# Right hand
+ros2 launch robotis_hand_bringup hx5_d20_right.launch.py start_rviz:=true
+```
+
+</TabItem>
+</Tabs>
+
+## Simulation Views
+
+<Tabs groupId="hx5-d20-robot-type">
+<TabItem value="hx5-d20" label="HX5-D20">
+
+### Left Hand
+![Left Hand Simulation](/img/systems/hx/simulation/gazebo/hands_left_gazebo.png)
+
+### Right Hand
+![Right Hand Simulation](/img/systems/hx/simulation/gazebo/hands_right_gazebo.png)
+
+</TabItem>
+</Tabs>
+
+## Launch MoveIt
+
+<Tabs groupId="hx5-d20-robot-type">
+<TabItem value="hx5-d20" label="HX5-D20">
+
+To launch MoveIt with a **physical hand**, run the command for the side you connected.
+
+```bash
+# Left hand
+ros2 launch robotis_hand_moveit_config hx5_d20_left_moveit.launch.py
+
+# Right hand
+ros2 launch robotis_hand_moveit_config hx5_d20_right_moveit.launch.py
+```
+
+For **Gazebo**, add `use_sim:=true` to the command for the simulated hand.
+
+```bash
+# Left hand
+ros2 launch robotis_hand_moveit_config hx5_d20_left_moveit.launch.py use_sim:=true
+
+# Right hand
+ros2 launch robotis_hand_moveit_config hx5_d20_right_moveit.launch.py use_sim:=true
+```
+
+<img src="/img/systems/hx/simulation/gazebo/hands_moveit.gif" alt="ROBOTIS HX Hand MoveIt" />
+
+</TabItem>
+</Tabs>
