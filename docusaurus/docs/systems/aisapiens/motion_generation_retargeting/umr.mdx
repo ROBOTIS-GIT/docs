@@ -12,7 +12,7 @@ import TabItem from '@theme/TabItem';
 
 This guide uses the [ROBOTIS UMR fork](https://github.com/ROBOTIS-GIT/UMR/tree/feature-k1-smplh-support), branch **`feature-k1-smplh-support`**. The fork adds an AI Sapiens K1 robot profile and direct SMPL-H motion input while retaining the original UMR input paths.
 
-This guide covers motion retargeting for **AI Sapiens K1 Rev.2**.
+This guide covers motion retargeting for **AI Sapiens K1 Rev.3**.
 
 :::caution[Two different K1 robots]
 Use `humanoid_retarget_robotis_ai_sapiens_k1_example.json` for ROBOTIS AI Sapiens K1. The separate `humanoid_retarget_booster_k1_example.json` targets Booster K1 and uses a different robot model.
@@ -100,11 +100,11 @@ You can use another workspace path. If you use FlowHMR, place its checkout along
 
 ## 2. Prepare the Robot Model
 
-Clone the robot-description repository at tag `0.4.0`, which includes the K1 Rev.2 model used below:
+Clone the robot-description repository at tag `0.7.1`, which includes the K1 Rev.3 model used below:
 
 ```bash
 cd "$HOME/k1-motion"
-git clone --branch 0.4.0 https://github.com/ROBOTIS-GIT/ai_sapiens.git ai_sapiens
+git clone --branch 0.7.1 https://github.com/ROBOTIS-GIT/ai_sapiens.git ai_sapiens
 ```
 
 In the UMR environment, check that MuJoCo can load the model and its assets:
@@ -116,7 +116,7 @@ python - <<'PY'
 from pathlib import Path
 import mujoco
 
-xml = Path("../ai_sapiens/ai_sapiens_description/mujoco/k1_rev2/k1.xml").resolve()
+xml = Path("../ai_sapiens/ai_sapiens_description/mujoco/k1_rev3/k1.xml").resolve()
 model = mujoco.MjModel.from_xml_path(str(xml))
 print("nq:", model.nq, "nv:", model.nv)
 assert (model.nq, model.nv) == (30, 29)
@@ -130,7 +130,7 @@ nq: 30 nv: 29
 ```
 
 :::note
-The K1 Rev.2 model already includes a floating root. Keep `add_freejoint_root=false` in the K1 profile.
+The K1 Rev.3 model already includes a floating root. Keep `add_freejoint_root=false` in the K1 profile.
 :::
 
 ## 3. Prepare Motion Data and Body Models
@@ -322,14 +322,14 @@ cd "$HOME/k1-motion/UMR"
 cp robot_configs/humanoid_retarget_robotis_ai_sapiens_k1_example.json k1.json
 ```
 
-Open `k1.json` and edit `xml` inside `robot` to point to the **Rev.2** model checked in step 2. The copied profile points to the older K1 model.
+Open `k1.json` and edit `xml` inside `robot` to point to the **Rev.3** model checked in step 2. The copied profile points to the older K1 model.
 
 For the workspace layout above, the edited field looks like this. Replace `your-user` with your username and keep all other fields in the file unchanged:
 
 ```json
 {
   "robot": {
-    "xml": "/home/your-user/k1-motion/ai_sapiens/ai_sapiens_description/mujoco/k1_rev2/k1.xml"
+    "xml": "/home/your-user/k1-motion/ai_sapiens/ai_sapiens_description/mujoco/k1_rev3/k1.xml"
   }
 }
 ```
@@ -478,7 +478,7 @@ Choose your training guide below and select its **UMR CSV** tab to convert `your
 - [K1 robot profile](https://github.com/ROBOTIS-GIT/UMR/blob/feature-k1-smplh-support/robot_configs/humanoid_retarget_robotis_ai_sapiens_k1_example.json)
 - [FlowHMR source defaults](https://github.com/ROBOTIS-GIT/UMR/blob/feature-k1-smplh-support/humanoid_retarget_defaults_flowhmr.json)
 - [FlowHMR public source](https://github.com/flowhmr/flowhmr/tree/df15cadf56e738bf80c42c93d5e73687ff1002d2)
-- [AI Sapiens robot-description source](https://github.com/ROBOTIS-GIT/ai_sapiens/tree/0.4.0)
+- [AI Sapiens robot-description source](https://github.com/ROBOTIS-GIT/ai_sapiens/tree/0.7.1)
 
 ## Attribution and Terms
 

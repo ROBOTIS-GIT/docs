@@ -278,7 +278,7 @@ export default function AiSapiensUrdfViewer(): React.JSX.Element {
         };
 
         loader.load(
-          `${ASSET_BASE}/urdf/k1_rev2/k1.urdf`,
+          `${ASSET_BASE}/urdf/k1_rev3/k1.urdf`,
           (robot: any) => {
             if (disposed || !scene) {
               disposeObjectResources(robot);
@@ -355,7 +355,7 @@ export default function AiSapiensUrdfViewer(): React.JSX.Element {
   }, [jointFramesVisible]);
 
   return (
-    <section className="ai-sapiens-urdf-viewer" aria-label="AI Sapiens K1 Rev.2" data-state={viewerState}>
+    <section className="ai-sapiens-urdf-viewer" aria-label="AI Sapiens K1 Rev.3" data-state={viewerState}>
       <div className="ai-sapiens-urdf-viewer__stage" ref={mountRef} aria-busy={viewerState === 'loading'}>
         {viewerState === 'loading' && (
           <div className="ai-sapiens-urdf-viewer__loading" role="status">

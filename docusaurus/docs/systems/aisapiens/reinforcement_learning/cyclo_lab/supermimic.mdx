@@ -17,7 +17,7 @@ Train, preview, and export a world-model-based motion-tracking policy with Cyclo
 
 Follow the [Cyclo Lab setup](./), then run the commands inside the container from `/workspace/cyclo_lab`.
 
-SuperMimic and BlinkMimic train a single policy on multiple reference clips. The examples use **K1 Rev.2, task `001`**, which trains on **Dance1 and Dance2 together**. To use your own motion, see [How to Add Your Own Task](#how-to-add-your-own-task).
+SuperMimic and BlinkMimic train a single policy on multiple reference clips. The examples use **K1 Rev.3, task `001`**, which trains on **Dance1 and Dance2 together**. To use your own motion, see [How to Add Your Own Task](#how-to-add-your-own-task).
 
 ## Train
 
@@ -29,7 +29,7 @@ SuperMimic and BlinkMimic train a single policy on multiple reference clips. The
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   physics=newton_mjwarp
@@ -40,7 +40,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   physics=newton_mjwarp
@@ -51,7 +51,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   --nccdmax 32 \
@@ -77,7 +77,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   physics=isaacsim_physx
@@ -88,7 +88,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   physics=isaacsim_physx
@@ -99,7 +99,7 @@ python scripts/reinforcement_learning/train.py \
 
 ```bash
 python scripts/reinforcement_learning/train.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 4096 \
   --headless --visualizer none \
   physics=isaacsim_physx \
@@ -161,7 +161,7 @@ Play the latest saved run for the selected task, using the same physics backend 
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --num-envs 1 \
   --visualizer newton_gl \
   physics=newton_mjwarp
@@ -172,7 +172,7 @@ python scripts/reinforcement_learning/play.py \
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 1 \
   --visualizer newton_gl \
   physics=newton_mjwarp
@@ -189,7 +189,7 @@ python scripts/reinforcement_learning/play.py \
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-SuperMimic-GenCoord-K1-Rev2-001 \
+  Cyclo-SuperMimic-GenCoord-K1-Rev3-001 \
   --num-envs 1 \
   --visualizer kit \
   physics=isaacsim_physx
@@ -200,7 +200,7 @@ python scripts/reinforcement_learning/play.py \
 
 ```bash
 python scripts/reinforcement_learning/play.py \
-  Cyclo-BlinkMimic-K1-Rev2-001 \
+  Cyclo-BlinkMimic-K1-Rev3-001 \
   --num-envs 1 \
   --visualizer kit \
   physics=isaacsim_physx
@@ -254,7 +254,7 @@ After running the play commands above, the run directory contains:
 
 ## How to Add Your Own Task
 
-A task defines a motion library, rather than a separate policy for each clip. This example creates K1 Rev.2 task **`002`** from a collection of walking, turning, and dancing clips, keeping the existing `001` task.
+A task defines a motion library, rather than a separate policy for each clip. This example creates K1 Rev.3 task **`002`** from a collection of walking, turning, and dancing clips, keeping the existing `001` task.
 
 :::note
 This guide assumes you already have robot-motion CSV files exported by [Soma-retargeter](/docs/systems/aisapiens/motion_generation_retargeting/soma_retargeter/) or [UMR](/docs/systems/aisapiens/motion_generation_retargeting/umr/). Choose the matching tab below to convert them for training and deployment.
@@ -290,9 +290,9 @@ After conversion, the source CSV (`walk_forward_01_soma.csv` or `walk_forward_01
 
 After converting the other clips, the motion library looks like this:
 
-<div className="docs-folder-tree" role="img" aria-label="K1 Rev.2 prepared motion library directory structure">
+<div className="docs-folder-tree" role="img" aria-label="K1 Rev.3 prepared motion library directory structure">
   <div className="docs-folder-tree__root">
-    <code>source/cyclo_lab/data/motions/K1_rev2/</code>
+    <code>source/cyclo_lab/data/motions/K1_rev3/</code>
   </div>
   <ul>
     <li><span className="docs-folder-tree__folder">dance1/</span></li>
@@ -318,8 +318,8 @@ Preview the converted clips before training to check their poses, speed, and loo
 
 ```bash
 python scripts/tools/motion/replay_npz.py \
-  --robot k1_rev2 \
-  -f source/cyclo_lab/data/motions/K1_rev2/task_002_motions/walk_forward_01.npz \
+  --robot k1_rev3 \
+  -f source/cyclo_lab/data/motions/K1_rev3/task_002_motions/walk_forward_01.npz \
   --loop --viz kit
 ```
 
@@ -331,16 +331,16 @@ In the selected method’s directory, copy `task_001.py` to `task_002.py`:
 <TabItem value="supermimic" label="SuperMimic" default>
 
 ```bash
-cp source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev2/task_001.py \
-   source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev2/task_002.py
+cp source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev3/task_001.py \
+   source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev3/task_002.py
 ```
 
 </TabItem>
 <TabItem value="blinkmimic" label="BlinkMimic">
 
 ```bash
-cp source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev2/task_001.py \
-   source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev2/task_002.py
+cp source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev3/task_001.py \
+   source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev3/task_002.py
 ```
 
 </TabItem>
@@ -350,7 +350,7 @@ In `task_002.py`, point `MOTION_PATHS` to the library directory:
 
 ```python
 MOTION_PATHS = (
-    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev2/task_002_motions",
+    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev3/task_002_motions",
 )
 ```
 
@@ -360,8 +360,8 @@ To select only part of the collection, use glob patterns instead:
 
 ```python
 MOTION_PATHS = (
-    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev2/task_002_motions/walk_*.npz",
-    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev2/task_002_motions/turn_*.npz",
+    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev3/task_002_motions/walk_*.npz",
+    Path(CYCLO_LAB_ASSETS_DATA_DIR) / "motions/K1_rev3/task_002_motions/turn_*.npz",
 )
 ```
 
@@ -378,7 +378,7 @@ Edit the highlighted `__init__.py` in the selected method’s directory. Append 
   </div>
   <ul>
     <li>
-      <strong>k1_rev2/</strong>
+      <strong>k1_rev3/</strong>
       <ul>
         <li><code><strong className="docs-folder-tree__file">&lowbar;&lowbar;init&lowbar;&lowbar;.py</strong></code></li>
         <li><code>task_001.py</code></li>
@@ -388,28 +388,28 @@ Edit the highlighted `__init__.py` in the selected method’s directory. Append 
   </ul>
 </div>
 
-File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev2/__init__.py`
+File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev3/__init__.py`
 
 <CodeSnippet
   language="python"
-  accentTokens={['Cyclo-SuperMimic-GenCoord-K1-Rev2-002', 'Cyclo-SuperMimic-MaxCoord-K1-Rev2-002', 'task_002']}
+  accentTokens={['Cyclo-SuperMimic-GenCoord-K1-Rev3-002', 'Cyclo-SuperMimic-MaxCoord-K1-Rev3-002', 'task_002']}
   lines={[
     'gym.register(',
-    '    id="Cyclo-SuperMimic-GenCoord-K1-Rev2-002",',
+    '    id="Cyclo-SuperMimic-GenCoord-K1-Rev3-002",',
     '    entry_point="isaaclab.envs:ManagerBasedRLEnv",',
     '    disable_env_checker=True,',
     '    kwargs={',
-    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev2EnvCfg",',
+    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev3EnvCfg",',
     '        "learner_cfg_entry_point": "cyclo_lab.manager_based.mimic.supermimic.training.runner:GenCoordCfg",',
     '    },',
     ')',
     '',
     'gym.register(',
-    '    id="Cyclo-SuperMimic-MaxCoord-K1-Rev2-002",',
+    '    id="Cyclo-SuperMimic-MaxCoord-K1-Rev3-002",',
     '    entry_point="isaaclab.envs:ManagerBasedRLEnv",',
     '    disable_env_checker=True,',
     '    kwargs={',
-    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev2EnvCfg",',
+    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev3EnvCfg",',
     '        "learner_cfg_entry_point": "cyclo_lab.manager_based.mimic.supermimic.training.runner:MaxCoordCfg",',
     '    },',
     ')',
@@ -425,7 +425,7 @@ File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev2/
   </div>
   <ul>
     <li>
-      <strong>k1_rev2/</strong>
+      <strong>k1_rev3/</strong>
       <ul>
         <li><code><strong className="docs-folder-tree__file">&lowbar;&lowbar;init&lowbar;&lowbar;.py</strong></code></li>
         <li><code>task_001.py</code></li>
@@ -435,18 +435,18 @@ File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/supermimic/config/k1_rev2/
   </ul>
 </div>
 
-File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev2/__init__.py`
+File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev3/__init__.py`
 
 <CodeSnippet
   language="python"
-  accentTokens={['Cyclo-BlinkMimic-K1-Rev2-002', 'task_002']}
+  accentTokens={['Cyclo-BlinkMimic-K1-Rev3-002', 'task_002']}
   lines={[
     'gym.register(',
-    '    id="Cyclo-BlinkMimic-K1-Rev2-002",',
+    '    id="Cyclo-BlinkMimic-K1-Rev3-002",',
     '    entry_point="isaaclab.envs:ManagerBasedRLEnv",',
     '    disable_env_checker=True,',
     '    kwargs={',
-    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev2EnvCfg",',
+    '        "env_cfg_entry_point": f"{__name__}.task_002:K1Rev3EnvCfg",',
     '        "learner_cfg_entry_point": "cyclo_lab.manager_based.mimic.blinkmimic.training.runner:BlinkCfg",',
     '    },',
     ')',
@@ -459,16 +459,16 @@ File: `source/cyclo_lab/cyclo_lab/manager_based/mimic/blinkmimic/config/k1_rev2/
 Check that the new tasks are registered:
 
 ```bash
-python scripts/tools/list_envs.py | grep K1-Rev2-002
+python scripts/tools/list_envs.py | grep K1-Rev3-002
 ```
 
 Check that the registered task IDs appear:
 
 - **SuperMimic**
-  - `Cyclo-SuperMimic-GenCoord-K1-Rev2-002`
-  - `Cyclo-SuperMimic-MaxCoord-K1-Rev2-002`
+  - `Cyclo-SuperMimic-GenCoord-K1-Rev3-002`
+  - `Cyclo-SuperMimic-MaxCoord-K1-Rev3-002`
 - **BlinkMimic**
-  - `Cyclo-BlinkMimic-K1-Rev2-002`
+  - `Cyclo-BlinkMimic-K1-Rev3-002`
 
 ### 4. Run the New Task
 

@@ -241,7 +241,7 @@ export default function BlinkWorldModelDemo() {
         </div>
       </div>
       <p className={styles.source}>
-        BlinkMimic policy on K1 Rev.2, simulated in MuJoCo. Forecasts come from the policy&apos;s own world model,
+        BlinkMimic policy on K1, simulated in MuJoCo. Forecasts come from the policy&apos;s own world model,
         rolled out with the policy for 32 steps.
       </p>
       <MovinCredit />
