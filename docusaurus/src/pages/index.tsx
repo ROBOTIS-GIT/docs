@@ -102,7 +102,7 @@ function ProductGrid(): ReactNode {
             }
           />
           <ProductCard
-            to="/docs/systems/hx5_d20/introduction"
+            to="/docs/systems/hx/introduction"
             imageSrc="/img/mega-menu/hx5-d20.webp"
             imageAlt="Robot Hand"
             title={<Translate id="home.card.hand.title">Hand</Translate>}

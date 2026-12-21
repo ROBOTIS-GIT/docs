@@ -23,7 +23,7 @@ It is suitable for researchers, developers, and integrators working with AI-enab
 > External teleoperation or trajectory commands are received via ROS 2 topics, processed in real time by `ros2_control`, and executed by DYNAMIXEL Actuators via TTL.
 >
 
-![software_architecture](/img/systems/hx5_d20/specifications/software/hand_software_architecture.png)
+![software_architecture](/img/systems/hx/specifications/software/hand_software_architecture.png)
 
 <Tabs groupId="robot-type">
 <TabItem value="hx5-d20" label="HX5-D20">
@@ -99,10 +99,29 @@ Hand controllers use the **`JointTrajectoryController`** type.
 
 By default, all joints operate in **position mode**.
 
-## Controller YAML Example ([link](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand_bringup/config/robotis_hand_hardware_controller_manager.yaml))
+## Fingertip Pressure Data
+
+The HX5-D20 publishes [`HandPressures`](https://github.com/ROBOTIS-GIT/robotis_interfaces/blob/main/msg/HandPressures.msg) on `/left_hand/finger_pressures` or `/right_hand/finger_pressures` for both revisions. Each message contains five [`TactileSensor`](https://github.com/ROBOTIS-GIT/robotis_interfaces/blob/main/msg/TactileSensor.msg) entries, one per finger.
+
+| Revision | Interfaces per fingertip | Values per message | Controller configuration |
+| --- | --- | --- | --- |
+| Rev. 2 | `Present Pressure 1` through `9` | 45 | [Rev. 2 YAML](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand_bringup/config/hx5_d20_rev2/hx5_d20_hardware_controller_manager.yaml) |
+| Rev. 3 | `Present Pressure 1` through `10` | 50 | [Rev. 3 YAML](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand_bringup/config/hx5_d20_rev3/hx5_d20_hardware_controller_manager.yaml) |
+
+Match each entry in `pressure_values` to the same index in `pressure_names`. The values are raw readings from 0 to 255. Use the [layout for your revision](/docs/systems/hx/specifications/hardware#hardware-revisions) when displaying the readings.
+
+If your installation defines fixed arrays of nine values, update and rebuild `robotis_interfaces` and the packages that use it with the variable-length message definition before using Rev. 3.
+
+To inspect the right hand, run `ros2 topic echo /right_hand/finger_pressures --once` after hardware startup, or [open the tactile viewer](/docs/systems/hx/quick_start_guide/operation_guide#view-fingertip-pressure).
+
+<div id="controller-yaml-example-link" />
+
+## Controller YAML Example
 
 <Tabs groupId="robot-type">
 <TabItem value="hx5-d20" label="HX5-D20">
+
+This example uses the [Rev. 3 configuration](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand_bringup/config/hx5_d20_rev3/hx5_d20_hardware_controller_manager.yaml). The [Rev. 2 configuration](https://github.com/ROBOTIS-GIT/robotis_hand/blob/main/robotis_hand_bringup/config/hx5_d20_rev2/hx5_d20_hardware_controller_manager.yaml) omits `Present Pressure 10` from both pressure broadcasters.
 
 ```yaml
 /**:
@@ -266,6 +285,7 @@ By default, all joints operate in **position mode**.
         - Present Pressure 7
         - Present Pressure 8
         - Present Pressure 9
+        - Present Pressure 10
 
 /**:
   pressure_r_broadcaster:
@@ -287,6 +307,7 @@ By default, all joints operate in **position mode**.
         - Present Pressure 7
         - Present Pressure 8
         - Present Pressure 9
+        - Present Pressure 10
 ```
 
 </TabItem>

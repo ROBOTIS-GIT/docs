@@ -1,4 +1,5 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {useBaseUrlUtils} from '@docusaurus/useBaseUrl';
 import type {HXUrdfViewerProps} from './types';
 import './styles.css';
 
@@ -47,11 +48,14 @@ export default function HXUrdfViewer({
   title,
   urdfUrl,
   packages,
+  meshOverrides,
   hint = 'Drag to orbit, scroll to zoom, and use the sliders to pose joints.',
   jointMeta = {},
   groupOrder = DEFAULT_GROUP_ORDER,
+  initialZoom = 1,
   initialAutoRotate = true,
 }: HXUrdfViewerProps): React.JSX.Element {
+  const {withBaseUrl} = useBaseUrlUtils();
   const mountRef = useRef<HTMLDivElement | null>(null);
   const robotRef = useRef<any>(null);
   const resetViewRef = useRef<(() => void) | null>(null);
@@ -192,7 +196,7 @@ export default function HXUrdfViewer({
 
           camera.near = homeView.near;
           camera.far = homeView.far;
-          camera.zoom = 1;
+          camera.zoom = initialZoom;
           camera.position.copy(homeView.cameraPosition);
           camera.lookAt(homeView.target);
           camera.updateProjectionMatrix();
@@ -316,6 +320,7 @@ export default function HXUrdfViewer({
         };
 
         const loadingManager = new THREE.LoadingManager();
+        loadingManager.setURLModifier((url) => withBaseUrl(meshOverrides?.[url] ?? url));
         loadingManager.onProgress = (_url: string, loaded: number, total: number) => {
           if (disposed) return;
           if (!finalized && total > 0) {
@@ -464,7 +469,7 @@ export default function HXUrdfViewer({
       autoRotateRef.current = null;
       jointFramesRef.current = null;
     };
-  }, [title, urdfUrl, packagesKey, initialAutoRotate]);
+  }, [title, urdfUrl, packagesKey, meshOverrides, withBaseUrl, initialZoom, initialAutoRotate]);
 
   useEffect(() => {
     autoRotateRef.current?.(autoRotate);
