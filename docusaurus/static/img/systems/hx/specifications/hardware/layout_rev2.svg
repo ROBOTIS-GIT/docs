@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 92" fill="#2062b8">
+  <title>Rev. 2 — nine sensing cells in three rows</title>
+  <rect width="72" height="92" rx="14" fill="#edf4fc"/>
+  <circle cx="16" cy="26" r="8"/><circle cx="36" cy="26" r="8"/><circle cx="56" cy="26" r="8"/>
+  <circle cx="16" cy="46" r="8"/><circle cx="36" cy="46" r="8"/><circle cx="56" cy="46" r="8"/>
+  <circle cx="16" cy="66" r="8"/><circle cx="36" cy="66" r="8"/><circle cx="56" cy="66" r="8"/>
+</svg>

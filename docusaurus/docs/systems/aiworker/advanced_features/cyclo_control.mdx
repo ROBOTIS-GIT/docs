@@ -363,6 +363,11 @@ Other controller modes:
 - `leader_urdf_path`: Leader robot URDF path used by `controller_type:=leader`.
 - `reactivate_topic`, `arm`, `hand`: Arguments used by the `vr` and `leader` modes.
 
+For BH5 and SH5, set `controller_type:=vr hand:=true` to enable hand retargeting. Cyclo Control version 0.6.1 adds two launch arguments.
+
+- `hand_retargeter:=original` selects the **DexPilot-based** retargeter (default). To use `hand_retargeter:=refined`, [calibrate both hands](/docs/systems/aiworker/advanced_features/vr_teleoperation?robot-type=hand-type&hx5-retargeter=refined#hand-calibration) with `vr model:=hx5` before robot bringup. Use `vr model:=sh5` for teleoperation after bringup.
+- `hand_revision` selects the HX5-D20 model for the refined retargeter. Use `rev2` (default) or `rev3` to match the installed hands.
+
 ## Key Topics and Services
 
 ### Common Topics

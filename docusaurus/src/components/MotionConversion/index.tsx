@@ -13,7 +13,7 @@ export default function MotionConversion({platform, source, motionName = 'your_m
   const isLab = platform === 'cyclo-lab';
   const repository = isLab ? 'cyclo_lab' : 'cyclo_mjlab';
   const label = isLab ? 'Cyclo Lab' : 'Cyclo MJLab';
-  const motionRoot = `${isLab ? 'source/cyclo_lab/data' : 'source/assets'}/motions/K1_rev2`;
+  const motionRoot = `${isLab ? 'source/cyclo_lab/data' : 'source/assets'}/motions/K1_rev3`;
   const directory = `${motionRoot}/${folderName}`;
   const sourceCsv = `${motionName}_${source}.csv`;
   const sourceFiles = [motionName, ...otherMotions].map(name => `${name}_${source}.csv`);
@@ -21,10 +21,10 @@ export default function MotionConversion({platform, source, motionName = 'your_m
   const isLabSoma = isLab && source === 'soma';
   const options = [
     `  -f ${directory}/${sourceCsv}`,
-    ...isLabSoma ? ['  --robot k1_rev2'] : [
+    ...isLabSoma ? ['  --robot k1_rev3'] : [
       '  --input_fps 30 --output_fps 50',
-      isLab ? '  --robot k1_rev2'
-        : '  --model third_party/ai_sapiens/ai_sapiens_description/mujoco/k1_rev2/k1.xml',
+      isLab ? '  --robot k1_rev3'
+        : '  --model third_party/ai_sapiens/ai_sapiens_description/mujoco/k1_rev3/k1.xml',
     ],
     `  --output_name ${directory}/${motionName}.npz`,
   ];
@@ -35,7 +35,7 @@ export default function MotionConversion({platform, source, motionName = 'your_m
 
   const revisionTree = (
     <li>
-      <strong>K1_rev2/</strong>
+      <strong>K1_rev3/</strong>
       <ul>
         <li><span className="docs-folder-tree__folder">dance1/</span></li>
         <li><span className="docs-folder-tree__folder">dance2/</span></li>
@@ -54,7 +54,7 @@ export default function MotionConversion({platform, source, motionName = 'your_m
   return (
     <>
       <p>
-        First, create <code>{folderName}/</code> under the K1 Rev.2 motion directory in your host repository
+        First, create <code>{folderName}/</code> under the K1 Rev.3 motion directory in your host repository
         and place your {source === 'soma' ? 'Soma-retargeter' : 'UMR'} CSV files there as shown below:
       </p>
       <div className="docs-folder-tree" role="img" aria-label={`Source CSV files in the ${folderName} motion directory`}>

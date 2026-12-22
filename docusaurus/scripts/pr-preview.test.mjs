@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtemp, mkdir, writeFile, readFile, access} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {selectPages, packagePreview, previewUrl, previewRequest} from './pr-preview.mjs';
+import {execFileSync} from 'node:child_process';
+import {selectPages, packagePreview, previewUrl, previewRequest, movedMedia} from './pr-preview.mjs';
 
 async function fixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'preview-test-'));
@@ -70,6 +71,32 @@ test('packages only selected HTML, runtime assets and modified media', async () 
   await access(path.join(root, 'preview/img/new.png'));
   await assert.rejects(access(path.join(root, 'preview/docs/b/index.html')));
   await assert.rejects(access(path.join(root, 'preview/img/old.png')));
+});
+
+test('reuses production media only for byte-identical moves and keeps edited files in the preview', async () => {
+  const {root, put} = await fixture();
+  const git = (...args) => execFileSync('git', args, {cwd: root, encoding: 'utf8'}).trim();
+  git('init', '-q');
+  const siteDir = path.join(root, 'docusaurus');
+  await put('docusaurus/static/img/old/demo.gif', 'demo');
+  await put('docusaurus/static/img/old/photo.jpg', 'before');
+  git('add', 'docusaurus');
+  const base = git('write-tree');
+  git('mv', 'docusaurus/static/img/old', 'docusaurus/static/img/new');
+  await put('docusaurus/static/img/new/photo.jpg', 'after');
+  git('add', 'docusaurus');
+  const moved = movedMedia(base, git('write-tree'), root);
+  assert.deepEqual(moved, {'img/new/demo.gif': 'img/old/demo.gif'});
+  await put('docusaurus/build/ko/docs/a/index.html',
+    '<html><head></head><body><img src="/pr-preview/12/ko/img/new/demo.gif?v=1#x"><img src="/img/new/photo.jpg"></body></html>');
+  const outDir = path.join(root, 'preview');
+  await packagePreview({siteDir, outDir, moved, pages: [{route: '/ko/docs/a'}],
+    changed: ['static/img/new/demo.gif', 'static/img/new/photo.jpg'], number: 12, sha: 'a'.repeat(40)});
+  const html = await readFile(path.join(outDir, 'ko/docs/a/index.html'), 'utf8');
+  assert.ok(html.includes('src="/img/old/demo.gif?v=1#x"'));
+  assert.ok(html.includes('src="/pr-preview/12/img/new/photo.jpg"'));
+  await assert.rejects(access(path.join(outDir, 'img/new/demo.gif')));
+  assert.equal(await readFile(path.join(outDir, 'img/new/photo.jpg'), 'utf8'), 'after');
 });
 
 test('tracks media assembled from a component directory and filename', async () => {

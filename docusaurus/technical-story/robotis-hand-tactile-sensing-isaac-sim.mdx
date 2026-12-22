@@ -4,14 +4,14 @@ description: "How the contacts that PhysX computes in Isaac Sim become HX5-D20 f
 slug: robotis-hand-tactile-sensing-isaac-sim
 date: 2026-11-06
 tags: [robotis-hand, ai-worker]
-image: /img/systems/hx5_d20/resources/technical_story/tactile_sensing_isaac_sim/sim_real_can_press.gif
+image: /img/systems/hx/resources/technical_story/tactile_sensing_isaac_sim/sim_real_can_press.gif
 ---
 
 How the contacts that PhysX computes in Isaac Sim become HX5-D20 fingertip readings, laid out like the real tactile sensor: 5 × 3 × 3 values from 0 to 255.
 
 {/* truncate */}
 
-export const MEDIA = '/img/systems/hx5_d20/resources/technical_story/tactile_sensing_isaac_sim';
+export const MEDIA = '/img/systems/hx/resources/technical_story/tactile_sensing_isaac_sim';
 
 export const captionStyle = {textAlign: 'center', marginTop: '10px', color: 'var(--ifm-color-emphasis-700)', fontSize: '14px'};
 
@@ -56,7 +56,7 @@ export const Still = ({name, alt, ext = 'jpg', maxWidth = '100%', children}) => 
 
 More and more robots learn their skills in simulation first and then use them on real hardware. Research teams have started to give simulated robots a sense of touch as well, and report that skills trained this way can carry over to real robots ([Rotating without Seeing](https://arxiv.org/abs/2303.10880), 2023; [Beyond Binary](https://arxiv.org/abs/2605.28812), 2026; [Factorized Tactile Representation and Control](https://arxiv.org/abs/2610.10510), 2026).
 
-ROBOTIS trains its robots in NVIDIA Isaac Sim too, with [Cyclo Lab](https://github.com/ROBOTIS-GIT/cyclo_lab), its robot learning framework. The real HX5-D20 already has a sense of touch: each fingertip carries a 3 × 3 tactile sensor that reports nine values from 0 to 255 ([Hardware Specifications](/docs/systems/hx5_d20/specifications/hardware)). On AI Worker, these readings have already been used by real-robot policies, for example when the hand hides an object from the camera ([ACT with Tactile Sensors](/technical-story/ai-worker-tactile-inference)).
+ROBOTIS trains its robots in NVIDIA Isaac Sim too, with [Cyclo Lab](https://github.com/ROBOTIS-GIT/cyclo_lab), its robot learning framework. The real HX5-D20 already has a sense of touch: each fingertip carries a 3 × 3 tactile sensor that reports nine values from 0 to 255 ([Hardware Specifications](/docs/systems/hx/specifications/hardware)). On AI Worker, these readings have already been used by real-robot policies, for example when the hand hides an object from the camera ([ACT with Tactile Sensors](/technical-story/ai-worker-tactile-inference)).
 
 In Isaac Sim, however, the fingertips reported nothing. PhysX, the physics engine inside Isaac Sim, worked out where each finger touched an object, but nothing turned those contacts into the readings a robot gets from its real sensor.
 
@@ -532,7 +532,7 @@ At the start of this story, the HX5-D20's fingertips could not sense anything in
 - Z.-H. Yin, B. Huang, Y. Qin, Q. Chen, X. Wang. [Rotating without Seeing: Towards In-hand Dexterity through Touch](https://arxiv.org/abs/2303.10880). RSS, 2023.
 - J. Pan, S. Coros, J. Malik, T. Lin. [Beyond Binary: Sim-to-Real Dexterous Manipulation with Physics-Grounded Contact Representation](https://arxiv.org/abs/2605.28812). arXiv, 2026.
 - S. Shang, B. Aumann, T. Brady, J. Migdal, T. Padir. [Factorized Tactile Representation and Control for Sim-to-Real Manipulation](https://arxiv.org/abs/2610.10510). arXiv, 2026.
-- [HX5-D20 Hardware Specifications](/docs/systems/hx5_d20/specifications/hardware)
+- [HX5-D20 Hardware Specifications](/docs/systems/hx/specifications/hardware)
 - [HX5-D20 Tactile Feedback Grasping](/technical-story/robotis-hand-tactile-feedback-grasping)
 - [HX5-D20: ACT with Tactile Sensors](/technical-story/ai-worker-tactile-inference)
 - [AI Worker SH5 Isaac Sim VR Teleoperation](/technical-story/ai-worker-isaac-vr-teleoperation)

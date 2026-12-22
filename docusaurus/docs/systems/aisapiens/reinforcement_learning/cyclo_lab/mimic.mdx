@@ -29,7 +29,7 @@ Select the physics backend with `physics=newton_mjwarp` or `physics=isaacsim_phy
 
 ```bash
 python scripts/reinforcement_learning/rsl_rl/train.py \
-  --task Cyclo-BeyondMimic-K1-Rev2-Dance1 \
+  --task Cyclo-BeyondMimic-K1-Rev3-Dance1 \
   --num_envs 4096 \
   --headless --visualizer none \
   physics=newton_mjwarp
@@ -40,7 +40,7 @@ python scripts/reinforcement_learning/rsl_rl/train.py \
 
 ```bash
 python scripts/reinforcement_learning/rsl_rl/train.py \
-  --task Cyclo-BeyondMimic-K1-Rev2-Dance1 \
+  --task Cyclo-BeyondMimic-K1-Rev3-Dance1 \
   --num_envs 4096 \
   --headless --visualizer none \
   physics=isaacsim_physx
@@ -49,20 +49,20 @@ python scripts/reinforcement_learning/rsl_rl/train.py \
 </TabItem>
 </Tabs>
 
-To resume training, add `--checkpoint logs/rsl_rl/cyclo_beyondmimic_k1_rev2_dance1/<run>/model_<iteration>.pt` to the training command.
+To resume training, add `--checkpoint logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/<run>/model_<iteration>.pt` to the training command.
 `--checkpoint latest` selects a checkpoint from the newest compatible run created by the current training script.
 
 Training output is written to:
 
 ```text
-logs/rsl_rl/cyclo_beyondmimic_k1_rev2_dance1/*/
+logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/*/
 ```
 
 Each run directory contains:
 
 <div className="docs-folder-tree" role="img" aria-label="Cyclo Lab mimic training output directory structure">
   <div className="docs-folder-tree__root">
-    <code>logs/rsl_rl/cyclo_beyondmimic_k1_rev2_dance1/*/</code>
+    <code>logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/*/</code>
   </div>
   <ul>
     <li><span className="docs-folder-tree__file-stack" aria-hidden="true" /><code>model_*.pt</code></li>
@@ -89,7 +89,7 @@ It runs the policy in simulation and exports `exported/policy.onnx` in the train
 
 ```bash
 python scripts/reinforcement_learning/rsl_rl/play.py \
-  --task Cyclo-BeyondMimic-K1-Rev2-Dance1 \
+  --task Cyclo-BeyondMimic-K1-Rev3-Dance1 \
   --num_envs 16 \
   --visualizer newton_gl \
   --real-time \
@@ -101,7 +101,7 @@ python scripts/reinforcement_learning/rsl_rl/play.py \
 
 ```bash
 python scripts/reinforcement_learning/rsl_rl/play.py \
-  --task Cyclo-BeyondMimic-K1-Rev2-Dance1 \
+  --task Cyclo-BeyondMimic-K1-Rev3-Dance1 \
   --num_envs 16 \
   --visualizer kit \
   --real-time \
@@ -119,8 +119,8 @@ To play a specific checkpoint instead of the latest one, add `--checkpoint`:
 
 ```bash
 python scripts/reinforcement_learning/rsl_rl/play.py \
-  --task Cyclo-BeyondMimic-K1-Rev2-Dance1 \
-  --checkpoint logs/rsl_rl/cyclo_beyondmimic_k1_rev2_dance1/2026-01-01_12-00-00/model_1000.pt \
+  --task Cyclo-BeyondMimic-K1-Rev3-Dance1 \
+  --checkpoint logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/2026-01-01_12-00-00/model_1000.pt \
   --num_envs 16 \
   --visualizer newton_gl \
   --real-time \
@@ -132,7 +132,7 @@ The `exported/` directory is added by `play.py`:
 
 <div className="docs-folder-tree" role="img" aria-label="Cyclo Lab mimic training run directory structure">
   <div className="docs-folder-tree__root">
-    <code>logs/rsl_rl/cyclo_beyondmimic_k1_rev2_dance1/*/</code>
+    <code>logs/rsl_rl/cyclo_beyondmimic_k1_rev3_dance1/*/</code>
   </div>
   <ul>
     <li><span className="docs-folder-tree__file-stack" aria-hidden="true" /><code>model_*.pt</code></li>
@@ -208,7 +208,7 @@ Use your own motion name in the same places.
 
    The converted files are saved alongside the source CSV:
 
-   <div className="docs-folder-tree" role="img" aria-label="K1 Rev.2 motion input directory structure">
+   <div className="docs-folder-tree" role="img" aria-label="K1 Rev.3 motion input directory structure">
      <div className="docs-folder-tree__root">
        <code>source/cyclo_lab/data/</code>
      </div>
@@ -217,7 +217,7 @@ Use your own motion name in the same places.
          <span className="docs-folder-tree__folder">motions/</span>
          <ul>
            <li>
-             <span className="docs-folder-tree__folder">K1_rev2/</span>
+             <span className="docs-folder-tree__folder">K1_rev3/</span>
              <ul>
                <li><span className="docs-folder-tree__folder">dance1/</span></li>
                <li><span className="docs-folder-tree__folder">dance2/</span></li>
@@ -241,7 +241,7 @@ Use your own motion name in the same places.
    In the new file, set `TRAJECTORY_FILE` to the new NPZ path.
 
    ```python
-   TRAJECTORY_FILE = f"{CYCLO_LAB_ASSETS_DATA_DIR}/motions/K1_rev2/my_motion/my_motion.npz"
+   TRAJECTORY_FILE = f"{CYCLO_LAB_ASSETS_DATA_DIR}/motions/K1_rev3/my_motion/my_motion.npz"
    ```
 
 3. **Register the new task.**
@@ -256,7 +256,7 @@ Use your own motion name in the same places.
      <ul>
        <li><code>base_env_cfg.py</code></li>
        <li>
-         <strong>k1_rev2/</strong>
+         <strong>k1_rev3/</strong>
          <ul>
            <li><span className="docs-folder-tree__folder">agents/</span></li>
            <li><code><strong className="docs-folder-tree__file">&lowbar;&lowbar;init&lowbar;&lowbar;.py</strong></code></li>
@@ -268,19 +268,19 @@ Use your own motion name in the same places.
      </ul>
    </div>
 
-   Add an entry to `source/cyclo_lab/cyclo_lab/manager_based/mimic/beyondmimic/config/k1_rev2/__init__.py`:
+   Add an entry to `source/cyclo_lab/cyclo_lab/manager_based/mimic/beyondmimic/config/k1_rev3/__init__.py`:
 
    <CodeSnippet
      language="python"
-     accentTokens={['Cyclo-BeyondMimic-K1-Rev2-MyMotion', 'my_motion_env_cfg']}
+     accentTokens={['Cyclo-BeyondMimic-K1-Rev3-MyMotion', 'my_motion_env_cfg']}
      lines={[
        'gym.register(',
-       '    id="Cyclo-BeyondMimic-K1-Rev2-MyMotion",',
+       '    id="Cyclo-BeyondMimic-K1-Rev3-MyMotion",',
        '    entry_point="isaaclab.envs:ManagerBasedRLEnv",',
        '    disable_env_checker=True,',
        '    kwargs={',
-       '        "env_cfg_entry_point": f"{__name__}.my_motion_env_cfg:K1Rev2EnvCfg",',
-       '        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:K1Rev2MimicPPORunnerCfg",',
+       '        "env_cfg_entry_point": f"{__name__}.my_motion_env_cfg:K1Rev3EnvCfg",',
+       '        "rsl_rl_cfg_entry_point": f"{__name__}.agents.rsl_rl_ppo_cfg:K1Rev3MimicPPORunnerCfg",',
        '    },',
        ')',
      ]}
@@ -292,7 +292,7 @@ Use your own motion name in the same places.
    python3 scripts/tools/list_envs.py | grep MyMotion
    ```
 
-   Check that the output includes `Cyclo-BeyondMimic-K1-Rev2-MyMotion`.
+   Check that the output includes `Cyclo-BeyondMimic-K1-Rev3-MyMotion`.
 
 4. **Train and export.**
 

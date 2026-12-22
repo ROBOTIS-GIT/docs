@@ -10,7 +10,7 @@ import dynamixelWorkbenchSidebar from './sidebars/dynamixelWorkbench';
 import {dxlSidebar, protocolSidebar} from './sidebars/dxl';
 import eduSidebar from './sidebars/edu';
 import faqSidebar from './sidebars/faq';
-import hx5d20Sidebar from './sidebars/hx5d20';
+import hxSidebar from './sidebars/hx';
 import hxFriendsSidebar from './sidebars/hxFriends';
 import op3Sidebar from './sidebars/op3';
 import omySidebar from './sidebars/omy';
@@ -34,7 +34,7 @@ const sidebars: SidebarsConfig = {
   aisapiensSidebar,
   op3Sidebar,
   thormang3Sidebar,
-  hx5d20Sidebar,
+  hxSidebar,
   hxFriendsSidebar,
   rhp12rnaSidebar,
   rhp12rnurSidebar,
