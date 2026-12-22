@@ -1,0 +1,786 @@
+/* Keep Contact clear of the language menu at intermediate desktop widths. */
+@media (min-width: 1020px) and (max-width: 1500px) {
+  body:has(.guide) :global(.theme-layout-navbar-left > .navbar__item),
+  body:has(.guide) :global(.theme-layout-navbar-left > .dropdown) {
+    padding-inline: clamp(.2rem, 1.5vw - .8rem, .6rem);
+  }
+
+  body:has(.guide) :global(.navbar__link) {
+    font-size: clamp(.8rem, 1.16vw, 1rem);
+  }
+}
+
+@media (min-width: 1240px) {
+  @container (min-width: 741px) {
+    .steps {
+      position: sticky;
+      top: calc(var(--ifm-navbar-height) + 1rem);
+    }
+  }
+}
+
+.safety {
+  border-left: 4px solid var(--ifm-color-warning-dark);
+  background: var(--ifm-color-warning-contrast-background);
+  color: var(--ifm-color-warning-contrast-foreground);
+  padding: .75rem 1rem;
+  border-radius: 0 .5rem .5rem 0;
+}
+
+.safety p {
+  margin: 0;
+}
+
+.safety a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* The next section may be visible below a short step. Without this rule the
+   browser can anchor to that section and move the page as step heights change. */
+html:has(.guide) {
+  overflow-anchor: none;
+}
+
+.walkthrough {
+  container-type: inline-size;
+  margin-top: 1.25rem;
+  padding: clamp(.875rem, 2vw, 1.5rem);
+}
+
+.guide {
+  --nav-height: 2.625rem;
+  --nav-gap: 1rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  max-width: 60rem;
+  margin-inline: auto;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.guide, .step, .stopCard :is(h3, h4), .manual details[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.steps ol {
+  display: grid;
+  gap: .25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  margin: 0;
+}
+
+.steps button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 3rem;
+  align-items: center;
+  gap: .625rem;
+  padding: .5rem .625rem;
+  color: var(--ifm-font-color-base);
+  background: transparent;
+  border-radius: .5rem;
+  border: 1px solid transparent;
+  font: inherit;
+  line-height: 1.3;
+  font-size: .925rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.steps button span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: var(--ifm-color-emphasis-200);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.steps [aria-current] {
+  background: color-mix(in srgb, var(--ifm-color-primary) 7%, var(--ifm-background-surface-color));
+  border-color: var(--ifm-color-primary);
+}
+
+.steps [aria-current] span {
+  color: white;
+  background: #205edc;
+}
+
+.steps button:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+/* Show support only during setup. The next two clips show the gantry in motion. */
+.attached {
+  display: flex;
+  visibility: hidden;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.1rem 0 0;
+  overflow: hidden;
+  border-radius: .55rem;
+  background: #fff1ce;
+  color: #76500b;
+}
+
+.steps:has([aria-current][data-gantry="attached"]) .attached {
+  visibility: visible;
+}
+
+.steps figure img {
+  width: 100%;
+  height: auto;
+  /* Size the picture from the sidebar width across all three setup steps. */
+  aspect-ratio: 13 / 8;
+  flex: none;
+  object-fit: cover;
+  display: block;
+}
+
+.steps figcaption {
+  padding: .55rem .375rem;
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.guide button:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 3px;
+}
+
+.content {
+  min-width: 0;
+  line-height: 1.5;
+}
+
+/* All panels share one grid cell. The tallest one sizes the guide
+   at the current width and font size. Keep the others out of the tab order. */
+@media screen and (scripting: enabled) {
+  .panels:has(> [hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panels > [data-remote-panel] {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  .panels > [hidden] {
+    display: block;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* An expanded reference should only take up space while it is on screen. */
+  .panels > [hidden] details > :not(summary) {
+    display: none;
+  }
+}
+
+.step h2 {
+  margin: 0 0 .85rem;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+.step > :is(p,ol,ul) {
+  margin: .85rem 0 0;
+}
+
+.step > :is(ol,ul) {
+  padding-left: 1.4rem;
+}
+
+.step small {
+  display: block;
+  color: var(--ifm-color-emphasis-700);
+  margin-top: .65rem;
+}
+
+.content [data-remote-panel]:not([hidden]) + [data-remote-panel]:not([hidden]) {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.navigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .5rem;
+  margin-top: var(--nav-gap);
+}
+
+.navigation > span {
+  color: var(--ifm-color-emphasis-700);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.navigation button {
+  width: min(100%, 7.5rem);
+  min-width: 0;
+  height: var(--nav-height);
+  padding-inline: .375rem;
+  line-height: 1.2;
+}
+
+.navigation button:last-child {
+  justify-self: end;
+}
+
+.step > ul li p {
+  margin: 0;
+}
+
+.navigation button:first-child {
+  color: var(--ifm-font-color-base);
+}
+
+.player, .closeup {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: .6rem;
+  background: #292f34;
+}
+
+.player {
+  background: var(--ifm-color-emphasis-100);
+  overflow: hidden;
+}
+
+.clip {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+}
+
+.playbar:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: 0 .5rem;
+}
+
+/* A browser can also enable its own controls from the video context menu. */
+.clip[controls] + .playbar:not([hidden]) {
+  display: none;
+}
+
+.playbar button,
+.playbar a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  background: transparent;
+  border: 0;
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  min-height: 42px;
+  min-width: 34px;
+  padding: .2rem;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.playbar button {
+  min-width: 4.25rem;
+}
+
+.playbar time {
+  font-variant-numeric: tabular-nums;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+
+.playbar input {
+  flex: 1;
+  accent-color: var(--ifm-color-primary);
+  min-width: 0;
+  height: 2rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.playbar :is(button, a):hover {
+  color: var(--ifm-color-primary);
+}
+
+.closeup text {
+  font: 700 25px Arial, sans-serif;
+  fill: white;
+  dominant-baseline: central;
+  filter: drop-shadow(0 2px 4px #000b);
+}
+
+.closeup rect {
+  stroke: #64caff;
+  fill: #55acff22;
+  stroke-width: 5;
+}
+
+.closeup path {
+  stroke: white;
+  stroke-width: 3;
+}
+
+.step .map {
+  width: 100%;
+  margin: 0;
+}
+
+.map .position {
+  fill: #124eaa;
+  font-size: .87em;
+  font-weight: 600;
+}
+
+.linkCheck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+}
+
+.linkCheck .closeup {
+  aspect-ratio: 1.78;
+}
+
+.linkCheck dl {
+  margin: 0;
+}
+
+.linkCheck dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .75rem 0;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.linkCheck dt {
+  white-space: nowrap;
+  font: 600 .9rem var(--ifm-font-family-monospace);
+}
+
+.linkCheck dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-size: .925rem;
+}
+
+.step > p + .player {
+  margin-top: .8rem;
+}
+
+.step .wheel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  list-style: none;
+  margin: .6rem 0 0;
+  padding: 0;
+}
+
+.wheel li {
+  margin: 0;
+}
+
+.wheel button {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  padding: .5rem .25rem;
+  gap: .2rem;
+  text-align: center;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .9rem;
+  line-height: 1.35;
+  cursor: pointer;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: .5rem;
+}
+
+.wheel button:is(:hover, [aria-current]) {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
+}
+
+.wheel strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+
+.wheel svg {
+  flex-shrink: 0;
+  color: var(--ifm-color-primary);
+}
+
+.wheel button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.wheel button:disabled svg {
+  display: none;
+}
+
+.wheel span {
+  font-size: .82rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.stopCard {
+  container-type: inline-size;
+}
+
+.stopPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 1.25rem;
+  margin: .75rem 0 1rem;
+}
+
+.stopPair h4 {
+  font-size: 1.125rem;
+  margin: 0 0 .6rem;
+}
+
+.stopPair p {
+  margin: .65rem 0 0;
+}
+
+@container (max-width: 740px) {
+  .guide {
+    --cue-height: 4.4rem;
+    --cue-gap: .65rem;
+    grid-template-columns: minmax(0,1fr);
+    gap: var(--cue-gap);
+  }
+
+  .steps ol {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+
+  /* Reserve room for the support reminder in the three setup panels.
+     Anchoring it above the footer keeps the first line of every step aligned. */
+  .attached {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(var(--nav-height) + var(--nav-gap));
+    z-index: 1;
+    flex-direction: row;
+    height: var(--cue-height);
+    margin: 0;
+    gap: .5rem;
+  }
+
+  .panels > [data-gantry="attached"] {
+    padding-bottom: calc(var(--cue-height) + var(--cue-gap));
+  }
+
+  .steps figure img {
+    width: 3.85rem;
+    height: var(--cue-height);
+  }
+
+  .steps figcaption {
+    font-size: .9rem;
+  }
+
+  .steps button {
+    min-height: 3.25rem;
+    font-size: .825rem;
+    padding: .35rem .2rem;
+    gap: .4rem;
+  }
+
+  .step h2 {
+    font-size: 1.2rem;
+  }
+}
+
+@container (max-width: 520px) {
+  .steps button {
+    flex-direction: column;
+    font-size: .8125rem;
+    line-height: 1.2;
+    min-height: 4.2rem;
+    padding: .3rem .05rem;
+    text-align: center;
+    text-wrap: balance;
+    gap: .2rem;
+  }
+
+  .steps button span {
+    width: 1.4rem;
+    flex-basis: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .linkCheck, .step .wheel {
+    grid-template-columns: 1fr;
+    gap: .5rem;
+  }
+
+  .wheel button {
+    display: flex;
+    justify-content: space-between;
+    gap: .5rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: .45rem .65rem;
+    text-align: left;
+    font-size: .85rem;
+  }
+
+  .wheel span {
+    text-align: right;
+  }
+
+  .playbar:not([hidden]) {
+    gap: .375rem;
+    padding-inline: .25rem;
+  }
+
+  .step {
+    font-size: .94rem;
+  }
+
+  .linkCheck .closeup {
+    max-width: 15.5rem;
+    aspect-ratio: 309 / 286;
+  }
+
+  .linkCheck dl > div {
+    padding: .5rem 0;
+  }
+
+}
+
+/* Keep longer LCD labels readable without splitting a word across lines. */
+@container (max-width: 320px) {
+  .steps ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .steps button {
+    flex-direction: row;
+    min-height: 2.5rem;
+    padding-inline: .25rem;
+    gap: .35rem;
+    text-align: left;
+  }
+}
+
+@container (max-width: 670px) {
+  .stopPair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  .guide, .content [data-remote-panel][hidden] {
+    display: block;
+  }
+
+  .steps, .navigation, .playbar:not([hidden]) {
+    display: none;
+  }
+
+  .step {
+    break-inside: avoid;
+    margin: 1rem 0;
+  }
+}
+
+.map, .sticks {
+  display: block;
+  width: min(100%, 720px);
+  margin: 1rem auto;
+  border-radius: 8px;
+  background: #dadadc;
+}
+
+.map {
+  color: #162640;
+  font: 700 72px Arial, sans-serif;
+}
+
+.map text {
+  fill: currentColor;
+  dominant-baseline: central;
+  paint-order: stroke;
+  stroke: #dadadc;
+  stroke-width: 5;
+}
+
+.map path {
+  fill: none;
+  stroke: #1856bb;
+  stroke-linejoin: round;
+  stroke-width: 7;
+  filter: drop-shadow(0 0 3px white);
+}
+
+.map circle {
+  stroke: white;
+  stroke-width: 6;
+}
+
+.stopDetail {
+  display: block;
+  width: min(100%, 590px);
+  margin: 0 auto 1rem;
+  border-radius: 8px;
+  fill: none;
+  stroke: #ff5a54;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stopDetail path {
+  stroke-width: 8;
+}
+
+/* Docusaurus wraps detail contents in an animated container. Give the
+   content itself a gutter so nested reference tables also clear the edge. */
+.manual details {
+  --gutter: clamp(1rem, 2vw, 1.5rem);
+  margin-block: .85rem;
+  border-radius: .625rem;
+}
+
+.manual details > summary {
+  padding: .9rem var(--gutter) .9rem calc(var(--gutter) + 1.5rem);
+}
+
+.manual details > summary::before {
+  left: var(--gutter);
+}
+
+/* A link can land on the last disclosure before Docusaurus finishes opening
+   it. Reserve the full height for the scroll even during the first frame. */
+.manual details:target[data-collapsed='false'] > div {
+  display: block !important;
+  min-height: min-content;
+}
+
+.manual details > div > div {
+  padding: 1.15rem var(--gutter) 1.3rem;
+  margin: 0;
+  border: 0;
+  background: var(--ifm-background-surface-color);
+  overflow-wrap: anywhere;
+}
+
+.manual details > div > div > :first-child {
+  margin-top: 0;
+}
+
+.manual details > div > div > :last-child {
+  margin-bottom: 0;
+}
+
+.manual details table {
+  display: table;
+  width: 100%;
+  margin: .85rem 0;
+}
+
+.manual details :is(ol, ul) {
+  padding-inline-start: 1.45rem;
+}
+
+.manual details code {
+  white-space: nowrap;
+}
+
+.manual details li + li {
+  margin-top: .5rem;
+}
+
+.manual details details {
+  --gutter: clamp(.75rem, 1.65vw, 1.25rem);
+}
+
+.manual details .closeup {
+  max-width: 720px;
+  margin-bottom: 1rem;
+}
+
+.manual details table :is(td, th):first-child,
+.switches :is(td, th):nth-child(-n+2) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  /* Leave room for the site's floating back-to-top button. */
+  .navigation {
+    padding-right: 2.5rem;
+  }
+
+  .map {
+    font-size: 77px;
+  }
+
+  .manual details :is(td, th) {
+    font-size: .83rem;
+    padding: .5rem .35rem;
+  }
+}
+
+/* In the nested TELE tables each field name stays together above its reading. */
+@media (max-width: 520px) {
+  .manual details details :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .manual details details thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .manual details details table td {
+    padding: .2rem .6rem .75rem;
+    border: 0;
+    font-size: .9rem;
+  }
+
+  .manual details details table td:first-child {
+    width: 100%;
+    padding-block: .7rem .15rem;
+    font-weight: 700;
+  }
+}

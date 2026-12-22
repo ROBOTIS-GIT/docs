@@ -24,6 +24,7 @@ function visit(dir) {
     }
   }
 }
+visit(path.join(root, 'systems/aisapiens'));
 visit(path.join(root, 'systems/aiworker'));
 visit(path.join(root, 'systems/hx'));
 visit(path.join(root, 'systems/omx'));

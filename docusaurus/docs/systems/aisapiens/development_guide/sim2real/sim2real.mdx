@@ -74,14 +74,15 @@ Manual operation through the RC transmitter is the default control path.
 Operator input is converted into mode requests and velocity commands.
 Even during API authority, RC input must keep arriving so the operator can take control back or force `Damping` immediately.
 
-The root config maps RC inputs to mode conditions:
+On the RadioMaster Pocket, the line below the motion name shows [what SC and SB request](/docs/systems/aisapiens/quick_start_guide/operation_guide/#mode-switching). Check the node logs for K1’s active mode.
 
-| Condition | Meaning |
+| Pocket display | Condition in the root config |
 | --- | --- |
-| `DampingRequested` | Force the robot into damping before normal mode selection. |
-| `ReadyPoseRequested` | Move to the ready posture defined in `k1_config.yaml`. |
-| `VelocityRequested` | Run the velocity policy mode. |
-| `MimicRequested` | Select and run a mimic motion mode. |
+| `Damping` | <code>Damping<wbr />Requested</code> forces K1 into damping before normal mode selection. |
+| `ReadyPose` | <code>ReadyPose<wbr />Requested</code> moves K1 to the ready posture defined in the root config. |
+| `Locomotion` | <code>Velocity<wbr />Requested</code> runs the `Velocity` policy. |
+| `-` | No new request. The current mode can continue. |
+| `SelectedMode` | <code>Mimic<wbr />Requested</code> starts the motion selected with the wheel when the entry checks pass. |
 
 The default state machine starts in `Damping`.
 At startup, the first accepted operator input must match either `DampingRequested` or `ReadyPoseRequested`.
@@ -584,7 +585,7 @@ During this window, the heartbeat must keep arriving and the operator must keep 
 During warmup, the robot keeps the current mode and rejects service requests.
 When warmup completes, authority becomes `API` without changing the active mode.
 
-To end API control, select `Damping`, `ReadyPose`, or `Velocity` on the RC transmitter, then turn off the API switch. The node returns to manual authority and applies the RC selection through the normal RC transition rules, so the selected mode is not always entered immediately. For example, `Damping` cannot transition directly to `Velocity`; select `ReadyPose` first.
+To end API control, set the Pocket switches to request `Damping`, `ReadyPose`, or `Locomotion` (the `Velocity` mode), then turn off the API switch. The node returns to manual authority and follows the normal RC transition rules. To go from `Damping` to `Velocity`, select `ReadyPose` first.
 
 If the heartbeat is lost, API control ends and the node returns to manual authority.
 The current RC selection is applied through the normal RC transition rules, but this handoff never starts or continues a mimic mode: when the result would be a mimic mode, the node enters `Velocity` instead.
