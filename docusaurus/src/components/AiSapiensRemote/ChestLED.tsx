@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './ChestLED.module.css';
 
-const restartBoth = 'We recommend turning off both K1 and the controller. Turn the controller back on first, then K1.';
+const restartBoth = 'If E-STOP is active, keep the controller on and follow the emergency stop procedure. Otherwise, turn K1 off before restarting the controller. Turn K1 back on last.';
 
 // K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The clips use the 14 LED
 // values in k1-led-100fps.csv, sampled at 50 fps or 100 fps for 90 ms changes.
@@ -18,8 +18,8 @@ const patterns = [
   },
   {
     id: 'estop', color: 'Red', rhythm: 'Moves in one direction', title: 'Emergency stop',
-    detail: 'One of K1’s two stop switches is active, or the controller sent an E-STOP command on channel 12 (CH12).',
-    recommendation: 'After releasing the E-STOP, turn K1 off. Set both SB and SC to Up and center both sticks. Turn K1 back on and check the controller link.',
+    detail: 'A physical stop on K1, a controller stop on channel 12 (CH12), or both are active.',
+    recommendation: 'Keep K1 and the controller on. Secure K1 to the gantry before releasing each active stop. After release, check the shoulders, arms, pelvis, hips, thighs and calves from the front. If you see twisting, misalignment or damage, do not restart the services or move K1.',
   },
   {
     id: 'dxl', color: 'Blue', rhythm: '3 flashes per second', title: 'DXL link error',

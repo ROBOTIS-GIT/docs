@@ -1,12 +1,12 @@
 ---
-description: Use the RadioMaster Pocket to start AI Sapiens K1, enter Ready Pose, select Locomotion, walk, play a Mimic motion, and power off on the gantry.
+description: Use the RadioMaster Pocket to start AI Sapiens K1, walk, play a Mimic motion, and power off on the gantry. Learn how to activate and release both emergency stops.
 hide_table_of_contents: true
 ---
 
 import SectionCard from '@site/src/components/SectionCard';
 import {TutorialMedia} from '@site/src/components/Tutorial';
 import ChestLED from '@site/src/components/AiSapiensRemote/ChestLED';
-import {ButtonDetail, Clip, ControllerMap, RemoteGuide, Step, StopDetail, VelocityControls} from '@site/src/components/AiSapiensRemote';
+import {ButtonDetail, Clip, ControllerMap, RemoteGuide, Step, StopDetail, StopExamples, VelocityControls} from '@site/src/components/AiSapiensRemote';
 import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
 
 # Operation Guide
@@ -15,7 +15,7 @@ import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
 
 <div className={styles.safety}>
 
-**Secure K1 to the gantry before power-on.** Clear the area. For [E-STOP](#e-stop-switch-guide), push both switches beside **POWER** outward together for **at least 0.5 seconds**. [K1’s red button](#how-to-use-the-physical-emergency-stop) cuts actuator power immediately.
+**Secure K1 to the gantry before power-on.** Clear the area and keep [K1’s red stop button](#how-to-use-the-physical-emergency-stop) within reach. Review [both ways to stop K1](#e-stop) before operating.
 
 </div>
 
@@ -156,17 +156,62 @@ Finally, hold **POWER** on the controller until its screen turns off.
 
 </Step>
 
+<Step id="e-stop" label="E-STOP" emergency title="Stop K1 in an emergency">
+
+**Stay clear of K1.** E-STOP cuts actuator power. K1 loses joint torque and can fall.
+
+- **Controller** — Push [both switches beside **POWER**](#e-stop-switch-guide) outward together for **at least 0.5 seconds**. Let go when you see `ACTIVATED`.
+- **Physical E-STOP** — Press the [red button on K1’s back](#how-to-use-the-physical-emergency-stop) firmly until it latches. This works even without a radio link.
+
+Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` only confirms the controller’s request. If you cannot confirm the stop, press the red button as soon as you can reach it safely.
+
+  <StopExamples />
+
+[Follow the recovery steps before operating K1 again.](#after-an-e-stop)
+
+<small>These videos simulate K1 on a gantry. Movement depends on posture and support. In both examples, the [chest LED](#led-description) pulses cyan during inspection, shows a moving orange light after 1 second without control requests, then pulses cyan again when requests resume.</small>
+
+</Step>
+
 </RemoteGuide>
 
-<SectionCard className={styles.stopCard}>
+<SectionCard id="how-to-activate-or-deactivate-emergency-stop" className={styles.stopCard}>
 
-## Emergency Stop {/* #how-to-activate-or-deactivate-emergency-stop */}
+## After an E-STOP
 
-### Remote controller switches {/* #e-stop-switch-guide */}
+**Keep K1 and the controller on.** Restarting the controller sends a release request without the 3-second hold.
+
+1. **Secure K1 to the gantry** and clear the hazard. [Set SB and SC to Up](#quick-operation-flow) and center both sticks. Stay clear of K1.
+2. **Release each active stop separately.** Actuator power can return as soon as the last stop clears.
+   - [Controller](#deactivate-e-stop) — If the screen shows `ACTIVATED`, let go of both switches, then hold them outward again for **at least 3 seconds** until `DEACTIVATED` appears.
+   - [Physical E-STOP](#release-the-emergency-stop) — If the red button is latched, twist it **clockwise** along the `RESET` arrows until it pops out.
+3. **Inspect K1 after release.** With K1 on the gantry, look from the front at a safe distance. Compare the **shoulders, arms, hips, thighs and calves** on both sides. Check the **pelvis** and all joints for twisting, misalignment or damage. **If anything looks wrong, do not restart the services or move K1.**
+4. **Restart the control services.** Use the commands in [Bringup with cycloctl](/docs/systems/aisapiens/development_guide/cycloctl/) in the following order.
+   - [Stop](/docs/systems/aisapiens/development_guide/cycloctl/#stop) — Stop Sim2Real before Bringup.
+   - [Status](/docs/systems/aisapiens/development_guide/cycloctl/#status) — Check that both services show `down`.
+   - [Start](/docs/systems/aisapiens/development_guide/cycloctl/#start) — Start Bringup and wait for it to run before starting Sim2Real.
+5. Check for [`Link OK`](#status-screen) on the controller. Look for [two cyan pulses every 2 seconds](#led-description) on K1’s chest before requesting [Ready Pose](#ready-pose).
+
+<details className="ai-sapiens-telemetry-details" id="what-clears-each-stop">
+<summary>What clears each stop</summary>
+
+Each row assumes both stops are active and K1 stays powered on. K1 must receive the controller’s release request for that stop to clear.
+
+| Action | Controller stop | Red button on K1 |
+| --- | --- | --- |
+| Hold both switches outward again for at least 3 s | Released | Stays active |
+| Twist the red button clockwise | Stays active | Released |
+| Turn the controller off | Stays active | Stays active |
+| Turn the controller back on | Released once the link returns | Stays active |
+
+Actuator power stays off while either stop is active.
+
+</details>
+
+<details className="ai-sapiens-telemetry-details" id="e-stop-switch-guide">
+<summary>Controller switches and display</summary>
 
 <StopDetail />
-
-Push both switches beside **POWER** outward together, **left to the left, right to the right**.
 
 <div className={styles.stopPair}>
 <div>
@@ -175,7 +220,7 @@ Push both switches beside **POWER** outward together, **left to the left, right 
 
   <Clip name="activate" />
 
-Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-STOP overlay stays on.
+The gauge fills as the controller beeps. The request stays active when you let go.
 
 </div>
 <div>
@@ -184,23 +229,17 @@ Hold as the gauge fills and the controller beeps. Check for `ACTIVATED`. The E-S
 
   <Clip name="release" />
 
-**Secure K1 to the gantry first.** When safe, hold both switches outward until the gauge empties and `DEACTIVATED` appears.
-
-After release, **turn K1 off**. [Set both SB and SC to Up](#quick-operation-flow) and center both sticks. Turn K1 back on and [check the controller link](#status-screen) before resuming operation.
+[Secure K1 first](#after-an-e-stop). The gauge empties and the screen briefly shows `DEACTIVATED`.
 
 </div>
 </div>
 
-<details className="ai-sapiens-telemetry-details">
-<summary>How to see the E-STOP guide on the controller</summary>
-
-With E-STOP inactive, move either switch once in any direction. The guide opens without changing the stop state. These switches are reserved for E-STOP and do not adjust stick offsets.
+When E-STOP is inactive, move either switch once to see the guide on the controller. These switches do not adjust stick offsets.
 
 </details>
 
-### How to Use the Physical Emergency Stop
-
-Use the **red button on K1’s back** to cut power to the actuators immediately.
+<details className="ai-sapiens-telemetry-details" id="how-to-use-the-physical-emergency-stop">
+<summary>Physical E-STOP on K1’s back</summary>
 
 <div className={styles.stopPair}>
 <div>
@@ -209,8 +248,6 @@ Use the **red button on K1’s back** to cut power to the actuators immediately.
 
   <Clip name="physicalPress" />
 
-Press the red button firmly **until it latches**. K1 enters the emergency stop state and actuator power shuts off.
-
 </div>
 <div>
 
@@ -218,12 +255,12 @@ Press the red button firmly **until it latches**. K1 enters the emergency stop s
 
   <Clip name="physicalRelease" />
 
-**Secure K1 to the gantry first.** Check that K1 and the surrounding area are safe. Twist the button **clockwise** along the `RESET` arrows and let it pop back out.
-
-After release, **turn K1 off**. [Set both SB and SC to Up](#quick-operation-flow) and center both sticks. [Turn K1 back on](#power-on) and [check the controller link](#status-screen) before [selecting a mode](#mode-switching).
-
 </div>
 </div>
+
+[Secure K1 before release](#after-an-e-stop). Twisting the red button clears only the physical stop.
+
+</details>
 
 </SectionCard>
 
@@ -263,7 +300,7 @@ Start with **SB and SC both up** and both sticks centered. At startup, K1 accept
 
 To [replay](#play-mimic), move SB to the middle and back down. To select `Locomotion`, keep SC down and move SB all the way up.
 
-SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#activate-e-stop).
+SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#e-stop).
 
 </details>
 
@@ -372,7 +409,7 @@ The main screen uses EdgeTX sensor freshness. TELE retains the last fresh `Bat%`
 <details className="ai-sapiens-telemetry-details" id="led-description">
 <summary>LED Description</summary>
 
-Select a pattern to see a simulation of K1’s chest LED. **Remote1** is the radio link between K1 and your RadioMaster Pocket.
+Select a pattern to see a simulation of K1’s chest LED. If a red light moves across K1’s chest, follow the [E-STOP recovery steps](#after-an-e-stop).
 
 <ChestLED />
 

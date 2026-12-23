@@ -25,6 +25,7 @@ type StepProps = {
   label: string;
   title: string;
   gantry?: 'attached';
+  emergency?: boolean;
   children: React.ReactNode;
 };
 
@@ -38,41 +39,52 @@ export function Step({id, title, children}: StepProps) {
 }
 
 export function RemoteGuide({children}: {children: React.ReactNode}) {
-  const steps = Children.toArray(children).filter(
+  const panels = Children.toArray(children).filter(
     (item): item is React.ReactElement<StepProps> => isValidElement<StepProps>(item) && !!item.props.label,
   );
+  const steps = panels.filter(panel => !panel.props.emergency);
+  const emergency = panels.find(panel => panel.props.emergency);
   const [active, setActive] = useState(0);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const activeId = emergencyOpen ? emergency?.props.id : steps[active]?.props.id;
   const guide = useRef<HTMLDivElement>(null);
   const location = useLocation();
+
+  // Keep the numbered step so the reader can return to it after checking E-STOP.
+  function showPanel(id: string) {
+    const index = steps.findIndex(step => step.props.id === id);
+    if (index >= 0) setActive(index);
+    setEmergencyOpen(id === emergency?.props.id);
+  }
 
   // Keep the previous manual's links usable, including links into folded reference sections.
   useEffect(() => {
     const fragment = location.hash.slice(1);
     const anchor = legacySections.get(fragment) ?? fragment;
     if (!anchor) return;
-    const selected = steps.findIndex(step => step.props.id === anchor);
+    const isPanel = panels.some(panel => panel.props.id === anchor);
     const target = document.getElementById(anchor);
     if (!target) return;
     guide.current?.querySelectorAll('video').forEach(clip => {
       if (!target.contains(clip)) clip.pause();
     });
-    if (selected >= 0) setActive(selected);
-    if (target instanceof HTMLDetailsElement && !target.open) {
+    if (isPanel) showPanel(anchor);
+    const details = target.closest('details');
+    if (details && !details.open) {
       // Docusaurus keeps the content collapsed separately from the native open attribute.
-      target.querySelector('summary')?.click();
+      details.querySelector('summary')?.click();
     }
     const id = requestAnimationFrame(() => {
-      (selected >= 0 ? guide.current : target)?.scrollIntoView({block: 'start'});
+      (isPanel ? guide.current : target)?.scrollIntoView({block: 'start'});
     });
     return () => cancelAnimationFrame(id);
   }, [location]);
 
-  function select(index: number) {
+  function select(id: string) {
     const root = guide.current;
     if (!root) return;
     root.querySelectorAll('video').forEach(clip => clip.pause());
-    setActive(index);
-    const id = steps[index].props.id;
+    showPanel(id);
     // Docusaurus scrolls to the fragment on every router navigation. Tab changes
     // only need a copyable URL. Explicit links still use the router above.
     window.history.replaceState(window.history.state, '', '#' + id);
@@ -87,7 +99,7 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
   // A reader using the footer on a short screen may have scrolled past the
   // heading. Bring it back only in that case. Numbered buttons never scroll.
   function fromFooter(index: number) {
-    select(index);
+    select(steps[index].props.id);
     const root = guide.current;
     if (root && root.getBoundingClientRect().top < 0) {
       root.scrollIntoView({block: 'start', behavior: 'instant'});
@@ -102,13 +114,23 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
           <ol>
             {steps.map(({props}, index) => (
               <li key={props.id}>
-                <button type="button" aria-current={index === active ? 'step' : undefined}
-                  aria-controls={props.id} data-gantry={props.gantry} onClick={() => select(index)}>
+                <button type="button" aria-current={props.id === activeId ? 'step' : undefined}
+                  aria-controls={props.id} data-gantry={props.gantry} onClick={() => select(props.id)}>
                   <span>{index + 1}</span>{props.label}
                 </button>
               </li>
             ))}
           </ol>
+          {emergency && (
+            <button type="button" className={styles.emergency}
+              aria-current={activeId === emergency.props.id || undefined}
+              aria-controls={emergency.props.id} onClick={() => select(emergency.props.id)}>
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path fillRule="evenodd" d="M8 1h8l7 7v8l-7 7H8l-7-7V8zM8 8v8h8V8z" />
+              </svg>
+              {emergency.props.label}
+            </button>
+          )}
           {/* The other steps that need support show the moving gantry in the video. */}
           <figure className={styles.attached}>
             <img src={useBaseUrl(images + 'pocket_gantry_attached.webp')} width="1024" height="512"
@@ -118,24 +140,33 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
         </nav>
         <div className={styles.content}>
           <div className={styles.panels} aria-live="polite">
-            {steps.map((step, index) => (
-              <div key={step.props.id} data-remote-panel="" data-gantry={step.props.gantry} hidden={active !== index}>
+            {panels.map(step => (
+              <div key={step.props.id} data-remote-panel="" data-gantry={step.props.gantry} hidden={activeId !== step.props.id}>
                 {step}
               </div>
             ))}
           </div>
           <footer className={styles.navigation}>
-            <button type="button" className="button button--outline button--secondary"
-              disabled={active === 0} onClick={() => fromFooter(active - 1)}>
-              Back
-            </button>
-            <span>{active + 1} / {steps.length}</span>
-            {active < steps.length - 1 ? (
-              <button type="button" className="button button--primary" onClick={() => fromFooter(active + 1)}>
-                Next <span aria-hidden="true">→</span>
+            {emergencyOpen ? (
+              <button type="button" className="button button--outline button--secondary"
+                onClick={() => fromFooter(active)}>
+                Back to step {active + 1}
               </button>
             ) : (
-              <button type="button" className="button button--primary" onClick={() => fromFooter(0)}>Start over</button>
+              <>
+                <button type="button" className="button button--outline button--secondary"
+                  disabled={active === 0} onClick={() => fromFooter(active - 1)}>
+                  Back
+                </button>
+                <span>{active + 1} / {steps.length}</span>
+                {active < steps.length - 1 ? (
+                  <button type="button" className="button button--primary" onClick={() => fromFooter(active + 1)}>
+                    Next <span aria-hidden="true">→</span>
+                  </button>
+                ) : (
+                  <button type="button" className="button button--primary" onClick={() => fromFooter(0)}>Start over</button>
+                )}
+              </>
             )}
           </footer>
         </div>
@@ -149,7 +180,8 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 // This line follows SC and SB even after K1 returns to Velocity. Readings are examples.
 // The five-LED panel and its on/off sequences follow recordings of the sample battery.
 // The chest diffuser uses the same 20 ms K1 HAT C5 samples as ChestLED.tsx.
-// The controller E-STOP recordings keep their original timing. The activation clip
+// The E-STOP clips simulate the loss of joint torque on the gantry. The Pocket uses a 10 ms hold timer.
+// The separate controller E-STOP recordings keep their original timing. The activation clip
 // shows Locomotion before the E-STOP overlay appears.
 // The physical stop cap and battery body are animated parts of the Rev. 3 torso mesh.
 // K1 model and motion data from ROBOTIS-GIT/ai_sapiens@4e5a39a03630d2328d2bfb94a2ccb3821a55e2ce:
@@ -157,6 +189,8 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
 // ai_sapiens_description/mujoco/k1_rev3/scene_gantry.xml, ai_sapiens_sim2real/config/k1_config.yaml,
 // and assets/k1/{locomotion/velocity/walk_natural, mimic/squat/params/squat.csv}.
 // The wheeled gantry is an illustrative prop. It does not specify attachment hardware.
+const recovery = 'Secure K1 on the gantry and clear the area. Keep K1 and the controller on. Set SB and SC to Up and center both sticks.';
+const inspection = 'Check the shoulders, arms, pelvis, hips, thighs and calves from the front. Compare both sides for twisting, misalignment or damage. In this example the chest LED pulses cyan during inspection. If safe, stop Sim2Real, then Bringup. Check that both services are down. An orange light moves across the chest while K1 waits for control requests. Start Bringup and wait for it to run before starting Sim2Real. Check for Link OK on the controller and two cyan pulses every 2 seconds.';
 const clips = {
   power: ['pocket_and_k1_power_on', 'pocket_power_button', 'With SB and SC up, hold POWER until the controller vibrates. Point the battery button toward K1’s chest. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you slide the battery straight in. Release both when it sits flush. Press and release the button once. Check that all five LEDs light together. The chest LED stays off. Press again and hold until all five light up one by one. Release the button. In this example, an orange light moves across K1’s chest as it waits for a control request.'],
   ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check for two cyan pulses every 2 seconds on K1’s chest. The first pulse is brighter. Move SC on the right from up to middle. The display changes from Damping to ReadyPose. Wait for K1 to reach Ready Pose.'],
@@ -164,6 +198,8 @@ const clips = {
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW. Locomotion stays below the motion name.'],
   mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. With SB up, the display reads Locomotion. Pull SB to middle for a dash, then down for SelectedMode. K1 performs a squat and automatically returns to Velocity. The display still reads SelectedMode.'],
   shutdown: ['pocket_and_k1_power_off', 'pocket_and_k1_power_off', 'Secure K1 to the gantry in Velocity. With SB still down after the squat, move SC from Down to Middle. The display changes from SelectedMode to ReadyPose. Wait for Ready Pose. Lift both feet clear of the floor. Press and release the battery button once, then hold it until the battery LEDs go out. Release the button as the chest LED goes dark. Confirm K1 is off. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you pull the battery straight out. Release both once the battery is clear.'],
+  emergency: ['pocket_emergency_stop', 'pocket_emergency_stop', `Push both switches beside POWER outward for at least 0.5 seconds. Let go when ACTIVATED appears. Check for a moving red light on K1’s chest. ${recovery} Hold both switches outward again for at least 3 seconds until DEACTIVATED appears. ${inspection}`],
+  physicalEmergency: ['k1_physical_emergency_stop', 'k1_physical_emergency_stop', `Press the red button on K1’s back until it latches. Check for a moving red light on K1’s chest. ${recovery} Twist the red button clockwise until it pops out. ${inspection}`],
   activate: ['pocket_estop_activate', 'pocket_estop_activate', 'Push both switches outward together for at least 0.5 seconds.', [800, 450]],
   release: ['pocket_estop_deactivate', 'pocket_estop_deactivate', 'When safe, hold both switches outward for at least three seconds.', [800, 450]],
   physicalPress: ['k1_estop_press', 'k1_estop_press', 'Press the red button on K1’s back until it latches and cuts actuator power.', [1600, 900]],
@@ -181,8 +217,32 @@ function timeLabel(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 }
 
+const stopExamples = [
+  {name: 'emergency', label: 'Controller switches'},
+  {name: 'physicalEmergency', label: 'Red button on K1'},
+] as const;
+
+export function StopExamples() {
+  const [selection, setSelection] = useState<(typeof stopExamples)[number]>();
+  const current = selection ?? stopExamples[0];
+  const isBrowser = useIsBrowser();
+  return (
+    <>
+      <div className={styles.stopExamples} role="group" aria-label="E-STOP video" hidden={!isBrowser}>
+        {stopExamples.map(example => (
+          <button key={example.name} type="button" aria-pressed={example === current}
+            onClick={() => setSelection(example)}>
+            {example.label}
+          </button>
+        ))}
+      </div>
+      <Clip key={current.name} name={current.name} playOnLoad={!!selection} />
+    </>
+  );
+}
+
 // Keep playback controls below the switch positions, even when paused on a phone.
-export function Clip({name}: {name: keyof typeof clips}) {
+export function Clip({name, playOnLoad = false}: {name: keyof typeof clips; playOnLoad?: boolean}) {
   const [file, poster, label, [width, height] = [1792, 1136]] = clips[name];
   const url = useBaseUrl(videos + file + '.mp4');
   const ref = useRef<HTMLVideoElement>(null);
@@ -200,8 +260,23 @@ export function Clip({name}: {name: keyof typeof clips}) {
     const syncDuration = () => setDuration(Number.isFinite(video.duration) ? video.duration : 0);
     syncDuration();
     video.addEventListener('durationchange', syncDuration);
-    return () => video.removeEventListener('durationchange', syncDuration);
+
+    const details = video.closest('details');
+    const pauseWhenClosed = () => {
+      if (!details?.open) video.pause();
+    };
+    details?.addEventListener('toggle', pauseWhenClosed);
+    return () => {
+      video.removeEventListener('durationchange', syncDuration);
+      details?.removeEventListener('toggle', pauseWhenClosed);
+    };
   }, [url]);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!playOnLoad || !video || video.closest('[hidden]') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    void video.play().catch(() => { /* The visitor can still press Play. */ });
+  }, [playOnLoad]);
 
   function playFrom(position?: number) {
     const video = ref.current;
