@@ -186,7 +186,7 @@ Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` on
 3. **If the inspection reveals no problems and the area is clear, release each active stop separately.** Keep clear of the joints. Actuator power can return immediately when the last stop clears.
    - [Controller](#deactivate-e-stop) — If the screen shows `ACTIVATED`, let go of both switches, then hold them outward again for **at least 3 seconds** until `DEACTIVATED` appears.
    - [Physical E-STOP](#release-the-emergency-stop) — If the red button is latched, twist it **clockwise** along the `RESET` arrows until it pops out.
-4. **Restart the control services.** Use the commands in [Bringup with cycloctl](/docs/systems/aisapiens/development_guide/cycloctl/) in the following order.
+4. **Restart the control services.** (You do not need to stop or restart `zenoh_daemon`.) Use the commands in [Bringup with cycloctl](/docs/systems/aisapiens/development_guide/cycloctl/) in the following order.
    - [Stop](/docs/systems/aisapiens/development_guide/cycloctl/#stop) — Stop Sim2Real before Bringup.
    - [Status](/docs/systems/aisapiens/development_guide/cycloctl/#status) — Check that both services show `down`.
    - [Start](/docs/systems/aisapiens/development_guide/cycloctl/#start) — Start Bringup and wait for it to run before starting Sim2Real.
