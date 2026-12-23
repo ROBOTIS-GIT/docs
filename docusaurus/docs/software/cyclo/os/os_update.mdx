@@ -61,6 +61,11 @@ ssh-keygen -R <device-address>
 
 Once the device has booted, reconnect over SSH as `root`.
 
+:::warning
+If you cannot reconnect over SSH, wait at least 20 minutes, check the network connection and device address, then try again.
+If the device is still unreachable, turn it off and then turn it back on. The device may roll back to the previous OS.
+:::
+
 :::info
 For Cyclo OS 0.3.2 or later, see [Default Credentials](/docs/software/cyclo/cyclo_os#default-credentials) for the default `root` password.
 :::
