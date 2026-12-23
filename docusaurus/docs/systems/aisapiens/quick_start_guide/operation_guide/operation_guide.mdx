@@ -165,11 +165,11 @@ Finally, hold **POWER** on the controller until its screen turns off.
 
 Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` only confirms the controller’s request. If you cannot confirm the stop, press the red button as soon as you can reach it safely.
 
+**Before releasing E-STOP, [secure K1 to the gantry and check its joints for damage or misalignment](#after-an-e-stop).** Actuator power can return immediately when the last stop clears.
+
   <StopExamples />
 
-[Follow the recovery steps before operating K1 again.](#after-an-e-stop)
-
-<small>These videos simulate K1 on a gantry. Movement depends on posture and support. In both examples, the [chest LED](#led-description) pulses cyan during inspection, shows a moving orange light after 1 second without control requests, then pulses cyan again when requests resume.</small>
+<small>These videos simulate K1 on a gantry. Movement depends on posture and support. A [red light](#led-description) moves across K1’s chest throughout the inspection. In both examples, the light pulses cyan after release. A moving orange light appears after 1 second without control requests. Cyan pulses return when requests resume.</small>
 
 </Step>
 
@@ -182,10 +182,10 @@ Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` on
 **Keep K1 and the controller on.** Restarting the controller sends a release request without the 3-second hold.
 
 1. **Secure K1 to the gantry** and clear the hazard. [Set SB and SC to Up](#quick-operation-flow) and center both sticks. Stay clear of K1.
-2. **Release each active stop separately.** Actuator power can return as soon as the last stop clears.
+2. **Inspect K1 from the front with E-STOP active.** Stay at a safe distance. Compare the **shoulders, arms, hips, thighs, knees and calves** on both sides. Check the **pelvis** and all joints for damage, twisting or misalignment. **If anything looks wrong or you are unsure, leave E-STOP active. Do not move K1 or restart the services.**
+3. **If the inspection reveals no problems and the area is clear, release each active stop separately.** Keep clear of the joints. Actuator power can return immediately when the last stop clears.
    - [Controller](#deactivate-e-stop) — If the screen shows `ACTIVATED`, let go of both switches, then hold them outward again for **at least 3 seconds** until `DEACTIVATED` appears.
    - [Physical E-STOP](#release-the-emergency-stop) — If the red button is latched, twist it **clockwise** along the `RESET` arrows until it pops out.
-3. **Inspect K1 after release.** With K1 on the gantry, look from the front at a safe distance. Compare the **shoulders, arms, hips, thighs and calves** on both sides. Check the **pelvis** and all joints for twisting, misalignment or damage. **If anything looks wrong, do not restart the services or move K1.**
 4. **Restart the control services.** Use the commands in [Bringup with cycloctl](/docs/systems/aisapiens/development_guide/cycloctl/) in the following order.
    - [Stop](/docs/systems/aisapiens/development_guide/cycloctl/#stop) — Stop Sim2Real before Bringup.
    - [Status](/docs/systems/aisapiens/development_guide/cycloctl/#status) — Check that both services show `down`.
@@ -213,6 +213,8 @@ Actuator power stays off while either stop is active.
 
 <StopDetail />
 
+Before releasing the controller stop, [secure K1 to the gantry and inspect its joints with E-STOP active](#after-an-e-stop).
+
 <div className={styles.stopPair}>
 <div>
 
@@ -229,7 +231,7 @@ The gauge fills as the controller beeps. The request stays active when you let g
 
   <Clip name="release" />
 
-[Secure K1 first](#after-an-e-stop). The gauge empties and the screen briefly shows `DEACTIVATED`.
+The gauge empties and the screen briefly shows `DEACTIVATED`.
 
 </div>
 </div>
@@ -240,6 +242,8 @@ When E-STOP is inactive, move either switch once to see the guide on the control
 
 <details className="ai-sapiens-telemetry-details" id="how-to-use-the-physical-emergency-stop">
 <summary>Physical E-STOP on K1’s back</summary>
+
+Before releasing the red button, [secure K1 to the gantry and inspect its joints with E-STOP active](#after-an-e-stop).
 
 <div className={styles.stopPair}>
 <div>
@@ -258,7 +262,7 @@ When E-STOP is inactive, move either switch once to see the guide on the control
 </div>
 </div>
 
-[Secure K1 before release](#after-an-e-stop). Twisting the red button clears only the physical stop.
+Twisting the red button clears only the physical stop.
 
 </details>
 

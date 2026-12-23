@@ -19,7 +19,7 @@ const patterns = [
   {
     id: 'estop', color: 'Red', rhythm: 'Moves in one direction', title: 'Emergency stop',
     detail: 'A physical stop on K1, a controller stop on channel 12 (CH12), or both are active.',
-    recommendation: 'Keep K1 and the controller on. Secure K1 to the gantry before releasing each active stop. After release, check the shoulders, arms, pelvis, hips, thighs and calves from the front. If you see twisting, misalignment or damage, do not restart the services or move K1.',
+    recommendation: 'Keep K1 and the controller on. Secure K1 to the gantry. With E-STOP active, inspect the shoulders, arms, pelvis, hips, thighs, knees and calves from the front. If you see damage, twisting or misalignment, leave E-STOP active and do not move K1 or restart the services. Actuator power can return immediately when the last stop clears.',
   },
   {
     id: 'dxl', color: 'Blue', rhythm: '3 flashes per second', title: 'DXL link error',
