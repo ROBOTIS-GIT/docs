@@ -94,6 +94,12 @@ ros2 launch ai_sapiens_sim2real ai_sapiens_sim2real.launch.py
 </TabItem>
 </Tabs>
 
+### Controller CPU affinity
+
+K1 uses six DYNAMIXEL Hub UDP channels for synchronous 1 kHz control. The default bringup setting `control_cpu:=auto` pins the controller update thread to CPU 2 on a physical Jetson Orin NX if that CPU is available. Otherwise, the thread keeps its inherited CPU affinity.
+
+For a manual launch, append `control_cpu:=none` to the bringup command to keep the inherited affinity, or specify an allowed CPU ID such as `control_cpu:=3`.
+
 ### Stop
 
 Stop them in the reverse order.
@@ -131,7 +137,7 @@ cycloctl service logs --container ai_sapiens --name ai_sapiens_bringup --tail 20
 cycloctl service logs --container ai_sapiens --name ai_sapiens_sim2real --tail 200
 ```
 
-You can also read a service's log file directly instead of going through `cycloctl`. Open a shell in the `ai_sapiens` container (see [Workspace and container shell](#workspace-and-container-shell)) and tail the file:
+Inside the container, each service keeps its last 30 runs in timestamped directories under `/var/log/<service>/`. The `current` link points to the latest run. Open a [container shell](#workspace-and-container-shell) to follow the logs.
 
 ```bash
 cd /data/ai_sapiens
@@ -145,13 +151,13 @@ docker exec -it ai_sapiens bash
 ```
 
 ```bash
-tail -f /var/log/zenoh_daemon/current
+tail -F /var/log/zenoh_daemon/current
 ```
 
 ```bash
-tail -f /var/log/ai_sapiens_bringup/current
+tail -F /var/log/ai_sapiens_bringup/current
 ```
 
 ```bash
-tail -f /var/log/ai_sapiens_sim2real/current
+tail -F /var/log/ai_sapiens_sim2real/current
 ```

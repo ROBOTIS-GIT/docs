@@ -1,0 +1,15 @@
+import {Clip} from '@site/src/components/AiSapiensRemote';
+
+<Clip name="mimic" />
+
+Clear the area and center both sticks. Wait until K1 stands steadily and the display reads `Locomotion`.
+
+Pull **SB** toward you to **Down** (keep **SC down**). The display changes to `SelectedMode`, and K1 starts the selected motion.
+
+**In this example, K1 automatically returns to [Velocity](#velocity-controls) when the motion ends.** While both switches stay down, the display still reads [`SelectedMode`](#mode-switching).
+
+- **Replay** — Keep SC down. Move SB to Middle, then back to Down.
+- **Stop early** — Push SB all the way up for `Locomotion`. Middle alone won’t stop playback.
+- **<a href={props.onFloor ? '#floor-select-motion' : '#selecting-and-playing-a-mimic-motion'}>Change motions</a>** — Set SB up and leave SC down.
+
+<small>K1 Rev. 3 squat simulation. [Motion did not start?](#motion-troubleshooting)</small>

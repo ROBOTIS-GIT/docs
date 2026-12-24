@@ -63,6 +63,7 @@ The main launch arguments are:
 | `control_rate` | `1000.0` | Realtime control loop rate in Hz. |
 | `joint_command_topic` | `/joint_group_impedance_controller/commands` | Final joint command output topic. |
 | `command_publisher_enabled` | `true` | Enables or disables publishing commands to the hardware controller. |
+| `bad_orientation_failsafe_enabled` | `true` | Switches to `Damping` if K1 tilts too far while a policy is running. |
 | `device` | `gpu` | Policy inference device. `gpu` runs cached TensorRT engines and falls back to CPU for each policy; `cpu` uses ONNX Runtime only. |
 
 Before the control loop starts, the node waits for IMU feedback, joint states, and the first RC input sample.
@@ -164,8 +165,8 @@ The first active rule below wins before normal mode switching, RC selection, API
   </li>
   <li>
     <strong>Unsafe body orientation</strong>
-    <span>Body orientation exceeds the hardcoded safety angle while a policy mode is active. Default: <code>2.0</code> rad. Mimic modes ignore the check for the first <code>0.5</code> seconds, then use <code>3.0</code> rad.</span>
-    <em>Response: force <code>Damping</code> to stop the active policy behavior.</em>
+    <span>The tilt limit is <code>2.0</code> rad. Mimic skips this check for the first <code>0.5</code> seconds, then uses a limit of <code>3.0</code> rad.</span>
+    <em>Response: force <code>Damping</code>. Setting <code>bad_orientation_failsafe_enabled:=false</code> disables only this response. Mimic entry checks and action limits still apply.</em>
   </li>
 </ol>
 
@@ -253,7 +254,7 @@ The first matching asset directory is used.
   </div>
 </div>
 
-Mimic behaviors also reference a motion CSV under the same `params` directory.
+Each Mimic motion references a CSV file in the same `params` directory.
 For example, the current K1 `mimic_dance1` behavior is declared as:
 
 ```yaml
@@ -265,7 +266,7 @@ mimic_dance1:
 
 ### Built-in K1 Modes
 
-The default K1 configuration includes these built-in modes:
+The [default K1 configuration](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/main/ai_sapiens_sim2real/config/k1_config.yaml) defines the following modes.
 
 | Mode | Behavior |
 | --- | --- |
@@ -273,27 +274,52 @@ The default K1 configuration includes these built-in modes:
 | `ReadyPose` | Moves the robot to the ready posture defined in `k1_config.yaml`. |
 | `ZeroPose` | Moves the robot to the zero posture defined in `k1_config.yaml`. |
 | `Velocity` | Runs the velocity policy behavior. |
-| `MimicSquat` | Runs the squat mimic policy and motion reference. |
-| `MimicDance1` | Runs the first dance mimic policy and motion reference. |
-| `MimicDance2` | Runs the second dance mimic policy and motion reference. |
 
-The K1 mimic selector currently maps RC selector codes to modes as follows:
+For step-by-step instructions on switching modes and playing Mimic motions, see the [Operation Guide](/docs/systems/aisapiens/quick_start_guide/operation_guide/).
 
-| Selector code | Mode |
-| --- | --- |
-| `200` | `MimicSquat` |
-| `201` | `MimicDance1` |
-| `202` | `MimicDance2` |
+Each RC selector code maps to a Mimic mode. The last column shows which mode K1 enters when the motion finishes.
+
+| RC code | Mimic mode | Motion | On completion |
+| --- | --- | --- | --- |
+| `200` | `MimicGetUp` | Stand up from a face-down or face-up position [based on IMU tilt](#mimic-entry-check) | `Velocity` |
+| `201` | `MimicLieFaceDown` | Lie face down | `Damping` |
+| `202` | `MimicLieFaceUp` | Lie face up | `Damping` |
+| `203` | `MimicSquat` | Squat | `Velocity` |
+| `204` | `MimicDance1` | Dance 1 | `Velocity` |
+| `205` | `MimicDance2` | Dance 2 | `Velocity` |
+
+From `Damping`, the RC must request `ReadyPose` before `MimicGetUp`. K1 starts moving toward the ready posture during this step. Test the sequence from both lying poses in [MuJoCo](/docs/systems/aisapiens/development_guide/sim2sim/#test-the-deployment-flow) before trying it on hardware.
+
+### Teleop Transition Rules
+
+- **Inheritance** — A state can inherit transitions from an abstract state (`abstract: true`) using `parent`, for example `parent: Mimic`.
+- **Overrides** — A child rule replaces all parent rules with the same `when` condition, even after it expires.
+- **Time limit** — `within` sets the deadline in seconds from mode entry. [API requests](#request-a-mode) are unaffected.
+
+For example, the default [`k1_config.yaml`](https://github.com/ROBOTIS-GIT/ai_sapiens/blob/main/ai_sapiens_sim2real/config/k1_config.yaml) allows a return to `Velocity` within **3 seconds** of entering `MimicLieFaceDown` or **4 seconds** of entering `MimicLieFaceUp`.
+
+```yaml {8-10}
+MimicLieFaceDown:
+  run: mimic_lie_face_down
+  transitions:
+    - when: DampingRequested
+      to: Damping
+    - when: ReadyPoseRequested
+      to: ReadyPose
+    - when: VelocityRequested
+      to: Velocity
+      within: 3.0
+```
 
 ## Policy Entry
 
 ### Mimic Entry Check
 
-Sim2Real compares the robot's tilt with the reference root tilt at the start of playback.
+K1 can start a Mimic motion only if its IMU tilt is **within 35°** of the reference starting tilt. If the IMU orientation is invalid or no motion matches, K1 stays in its current mode.
 
-<p className="sim2real-condition-note">The tilt difference is calculated from projected gravity, so it combines roll and pitch; yaw and joint positions are not checked.</p>
+<p className="sim2real-condition-note">The tilt check considers roll and pitch only, ignoring yaw and joint positions.</p>
 
-<div className="mimic-entry-check" role="img" aria-label="The reference root tilt is compared with the current robot tilt before Mimic entry.">
+<div className="mimic-entry-check" role="img" aria-label="K1 is lying face up. The requested motion starts upright, so the tilt difference exceeds 35° and Sim2Real blocks entry.">
   <div className="mimic-entry-check__legend">
     <span className="mimic-entry-check__legend-reference"><i aria-hidden="true" />Reference start pose</span>
     <span className="mimic-entry-check__legend-current"><i aria-hidden="true" />Current robot</span>
@@ -311,8 +337,33 @@ Sim2Real compares the robot's tilt with the reference root tilt at the start of 
   </div>
 </div>
 
-Mimic entry is blocked when the tilt difference exceeds 35°.
-If entry is blocked, correct the robot's tilt, move the selector away from the motion, and select it again.
+**Automatic get-up selection**
+
+At entry, `MimicGetUp` selects the face-up or face-down motion that best matches K1’s tilt. The selection stays fixed during playback.
+
+If K1 is lying on its side, neither pose may be within 35°. Adjust the robot’s starting pose and try again.
+
+<details>
+<summary>View the get-up configuration in YAML</summary>
+
+In `k1_config.yaml`, list the candidate behaviors under `select_by_orientation`. If two motions match equally well, the first one wins.
+
+```yaml {4}
+state_behaviors:
+  mimic_get_up:
+    kind: mimic
+    select_by_orientation: [mimic_get_up_face_up, mimic_get_up_face_down]
+  mimic_get_up_face_up:
+    kind: mimic
+    asset: mimic/lie_and_get_up
+    motion: get_up_face_up.csv
+  mimic_get_up_face_down:
+    kind: mimic
+    asset: mimic/lie_and_get_up
+    motion: get_up_face_down.csv
+```
+
+</details>
 
 ### Smooth Policy Entry
 
@@ -459,7 +510,7 @@ Add one `state_behaviors` entry that points to your asset folder, then change on
 Add one `state_behaviors` entry, add one `state_machine.states` entry for the new mimic mode, then map an unused RC selector code to that mode.
 
 `Mimic` is an abstract parent state and cannot be selected directly.
-New Mimic modes use `parent: Mimic` to share the existing RC transitions.
+Use `parent: Mimic` to share the existing teleop transition rules.
 
 <pre className="sim2real-config-snippet language-yaml"><code className="language-yaml">
 <span>state_behaviors:</span>
@@ -484,10 +535,9 @@ New Mimic modes use `parent: Mimic` to share the existing RC transitions.
 <span>selectors:</span>
 <span>  mimic_selector:</span>
 <span>    table:</span>
-<span className="sim2real-config-snippet__existing">      200: MimicSquat                         # already exists</span>
-<span className="sim2real-config-snippet__existing">      201: MimicDance1                        # already exists</span>
-<span className="sim2real-config-snippet__existing">      202: MimicDance2                        # already exists</span>
-<span>      <span className="sim2real-config-snippet__number">203</span>: <span className="sim2real-config-snippet__value">MyMimicMotion</span>                      <span className="sim2real-config-snippet__comment"># 3. Add an unused RC selector code.</span></span>
+<span className="sim2real-config-snippet__existing">      # Keep the existing entries for codes 200–204.</span>
+<span className="sim2real-config-snippet__existing">      205: MimicDance2                        # already exists</span>
+<span>      <span className="sim2real-config-snippet__number">206</span>: <span className="sim2real-config-snippet__value">MyMimicMotion</span>                      <span className="sim2real-config-snippet__comment"># 3. Add an unused RC selector code.</span></span>
 </code></pre>
 
 ### Policy Compatibility Checks
@@ -585,10 +635,10 @@ During this window, the heartbeat must keep arriving and the operator must keep 
 During warmup, the robot keeps the current mode and rejects service requests.
 When warmup completes, authority becomes `API` without changing the active mode.
 
-To end API control, set the Pocket switches to request `Damping`, `ReadyPose`, or `Locomotion` (the `Velocity` mode), then turn off the API switch. The node returns to manual authority and follows the normal RC transition rules. To go from `Damping` to `Velocity`, select `ReadyPose` first.
+To end API control, set the Pocket switches to request `Damping`, `ReadyPose`, or `Locomotion` (the `Velocity` mode), then turn off the API switch. The node returns to manual authority and follows the normal teleop transition rules. To go from `Damping` to `Velocity`, select `ReadyPose` first.
 
 If the heartbeat is lost, API control ends and the node returns to manual authority.
-The current RC selection is applied through the normal RC transition rules, but this handoff never starts or continues a mimic mode: when the result would be a mimic mode, the node enters `Velocity` instead.
+The current RC selection is applied through the normal teleop transition rules, but this handoff never starts or continues a mimic mode: when the result would be a mimic mode, the node enters `Velocity` instead.
 
 ### Heartbeat
 

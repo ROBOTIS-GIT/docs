@@ -2,7 +2,6 @@ import React, {Children, isValidElement, useEffect, useRef, useState} from 'reac
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useLocation} from '@docusaurus/router';
 import useIsBrowser from '@docusaurus/useIsBrowser';
-import SectionCard from '@site/src/components/SectionCard';
 import styles from './styles.module.css';
 
 const images = '/img/systems/aisapiens/quick_start_guide/using_remote_controller/';
@@ -25,7 +24,7 @@ type StepProps = {
   label: string;
   title: string;
   gantry?: 'attached';
-  emergency?: boolean;
+  shortcut?: 'damping' | 'emergency';
   children: React.ReactNode;
 };
 
@@ -38,23 +37,23 @@ export function Step({id, title, children}: StepProps) {
   );
 }
 
-export function RemoteGuide({children}: {children: React.ReactNode}) {
+export function RemoteGuide({label, children}: {label: string; children: React.ReactNode}) {
   const panels = Children.toArray(children).filter(
     (item): item is React.ReactElement<StepProps> => isValidElement<StepProps>(item) && !!item.props.label,
   );
-  const steps = panels.filter(panel => !panel.props.emergency);
-  const emergency = panels.find(panel => panel.props.emergency);
+  const steps = panels.filter(panel => !panel.props.shortcut);
+  const shortcuts = panels.filter(panel => panel.props.shortcut);
   const [active, setActive] = useState(0);
-  const [emergencyOpen, setEmergencyOpen] = useState(false);
-  const activeId = emergencyOpen ? emergency?.props.id : steps[active]?.props.id;
+  const [shortcutId, setShortcutId] = useState<string>();
+  const activeId = shortcutId ?? steps[active]?.props.id;
   const guide = useRef<HTMLDivElement>(null);
   const location = useLocation();
 
-  // Keep the numbered step so the reader can return to it after checking E-STOP.
+  // Keep the numbered step so the reader can return to it after checking Damping or E-STOP.
   function showPanel(id: string) {
     const index = steps.findIndex(step => step.props.id === id);
     if (index >= 0) setActive(index);
-    setEmergencyOpen(id === emergency?.props.id);
+    setShortcutId(index < 0 ? id : undefined);
   }
 
   // Keep the previous manual's links usable, including links into folded reference sections.
@@ -68,6 +67,9 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
     guide.current?.querySelectorAll('video').forEach(clip => {
       if (!target.contains(clip)) clip.pause();
     });
+    // Only the owning guide should open and scroll to a linked step.
+    const owner = target.closest('[data-remote-guide]') ?? document.querySelector('[data-remote-guide]');
+    if (owner !== guide.current) return;
     if (isPanel) showPanel(anchor);
     const details = target.closest('details');
     if (details && !details.open) {
@@ -107,71 +109,71 @@ export function RemoteGuide({children}: {children: React.ReactNode}) {
   }
 
   return (
-    <SectionCard className={styles.walkthrough}>
-      <div ref={guide} className={styles.guide} data-remote-guide="">
-        <noscript><style>{'[data-remote-panel][hidden]{display:block} [data-remote-guide] nav, [data-remote-guide] footer{display:none}'}</style></noscript>
-        <nav className={styles.steps} aria-label="K1 operation steps">
-          <ol>
-            {steps.map(({props}, index) => (
-              <li key={props.id}>
-                <button type="button" aria-current={props.id === activeId ? 'step' : undefined}
-                  aria-controls={props.id} data-gantry={props.gantry} onClick={() => select(props.id)}>
-                  <span>{index + 1}</span>{props.label}
-                </button>
-              </li>
-            ))}
-          </ol>
-          {emergency && (
-            <button type="button" className={styles.emergency}
-              aria-current={activeId === emergency.props.id || undefined}
-              aria-controls={emergency.props.id} onClick={() => select(emergency.props.id)}>
+    <div ref={guide} className={styles.guide} data-remote-guide="">
+      <noscript><style>{'[data-remote-panel][hidden]{display:block} [data-remote-guide] nav, [data-remote-guide] footer{display:none}'}</style></noscript>
+      <nav className={styles.steps} aria-label={label}>
+        <ol>
+          {steps.map(({props}, index) => (
+            <li key={props.id}>
+              <button type="button" aria-current={props.id === activeId ? 'step' : undefined}
+                aria-controls={props.id} data-gantry={props.gantry} onClick={() => select(props.id)}>
+                <span>{index + 1}</span>{props.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+        {shortcuts.map(({props}) => (
+          <button key={props.id} type="button" className={styles.shortcut} data-shortcut={props.shortcut}
+            aria-current={activeId === props.id || undefined}
+            aria-controls={props.id} onClick={() => select(props.id)}>
+            {props.shortcut === 'emergency' && (
               <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
                 <path fillRule="evenodd" d="M8 1h8l7 7v8l-7 7H8l-7-7V8zM8 8v8h8V8z" />
               </svg>
-              {emergency.props.label}
-            </button>
-          )}
-          {/* The other steps that need support show the moving gantry in the video. */}
-          <figure className={styles.attached}>
-            <img src={useBaseUrl(images + 'pocket_gantry_attached.webp')} width="1024" height="512"
-              alt="K1 suspended from the gantry with both feet off the floor." />
-            <figcaption>Keep the gantry attached</figcaption>
-          </figure>
-        </nav>
-        <div className={styles.content}>
-          <div className={styles.panels} aria-live="polite">
-            {panels.map(step => (
-              <div key={step.props.id} data-remote-panel="" data-gantry={step.props.gantry} hidden={activeId !== step.props.id}>
-                {step}
-              </div>
-            ))}
-          </div>
-          <footer className={styles.navigation}>
-            {emergencyOpen ? (
-              <button type="button" className="button button--outline button--secondary"
-                onClick={() => fromFooter(active)}>
-                Back to step {active + 1}
-              </button>
-            ) : (
-              <>
-                <button type="button" className="button button--outline button--secondary"
-                  disabled={active === 0} onClick={() => fromFooter(active - 1)}>
-                  Back
-                </button>
-                <span>{active + 1} / {steps.length}</span>
-                {active < steps.length - 1 ? (
-                  <button type="button" className="button button--primary" onClick={() => fromFooter(active + 1)}>
-                    Next <span aria-hidden="true">→</span>
-                  </button>
-                ) : (
-                  <button type="button" className="button button--primary" onClick={() => fromFooter(0)}>Start over</button>
-                )}
-              </>
             )}
-          </footer>
+            {props.label}
+          </button>
+        ))}
+        {/* The other steps that need support show the moving gantry in the video. */}
+        <figure className={styles.attached}>
+          <img src={useBaseUrl(images + 'pocket_gantry_attached.webp')} width="1024" height="512"
+            alt="K1 suspended from the gantry with both feet off the floor." />
+          <figcaption>Keep the gantry attached</figcaption>
+        </figure>
+      </nav>
+      <div className={styles.content}>
+        <div className={styles.panels} aria-live="polite">
+          {panels.map(step => (
+            <div key={step.props.id} data-remote-panel="" data-gantry={step.props.gantry} hidden={activeId !== step.props.id}>
+              {step}
+            </div>
+          ))}
         </div>
+        <footer className={styles.navigation}>
+          {shortcutId ? (
+            <button type="button" className="button button--outline button--secondary"
+              onClick={() => fromFooter(active)}>
+              Back to step {active + 1}
+            </button>
+          ) : (
+            <>
+              <button type="button" className="button button--outline button--secondary"
+                disabled={active === 0} onClick={() => fromFooter(active - 1)}>
+                Back
+              </button>
+              <span>{active + 1} / {steps.length}</span>
+              {active < steps.length - 1 ? (
+                <button type="button" className="button button--primary" onClick={() => fromFooter(active + 1)}>
+                  Next <span aria-hidden="true">→</span>
+                </button>
+              ) : (
+                <button type="button" className="button button--primary" onClick={() => fromFooter(0)}>Start over</button>
+              )}
+            </>
+          )}
+        </footer>
       </div>
-    </SectionCard>
+    </div>
   );
 }
 
@@ -196,8 +198,23 @@ const clips = {
   ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check for two cyan pulses every 2 seconds on K1’s chest. The first pulse is brighter. Move SC on the right from up to middle. The display changes from Damping to ReadyPose. Wait for K1 to reach Ready Pose.'],
   velocity: ['pocket_velocity', 'pocket_velocity', 'With both sticks centered, lower K1 onto both feet using the gantry. Keep SB up and move SC from middle to down. The display changes from ReadyPose to Locomotion. Detach the gantry only when K1 balances on its own. Once the gantry is out of the way, the left stick moves forward and K1 walks a few steps. K1 stops when the stick returns to center.'],
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW. Locomotion stays below the motion name.'],
-  mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. With SB up, the display reads Locomotion. Pull SB to middle for a dash, then down for SelectedMode. K1 performs a squat and automatically returns to Velocity. The display still reads SelectedMode.'],
+  selectGetUp: ['pocket_select_get_up', 'pocket_select_get_up', 'Select MimicGetUp (00) with the wheel while ReadyPose stays on the display.', [1344, 852]],
+  selectProne: ['pocket_select_prone', 'pocket_select_prone', 'Select MimicLieFaceDown (01) with the wheel while in Locomotion.', [1344, 852]],
+  selectSupine: ['pocket_select_supine', 'pocket_select_supine', 'Select MimicLieFaceUp (02) with the wheel while in Locomotion.', [1344, 852]],
+  // Get-up and lie-down previews use the 50 Hz CSVs with a 60 ms Gaussian filter for display at 50 fps.
+  floorReady: ['k1_floor_ready', 'k1_floor_ready', 'Keep SB up. Move SC to Middle. K1 moves into Ready Pose on the floor, face down or face up.'],
+  floorVelocity: ['k1_floor_velocity', 'k1_floor_velocity', 'Once K1 stands steadily, keep SC down and raise SB to Up. Push the left stick forward to walk, then center it to stop.'],
+  getUpProne: ['k1_get_up_prone', 'k1_get_up_prone', 'Lower SB first and then SC. K1 gets up from a face-down position.'],
+  getUpSupine: ['k1_get_up_supine', 'k1_get_up_supine', 'Lower SB first and then SC. K1 gets up from a face-up position.'],
+  lieProne: ['k1_lie_prone', 'k1_lie_prone', 'Keep SC down and lower SB. K1 lies down on its front.'],
+  lieSupine: ['k1_lie_supine', 'k1_lie_supine', 'Keep SC down and lower SB. K1 lies down on its back.'],
+  floorShutdown: ['k1_floor_power_off', 'k1_floor_power_off', 'Press and release the battery button, then hold it until the LEDs go out.', [890, 1136]],
+  mimic: ['pocket_play_mimic', 'pocket_play_mimic', 'Keep SC down. With SB up, the display reads Locomotion. Move SB from Up to Down in one motion. The display changes to SelectedMode. K1 performs a squat and automatically returns to Velocity. The display still reads SelectedMode.'],
   shutdown: ['pocket_and_k1_power_off', 'pocket_and_k1_power_off', 'Secure K1 to the gantry in Velocity. With SB still down after the squat, move SC from Down to Middle. The display changes from SelectedMode to ReadyPose. Wait for Ready Pose. Lift both feet clear of the floor. Press and release the battery button once, then hold it until the battery LEDs go out. Release the button as the chest LED goes dark. Confirm K1 is off. Use two fingers to squeeze the top slider down and the bottom slider up. Hold them together as you pull the battery straight out. Release both once the battery is clear.'],
+  gantryDamping: ['k1_gantry_damping', 'k1_gantry_damping', 'SC moves from Middle to Up. The gantry supports K1 as its arms and legs settle in Damping.'],
+  floorDamping: ['k1_floor_damping', 'k1_floor_damping', 'SC moves from Down to Up. K1 enters Damping and falls backward without support.'],
+  floorControllerStop: ['k1_floor_controller_stop', 'k1_floor_controller_stop', 'Both controller switches move outward. When E-STOP activates, the chest LED turns red and K1 falls backward.'],
+  floorPhysicalStop: ['k1_floor_physical_stop', 'k1_floor_physical_stop', 'The red button on K1’s back latches. The chest LED turns red and K1 falls backward.'],
   emergency: ['pocket_emergency_stop', 'pocket_emergency_stop', `Push both switches beside POWER outward for at least 0.5 seconds. Let go when ACTIVATED appears. Check for a moving red light on K1’s chest. ${inspection} If safe, hold both switches outward again for at least 3 seconds until DEACTIVATED appears. ${restart}`],
   physicalEmergency: ['k1_physical_emergency_stop', 'k1_physical_emergency_stop', `Press the red button on K1’s back until it latches. Check for a moving red light on K1’s chest. ${inspection} If safe, twist the red button clockwise until it pops out. ${restart}`],
   activate: ['pocket_estop_activate', 'pocket_estop_activate', 'Push both switches outward together for at least 0.5 seconds.', [800, 450]],
@@ -217,26 +234,61 @@ function timeLabel(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
 }
 
-const stopExamples = [
-  {name: 'emergency', label: 'Controller switches'},
-  {name: 'physicalEmergency', label: 'Red button on K1'},
-] as const;
+const examples = {
+  stop: [
+    {name: 'emergency', label: 'Controller switches'},
+    {name: 'physicalEmergency', label: 'Red button on K1'},
+  ],
+  floorStop: [
+    {name: 'floorControllerStop', label: 'Controller switches'},
+    {name: 'floorPhysicalStop', label: 'Red button on K1'},
+  ],
+  getUp: [
+    {name: 'getUpProne', label: 'From face down'},
+    {name: 'getUpSupine', label: 'From face up'},
+  ],
+  selectLieDown: [
+    {name: 'selectProne', label: 'Select LieFaceDown'},
+    {name: 'selectSupine', label: 'Select LieFaceUp'},
+  ],
+  lieDown: [
+    {name: 'lieProne', label: 'Lie face down'},
+    {name: 'lieSupine', label: 'Lie face up'},
+  ],
+} as const;
 
-export function StopExamples() {
-  const [selection, setSelection] = useState<(typeof stopExamples)[number]>();
-  const current = selection ?? stopExamples[0];
+// Keep the selected direction when moving between the two lie-down steps.
+const LieDownSelection = React.createContext<[number | undefined, (index: number) => void] | null>(null);
+
+export function FloorGuide({children}: {children: React.ReactNode}) {
+  const direction = useState<number>();
+  return (
+    <LieDownSelection.Provider value={direction}>
+      <RemoteGuide label="K1 operation without a gantry">{children}</RemoteGuide>
+    </LieDownSelection.Provider>
+  );
+}
+
+export function VideoExamples({group, label}: {group: keyof typeof examples; label: string}) {
+  const options = examples[group];
+  const local = useState<number>();
+  const direction = React.useContext(LieDownSelection);
+  const [selection, setSelection] = (group === 'selectLieDown' || group === 'lieDown') && direction
+    ? direction
+    : local;
+  const current = options[selection ?? 0];
   const isBrowser = useIsBrowser();
   return (
     <>
-      <div className={styles.stopExamples} role="group" aria-label="E-STOP video" hidden={!isBrowser}>
-        {stopExamples.map(example => (
+      <div className={styles.examples} role="group" aria-label={label} data-group={group} hidden={!isBrowser}>
+        {options.map((example, index) => (
           <button key={example.name} type="button" aria-pressed={example === current}
-            onClick={() => setSelection(example)}>
+            onClick={() => setSelection(index)}>
             {example.label}
           </button>
         ))}
       </div>
-      <Clip key={current.name} name={current.name} playOnLoad={!!selection} />
+      <Clip key={current.name} name={current.name} playOnLoad={selection !== undefined} />
     </>
   );
 }
@@ -303,7 +355,7 @@ export function Clip({name, playOnLoad = false}: {name: keyof typeof clips; play
 
   return (
     <>
-      <figure className={styles.player} data-remote-video="">
+      <figure className={styles.player} data-portrait={height > width || undefined} data-remote-video="">
         <video ref={ref} className={styles.clip} aria-label={label} src={url}
           poster={useBaseUrl(images + poster + '.webp')} preload="metadata"
           width={width} height={height}
@@ -337,7 +389,7 @@ export function Clip({name, playOnLoad = false}: {name: keyof typeof clips; play
           </a>
         </div>
       </figure>
-      {name === 'select' && (
+      {name.startsWith('select') && (
         <ol className={styles.wheel} aria-label="Wheel actions">
           {wheelActions.map(({start, action, result}, index) => (
             <li key={action}>
@@ -389,7 +441,7 @@ export function ControllerMap({more = false}: {more?: boolean}) {
   const label = more
     ? 'SA and SD, sticks, display, PAGE buttons, SYS, MDL and speaker.'
     : 'Before power-on, push SB on the left and SC on the right up toward the antenna. E-STOP switches flank the power button.';
-  const fade = more ? 'pocket-layout' : 'pocket-start';
+  const fade = React.useId();
   return (
     <svg className={styles.map} viewBox="-420 0 2094 1254" role="img" aria-label={label}>
       <defs>
@@ -498,6 +550,11 @@ export function VelocityControls() {
     >
       <svg className={styles.sticks} viewBox="0 265 1254 860" aria-hidden="true">
         <Pocket powered />
+        <rect x="512" y="538" width="128" height="44" fill="#bfe5fb" />
+        <g fill="#213f62" fontFamily="monospace" fontSize="16">
+          <text x="516" y="555">Mode 03/09</text>
+          <text x="516" y="576">Mimic_squat</text>
+        </g>
         {[0, 90, 180, 270].map(angle => <StickArrow key={angle} x={310} rotation={angle} />)}
         <StickArrow x={948} rotation={0} turn />
         <StickArrow x={948} rotation={180} turn />

@@ -1,0 +1,18 @@
+import {ButtonDetail} from '@site/src/components/AiSapiensRemote';
+import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
+
+<div className={styles.linkCheck}>
+
+  <ButtonDetail />
+
+  <dl>
+    <div><dt>UPLINK</dt><dd>OK</dd></div>
+    <div><dt>DOWNLINK</dt><dd>OK or OK ?</dd></div>
+    <div><dt>K1 BATT</dt><dd>Percentage and voltage</dd></div>
+    <div><dt>BATT TELE</dt><dd>OK</dd></div>
+  </dl>
+</div>
+
+**Stop on `WEAK`, `LOST`, `LOST ?` or `NO BATT`.** [Check a warning or missing value](#main-status-page).
+
+Once all four checks pass, press **RTN**. Check that the main screen still shows `Damping`.

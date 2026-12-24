@@ -1,0 +1,8 @@
+**Stay clear of K1.** E-STOP cuts actuator power. K1 loses joint torque and can fall.
+
+- **Controller** — Push [both switches beside **POWER**](#e-stop-switch-guide) outward together for **at least 0.5 seconds**. Let go when you see `ACTIVATED`.
+- **Physical E-STOP** — Press the [red button on K1’s back](#how-to-use-the-physical-emergency-stop) firmly until it latches. This works even without a radio link.
+
+Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` only confirms the controller’s request. If you cannot confirm the stop, press the red button as soon as you can reach it safely.
+
+**Before releasing E-STOP, {props.onFloor ? <>follow the <a href="#after-an-e-stop">recovery procedure</a></> : <a href="#after-an-e-stop">secure K1 to the gantry and check its joints for damage or misalignment</a>}.** Actuator power can return immediately when the last stop clears.
