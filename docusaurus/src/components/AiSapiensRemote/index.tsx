@@ -198,9 +198,9 @@ const clips = {
   ready: ['pocket_ready_pose', 'pocket_ready_pose', 'Keep K1 on the gantry and SB up. Check for two cyan pulses every 2 seconds on K1’s chest. The first pulse is brighter. Move SC on the right from up to middle. The display changes from Damping to ReadyPose. Wait for K1 to reach Ready Pose.'],
   velocity: ['pocket_velocity', 'pocket_velocity', 'With both sticks centered, lower K1 onto both feet using the gantry. Keep SB up and move SC from middle to down. The display changes from ReadyPose to Locomotion. Detach the gantry only when K1 balances on its own. Once the gantry is out of the way, the left stick moves forward and K1 walks a few steps. K1 stops when the stick returns to center.'],
   select: ['pocket_select_motion', 'pocket_select_motion', 'The wheel next to MDL doubles as ENTER. Press it once. While EDIT blinks, turn the wheel to select Mimic_squat. Press again to return to a steady VIEW. Locomotion stays below the motion name.'],
-  selectGetUp: ['pocket_select_get_up', 'pocket_select_get_up', 'Select MimicGetUp (00) with the wheel while ReadyPose stays on the display.', [1344, 852]],
-  selectProne: ['pocket_select_prone', 'pocket_select_prone', 'Select MimicLieFaceDown (01) with the wheel while in Locomotion.', [1344, 852]],
-  selectSupine: ['pocket_select_supine', 'pocket_select_supine', 'Select MimicLieFaceUp (02) with the wheel while in Locomotion.', [1344, 852]],
+  selectGetUp: ['pocket_select_get_up', 'pocket_select_get_up', 'Select MimicGetUp (00) with the wheel while ReadyPose stays on the display.'],
+  selectProne: ['pocket_select_prone', 'pocket_select_prone', 'Select MimicLieFaceDown (01) with the wheel while in Locomotion.'],
+  selectSupine: ['pocket_select_supine', 'pocket_select_supine', 'Select MimicLieFaceUp (02) with the wheel while in Locomotion.'],
   // Get-up and lie-down previews use the 50 Hz CSVs with a 60 ms Gaussian filter for display at 50 fps.
   floorReady: ['k1_floor_ready', 'k1_floor_ready', 'Keep SB up. Move SC to Middle. K1 moves into Ready Pose on the floor, face down or face up.'],
   floorVelocity: ['k1_floor_velocity', 'k1_floor_velocity', 'Once K1 stands steadily, keep SC down and raise SB to Up. Push the left stick forward to walk, then center it to stop.'],
