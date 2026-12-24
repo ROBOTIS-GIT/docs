@@ -1,12 +1,18 @@
 ---
-description: Use the RadioMaster Pocket to start AI Sapiens K1, walk, play a Mimic motion, and power off on the gantry. Learn how to activate and release both emergency stops.
+description: Use the RadioMaster Pocket to start AI Sapiens K1, walk, play a Mimic motion, and power off with or without a gantry. Learn how to activate and release both emergency stops.
 hide_table_of_contents: true
 ---
 
 import SectionCard from '@site/src/components/SectionCard';
-import {TutorialMedia} from '@site/src/components/Tutorial';
+import PowerOn from './_PowerOn.mdx';
+import PowerOff from './_PowerOff.mdx';
+import SwitchSetup from './_SwitchSetup.mdx';
+import LinkCheck from './_LinkCheck.mdx';
+import SelectMotion from './_SelectMotion.mdx';
+import PlayMimic from './_PlayMimic.mdx';
+import EmergencyStop from './_EmergencyStop.mdx';
 import ChestLED from '@site/src/components/AiSapiensRemote/ChestLED';
-import {ButtonDetail, Clip, ControllerMap, RemoteGuide, Step, StopDetail, StopExamples, VelocityControls} from '@site/src/components/AiSapiensRemote';
+import {ButtonDetail, Clip, ControllerMap, FloorGuide, RemoteGuide, Step, StopDetail, VideoExamples, VelocityControls} from '@site/src/components/AiSapiensRemote';
 import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
 
 # Operation Guide
@@ -15,32 +21,21 @@ import styles from '@site/src/components/AiSapiensRemote/styles.module.css';
 
 <div className={styles.safety}>
 
-**Secure K1 to the gantry before power-on.** Clear the area and keep [K1’s red stop button](#how-to-use-the-physical-emergency-stop) within reach. Review [both ways to stop K1](#e-stop) before operating.
+Choose [With a Gantry](#operation-with-a-gantry) or [Without a Gantry](#operation-without-a-gantry) before power-on. Clear the area and review [both ways to stop K1](#e-stop) before operating.
 
 </div>
 
-<RemoteGuide>
+<SectionCard className={styles.walkthrough}>
+
+## Operation With a Gantry
+
+**Secure K1 to the gantry before power-on.** Keep [K1’s red stop button](#how-to-use-the-physical-emergency-stop) within reach.
+
+<RemoteGuide label="K1 operation with a gantry">
 
 <Step id="quick-operation-flow" label="Set switches" gantry="attached" title="Set both SB and SC to Up">
 
-  <ControllerMap />
-
-Hold the RadioMaster Pocket with the screen facing you. Before power-on, push **both switches away from you, toward the antenna**. Center both sticks.
-
-<details className="ai-sapiens-telemetry-details">
-<summary>See the switch positions from above</summary>
-
-<TutorialMedia
-  src="/img/systems/aisapiens/quick_start_guide/using_remote_controller/pocket_switch_positions.webp"
-  label="Top view at power-on with both SB and SC up toward the antenna. Below, the same switch is shown in the up, middle and down positions."
-  shape="free"
-  width={720}
-  height={624}
-/>
-
-Find **SB** beside the round **DSC** port and **SC** beside **USB**. Each switch clicks into three positions. **Up** points toward the antenna. **Middle** is the first click toward you. **Down** is the second.
-
-</details>
+<SwitchSetup />
 
 </Step>
 
@@ -48,12 +43,9 @@ Find **SB** beside the round **DSC** port and **SC** beside **USB**. Each switch
 
   <Clip name="power" />
 
-1. With **SB and SC both up**, hold **POWER**. Release when the controller vibrates and look for the `ROBOTIS` logo.
-2. With K1 off, align the battery with the ribbed sliders facing out and the **power button toward K1’s chest**. Use two fingers to **squeeze the sliders together**. Slide the battery straight in and release both sliders when it sits flush.
-3. Check that the [red stop button](#how-to-use-the-physical-emergency-stop) is released. **Press and release the battery power button once.** Check that **all five LEDs light up together**.
-4. **Press and hold the same button again.** The LEDs light up one by one. Release the button when all five are on. Wait for the controller readings to update.
+<PowerOn />
 
-With both switches up, the main screen shows `Damping` below the motion name. An orange light moving across K1’s chest means K1 is waiting for a control request. **Keep K1 supported** because it can sag in Damping.
+**Keep K1 supported** because it can sag in Damping.
 
 <small>The animation shows a five-LED battery. The startup ID and battery level are examples.</small>
 
@@ -61,21 +53,7 @@ With both switches up, the main screen shows `Damping` below the motion name. An
 
 <Step id="status-screen" label="Check link" gantry="attached" title="Press TELE and check Robot Status">
 
-<div className={styles.linkCheck}>
-
-  <ButtonDetail />
-
-  <dl>
-    <div><dt>UPLINK</dt><dd>OK</dd></div>
-    <div><dt>DOWNLINK</dt><dd>OK or OK ?</dd></div>
-    <div><dt>K1 BATT</dt><dd>Percentage and voltage</dd></div>
-    <div><dt>BATT TELE</dt><dd>OK</dd></div>
-  </dl>
-</div>
-
-**Stop on `WEAK`, `LOST`, `LOST ?` or `NO BATT`.** [Check a warning or missing value](#main-status-page).
-
-Once all four checks pass, press **RTN**. Check that the main screen still shows `Damping`.
+<LinkCheck />
 
 </Step>
 
@@ -111,34 +89,13 @@ Keep **SB up**. Pull **SC** on the right **one click toward you** to **Middle**.
 
 <Step id="selecting-and-playing-a-mimic-motion" label="Select motion" title="Select a Mimic motion">
 
-With K1 standing steadily and the gantry removed, keep **SC down**, **SB up** and both sticks centered.
-
-  <Clip name="select" />
-
-The **wheel** beside **MDL** is also **ENTER**. Press it inward. While `EDIT` blinks, turn the wheel to choose a motion.
-
-Press the wheel again or press **RTN** to confirm. Check the motion name and look for a steady `VIEW` in the lower right. The line below the motion name still reads `Locomotion`.
-
-<small>This example uses `Mimic_squat`. Motion names, numbers and battery readings may vary.</small>
+<SelectMotion />
 
 </Step>
 
 <Step id="play-mimic" label="Play Mimic" title="Keep SC down and lower SB">
 
-  <Clip name="mimic" />
-
-Clear the area and center both sticks. Once K1 stands steadily and the display reads `Locomotion`, pull **SB** toward you in two clicks.
-
-1. **Middle** — `Locomotion` changes to a dash (`-`). K1 stays in Velocity.
-2. **Down** — `SelectedMode` appears and K1 starts the selected motion.
-
-**K1 automatically returns to [Velocity](#velocity-controls) when the motion ends.** While both switches stay down, the display still reads [`SelectedMode`](#mode-switching).
-
-- **Replay** — Keep SC down. Move SB to Middle, then back to Down.
-- **Stop early** — Push SB all the way up for `Locomotion`. Middle alone won’t stop playback.
-- **[Change motions](#selecting-and-playing-a-mimic-motion)** — Set SB up and leave SC down.
-
-<small>K1 Rev. 3 squat simulation. [Motion did not start?](#motion-troubleshooting)</small>
+<PlayMimic />
 
 </Step>
 
@@ -149,31 +106,198 @@ Clear the area and center both sticks. Once K1 stands steadily and the display r
 1. Center both sticks. Wait for K1 to return to Velocity and stand steadily. **Secure K1 to the gantry** with both feet on the floor.
 2. Push **SC** one click toward the antenna, **from Down to Middle**. The display changes to `ReadyPose` regardless of SB’s position. Wait about **3 seconds** for Ready Pose.
 3. **Raise K1 slowly** with the gantry until both feet clear the floor. Keep K1 supported.
-4. On the five-LED battery, **press and release the power button once**. All five LEDs light briefly. **Press again and hold** as they go out one by one. Release when the last LED (red) goes out.
-5. **Confirm K1 is off.** Use two fingers to **squeeze the ribbed sliders together**. Keep squeezing as you pull the battery straight out without twisting it. Release both sliders once the battery is clear.
 
-Finally, hold **POWER** on the controller until its screen turns off.
+<PowerOff />
 
 </Step>
 
-<Step id="e-stop" label="E-STOP" emergency title="Stop K1 in an emergency">
+<Step id="damping" label="Damping Mode" shortcut="damping" title="Move SC all the way up">
 
-**Stay clear of K1.** E-STOP cuts actuator power. K1 loses joint torque and can fall.
+Use **Damping Mode** as a **first response** to unexpected behavior. For emergencies, use [E-STOP](#e-stop).
 
-- **Controller** — Push [both switches beside **POWER**](#e-stop-switch-guide) outward together for **at least 0.5 seconds**. Let go when you see `ACTIVATED`.
-- **Physical E-STOP** — Press the [red button on K1’s back](#how-to-use-the-physical-emergency-stop) firmly until it latches. This works even without a radio link.
+<Clip name="gantryDamping" />
 
-Check for [a moving red light on K1’s chest](#led-description). `ACTIVATED` only confirms the controller’s request. If you cannot confirm the stop, press the red button as soon as you can reach it safely.
+Push **SC up** toward the antenna to request `Damping`, regardless of SB’s position. The actuators stay powered. Stiffness is set to zero. Only damping remains, so K1 resists movement but cannot hold its posture.
 
-**Before releasing E-STOP, [secure K1 to the gantry and check its joints for damage or misalignment](#after-an-e-stop).** Actuator power can return immediately when the last stop clears.
+Keep K1 secured to the gantry. In this simulation, the gantry supports the torso while the arms and legs settle.
 
-  <StopExamples />
+</Step>
+
+<Step id="e-stop" label="E-STOP" shortcut="emergency" title="Stop K1 in an emergency">
+
+<EmergencyStop />
+
+  <VideoExamples group="stop" label="E-STOP video" />
 
 <small>These videos simulate K1 on a gantry. Movement depends on posture and support. A [red light](#led-description) moves across K1’s chest throughout the inspection. In both examples, the light pulses cyan after release. A moving orange light appears after 1 second without control requests. Cyan pulses return when requests resume.</small>
 
 </Step>
 
 </RemoteGuide>
+
+</SectionCard>
+
+<SectionCard className={styles.walkthrough}>
+
+## Operation Without a Gantry
+
+:::caution[Practice in Sim2Sim first]
+
+Before operating K1 without a gantry, **practice the full sequence below in [Sim2Sim (MuJoCo)](/docs/systems/aisapiens/development_guide/sim2sim/)** until you can consistently complete each step, from getting up to lying back down.
+
+:::
+
+Use this sequence only if floor operation has been validated for your K1. Keep the [controller E-STOP](#floor-e-stop) within reach. The [physical E-STOP](#how-to-use-the-physical-emergency-stop) is inaccessible when K1 is lying face up.
+
+<small>The videos show example controller settings and smoothed previews of K1 reference motions. Motion names and numbers may vary.</small>
+
+<FloorGuide>
+
+<Step id="floor-switches" label="Set switches" title="Set both SB and SC to Up">
+
+<SwitchSetup />
+
+</Step>
+
+<Step id="floor-power-on" label="Power on" title="Start with K1 lying on the floor">
+
+<Clip name="power" />
+
+With K1 off, check that the [red stop button](#how-to-use-the-physical-emergency-stop) is released. Then place K1 face up or face down on a level floor. Keep the battery controls accessible.
+
+<PowerOn onFloor />
+
+</Step>
+
+<Step id="floor-link" label="Check link" title="Press TELE and check Robot Status">
+
+<LinkCheck />
+
+</Step>
+
+<Step id="floor-ready-pose" label="Ready Pose" title="Enter Ready Pose on the floor">
+
+**Before moving SC**, look for [two cyan pulses every 2 seconds](#led-description) on K1’s chest.
+
+<Clip name="floorReady" />
+
+Leave K1 lying face up or face down. Center both sticks and keep **SB up**.
+
+Move **SC** one click toward you to **Middle**. The display changes from `Damping` to `ReadyPose`. Stay clear as the joints move. Wait about **3 seconds** for the pose to settle before selecting a motion.
+
+</Step>
+
+<Step id="floor-select-get-up" label="Select GetUp" title="Select GetUp in Ready Pose">
+
+<Clip name="selectGetUp" />
+
+Keep **SB up** and **SC in Middle**. Press the wheel beside **MDL**, turn it to select `MimicGetUp` and press again to confirm.
+
+Check the motion name and look for a steady `VIEW`. The display should still read `ReadyPose`.
+
+</Step>
+
+<Step id="floor-get-up" label="Get up" title="Lower SB first, then SC">
+
+<VideoExamples group="getUp" label="Get-up starting position" />
+
+Center both sticks and stay clear of K1.
+
+1. Keep **SC in Middle** (`ReadyPose`) and move **SB all the way down**.
+2. Move **SC down** to start the get-up motion. The display changes to `SelectedMode`.
+
+K1 [selects the get-up motion by IMU tilt](/docs/systems/aisapiens/development_guide/sim2real/#mimic-entry-check) and automatically switches to `Velocity` when the motion ends.
+
+:::warning
+
+**If K1 is lying on the ground, do not move SB to Up while SC is down.** This would request `Velocity`. If K1 moves unexpectedly, use [Damping Mode](#floor-damping).
+
+:::
+
+</Step>
+
+<Step id="floor-velocity" label="Locomotion" title="Wait for K1 to stand steadily">
+
+<Clip name="floorVelocity" />
+
+With both sticks centered, keep **SC down** and move **SB up**. Check that the display reads `Locomotion`.
+
+Use the [left stick to walk and the right stick to turn](#velocity-controls). Center both sticks to stop.
+
+</Step>
+
+<Step id="floor-select-motion" label="Select motion" title="Select a Mimic motion">
+
+<SelectMotion onFloor />
+
+</Step>
+
+<Step id="floor-play-mimic" label="Play Mimic" title="Keep SC down and lower SB">
+
+<PlayMimic onFloor />
+
+</Step>
+
+<Step id="floor-select-lie-down" label="Select LieDown" title="Choose how K1 returns to the floor">
+
+Once K1 stands steadily after the squat, keep **SC down**, center both sticks and move **SB up**. Check that the display reads `Locomotion`.
+
+<VideoExamples group="selectLieDown" label="Select a lie-down motion" />
+
+Press the wheel beside **MDL**. While `EDIT` blinks, turn the wheel to choose a motion. Press again to confirm and check for a steady `VIEW`.
+
+- `MimicLieFaceDown` — Lie face down.
+- `MimicLieFaceUp` — Lie face up.
+
+</Step>
+
+<Step id="floor-lie-down" label="Lie down" title="Keep SC down and lower SB">
+
+<VideoExamples group="lieDown" label="Lie-down direction" />
+
+Clear the area and center both sticks. Wait until K1 stands steadily and the display reads `Locomotion`.
+
+Pull **SB** toward you to **Down** (keep **SC down**). The display changes to `SelectedMode`, and K1 starts the selected motion.
+
+Stay clear until K1 rests on the floor. Both motions end in `Damping`, even if the display still reads `SelectedMode`.
+
+</Step>
+
+<Step id="floor-power-off" label="Power off" title="Power off K1 on the floor">
+
+<Clip name="floorShutdown" />
+
+**Damping can leave the actuators powered.** Wait until K1 is still and the battery controls are accessible.
+
+<PowerOff />
+
+</Step>
+
+<Step id="floor-damping" label="Damping Mode" shortcut="damping" title="Move SC all the way up">
+
+Use **Damping Mode** as a **first response** to unexpected behavior. For emergencies, use [E-STOP](#floor-e-stop).
+
+<Clip name="floorDamping" />
+
+Push **SC up** toward the antenna to request `Damping`, regardless of SB’s position. The actuators stay powered. Stiffness is set to zero. Only damping remains, so K1 resists movement but cannot hold its posture.
+
+**Stay clear of K1.** Without support, K1 will fall when switched to Damping.
+
+</Step>
+
+<Step id="floor-e-stop" label="E-STOP" shortcut="emergency" title="Stop K1 in an emergency">
+
+<EmergencyStop onFloor />
+
+<VideoExamples group="floorStop" label="E-STOP without a gantry" />
+
+<small>In these MuJoCo simulations, K1 loses joint torque and falls backward. The direction of the fall depends on K1’s posture and motion. The [moving red light](#led-description) on the chest indicates that E-STOP is active.</small>
+
+</Step>
+
+</FloorGuide>
+
+</SectionCard>
 
 <SectionCard id="how-to-activate-or-deactivate-emergency-stop" className={styles.stopCard}>
 
@@ -292,17 +416,17 @@ The line below the motion name shows **what the switches request**. K1’s actua
 
 | SC | SB | Display and meaning |
 | --- | --- | --- |
-| Up | Any | `Damping` — K1 can sag. Keep the gantry attached. |
-| Middle | Any | `ReadyPose` — K1 holds Ready Pose and still needs the gantry. |
+| Up | Any | `Damping` — K1 can sag. Keep K1 supported. |
+| Middle | Any | `ReadyPose` — K1 holds Ready Pose. If upright, it still needs the gantry. |
 | Down | Up | `Locomotion` — Use the sticks to [walk and turn](#velocity-controls). |
 | Down | Middle | `-` — No new mode request. The current motion can continue. |
-| Down | Down | `SelectedMode` — Lowering SB starts the selected motion. When it ends, K1 returns to Velocity even if the display still reads `SelectedMode`. |
+| Down | Down | `SelectedMode` — Lowering SB requests the selected motion. The display can still read `SelectedMode` after playback ends. |
 
 </div>
 
 Start with **SB and SC both up** and both sticks centered. At startup, K1 accepts only `Damping` or `ReadyPose` as the first mode request.
 
-To [replay](#play-mimic), move SB to the middle and back down. To select `Locomotion`, keep SC down and move SB all the way up.
+To [replay the motion](#play-mimic) from `Velocity`, move SB to the middle and back down. To request `Locomotion`, keep SC down and move SB all the way up.
 
 SC up ends active control by requesting Damping. The joints resist movement without holding a target pose. Control loss, input timeout or a safety fault can also trigger Damping. The actuators can still be powered. For an emergency, use [E-STOP](#e-stop).
 

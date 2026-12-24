@@ -46,8 +46,6 @@ html:has(.guide) {
 
 .walkthrough {
   container-type: inline-size;
-  margin-top: 1.25rem;
-  padding: clamp(.875rem, 2vw, 1.5rem);
 }
 
 .guide {
@@ -57,12 +55,12 @@ html:has(.guide) {
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr);
   max-width: 60rem;
-  margin-inline: auto;
+  margin: 1.25rem auto 0;
   gap: 1.5rem;
   align-items: start;
 }
 
-.guide, .step, .stopCard, .stopCard :is(h2, h3, h4), .manual details[id] {
+.guide, .step, .walkthrough > h2, .stopCard, .stopCard :is(h2, h3, h4), .manual details[id] {
   scroll-margin-top: calc(var(--ifm-navbar-height) + 1rem);
 }
 
@@ -123,40 +121,49 @@ html:has(.guide) {
   border-color: var(--ifm-color-primary);
 }
 
-.steps .emergency {
-  --stop-color: #b4232a;
+.steps .shortcut {
+  --selected-color: #b4232a;
+  --shortcut-color: var(--selected-color);
   margin-top: .625rem;
   height: auto;
   min-height: 2.85rem;
   flex-direction: row;
   gap: .625rem;
-  border-color: color-mix(in srgb, var(--stop-color) 55%, transparent);
-  color: var(--stop-color);
+  border-color: color-mix(in srgb, var(--shortcut-color) 55%, transparent);
+  color: var(--shortcut-color);
   font-weight: 750;
-  background: color-mix(in srgb, var(--stop-color) 6%, transparent);
+  background: color-mix(in srgb, var(--shortcut-color) 6%, transparent);
 }
 
-:global([data-theme='dark']) .emergency {
-  --stop-color: #ff999c;
+:global([data-theme='dark']) .shortcut {
+  --shortcut-color: #ff999c;
 }
 
-.steps .emergency:hover {
-  border-color: var(--stop-color);
-  background: color-mix(in srgb, var(--stop-color) 13%, transparent);
+.steps .shortcut[data-shortcut='damping'] {
+  --selected-color: #955000;
 }
 
-.steps .emergency[aria-current] {
+:global([data-theme='dark']) .shortcut[data-shortcut='damping'] {
+  --shortcut-color: #ffbf66;
+}
+
+.steps .shortcut:hover {
+  border-color: var(--shortcut-color);
+  background: color-mix(in srgb, var(--shortcut-color) 13%, transparent);
+}
+
+.steps .shortcut[aria-current] {
   color: white;
-  background: #b4232a;
-  border-color: #b4232a;
+  background: var(--selected-color);
+  border-color: var(--selected-color);
 }
 
-.emergency svg {
+.shortcut svg {
   width: 1.7rem;
   height: 1.45rem;
 }
 
-.stopExamples:not([hidden]) {
+.examples:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .25rem;
@@ -166,7 +173,7 @@ html:has(.guide) {
   background: var(--ifm-color-emphasis-100);
 }
 
-.stopExamples button {
+.examples button {
   padding: .55rem .35rem;
   border: 1px solid transparent;
   border-radius: .45rem;
@@ -179,11 +186,16 @@ html:has(.guide) {
   cursor: pointer;
 }
 
-.stopExamples button:hover {
+.examples button:hover {
   border-color: var(--ifm-color-emphasis-400);
 }
 
-.stopExamples [aria-pressed='true'] {
+.examples [aria-pressed='true'] {
+  color: white;
+  background: #185abd;
+}
+
+.examples:is([data-group='stop'], [data-group='floorStop']) [aria-pressed='true'] {
   color: white;
   background: #b4232a;
 }
@@ -337,6 +349,10 @@ html:has(.guide) {
 .player {
   background: var(--ifm-color-emphasis-100);
   overflow: hidden;
+}
+
+.player[data-portrait] {
+  max-width: 22rem;
 }
 
 .clip {
@@ -560,7 +576,7 @@ html:has(.guide) {
     grid-template-columns: repeat(4,minmax(0,1fr));
   }
 
-  .steps .emergency {
+  .steps .shortcut {
     justify-content: center;
     margin-top: .375rem;
   }
@@ -842,7 +858,7 @@ html:has(.guide) {
 }
 
 @container (max-width: 360px) {
-  .manual .stopCard > h2:first-child {
+  .manual :is(.walkthrough, .stopCard) > h2:first-child {
     font-size: 1.5rem;
   }
 
