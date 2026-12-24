@@ -290,7 +290,7 @@ const config: Config = {
                     </div>
                     <div class="mega-menu__panel" data-panel="hand">
                       <div class="mega-menu__grid">
-                        <a class="mega-menu__product" href="/docs/systems/hx5_d20/introduction">
+                        <a class="mega-menu__product" href="/docs/systems/hx/introduction">
                           <div class="mega-menu__product-thumb"><img src="/img/mega-menu/hx5-d20.webp" alt="HX5-D20" /></div>
                           <span>HX5-D20</span>
                         </a>

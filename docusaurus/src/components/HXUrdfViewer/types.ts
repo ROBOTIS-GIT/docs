@@ -13,12 +13,16 @@ export type HXUrdfViewerProps = {
    * Example: `{ hx5_d20: '/assets/hx/hx5_d20' }`
    */
   packages: Record<string, string>;
+  /** Alternate mesh URLs for revisions that share the same visual URDF. */
+  meshOverrides?: Record<string, string>;
   /** Optional short hint under the title */
   hint?: string;
   /** Friendly joint labels / finger groups. Unknown joints fall back to raw names. */
   jointMeta?: Record<string, HXJointMeta>;
   /** Preferred group display order. Extra groups append after these. */
   groupOrder?: string[];
+  /** Zoom relative to the default framing of the whole model. */
+  initialZoom?: number;
   /** Start with auto-rotate enabled (defaults to true) */
   initialAutoRotate?: boolean;
 };
