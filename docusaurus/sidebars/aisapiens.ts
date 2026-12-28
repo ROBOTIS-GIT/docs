@@ -21,7 +21,6 @@ const aisapiensSidebar: SidebarsConfig[string] = [
     label: 'Quick Start Guide',
     items: [
       {type: 'doc', id: 'systems/aisapiens/quick_start_guide/operation_guide/operation_guide', label: 'Operation Guide'},
-      {type: 'doc', id: 'systems/aisapiens/quick_start_guide/using_remote_controller/using_remote_controller', label: 'Using the Remote Controller'},
     ],
   },
   {

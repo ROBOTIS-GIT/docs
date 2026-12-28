@@ -161,11 +161,13 @@ Your PC talks to OMY over the network, through the [Zenoh](/docs/systems/omy/spe
 
 Your PC needs the IP address of OMY. OMY has two: one for its LAN cable and one for Wi-Fi. If OMY is connected with a LAN cable, as in [Software Setup › 1. Connect to the Network](/docs/systems/omy/quick_start_guide/setup_software#1-connect-to-the-network), use the LAN address.
 
-In a terminal on your PC, connect to OMY. Replace `SNPR44B9999` with the serial number printed on the robot. No password is required.
+In a terminal on your PC, connect to OMY. Replace `SNPR44B9999` with the serial number printed on the robot.
 
 ```bash
 ssh root@omy-SNPR44B9999.local
 ```
+
+[Default SSH password](/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc)
 
 The prompt now shows `omy-…`. Show the LAN address of OMY:
 
@@ -239,11 +241,13 @@ cd ~/open_manipulator
 ./docker/container.sh enter
 ```
 
-In Terminal 2, connect to OMY. Replace `SNPR44B9999` with your serial number. No password is required.
+In Terminal 2, connect to OMY. Replace `SNPR44B9999` with your serial number.
 
 ```bash
 ssh root@omy-SNPR44B9999.local
 ```
+
+[Default SSH password](/docs/systems/omy/quick_start_guide/setup_software#2-connect-to-the-robot-pc)
 
 Then enter the robot container on OMY.
 

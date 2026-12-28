@@ -24,15 +24,19 @@ After the first setup, start from [Bringup](/docs/systems/omy/quick_start_guide/
 
 ## 2. Connect to the Robot PC
 
-(Assuming the SN is `SNPR44B9999`)
-To access via SSH over the local network from a Linux environment, use the following command:
+In a Linux terminal on your PC, run the following command. Replace `SNPR44B9999` with the serial number printed on your robot.
+
 ```bash
 ssh root@omy-SNPR44B9999.local
 ```
 
-:::tip
-No password is required for SSH access. If you have connection issues, please double-check that you have entered the command correctly, especially the **username** `root`.
+Default password: `cyclo1!`
+
+:::info
+In Cyclo OS versions earlier than 0.3.2, the `root` account has no password by default.
 :::
+
+If you cannot connect, check that the username is `root` and the serial number is correct.
 
 </SectionCard>
 

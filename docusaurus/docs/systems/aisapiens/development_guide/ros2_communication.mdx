@@ -34,7 +34,7 @@ The `ai_sapiens` Docker image enables `rmw_zenoh_cpp` by default. You can check 
 export RMW_IMPLEMENTATION=rmw_zenoh_cpp
 ```
 
-Keep `ROS_DOMAIN_ID` consistent across terminals and containers when the AI Sapiens environment expects a specific ROS domain. Even though Zenoh does not rely on DDS multicast discovery, the ROS 2 process environment should remain consistent across the robot-side stack.
+The robot’s supervised services default to `ROS_DOMAIN_ID=0`. Use the same domain ID on the external PC. The container enables Zenoh shared memory by default. Keep `transport/shared_memory/enabled=true` in `ZENOH_CONFIG_OVERRIDE` when adding the router endpoint.
 
 ## What is rmw_zenoh_cpp?
 

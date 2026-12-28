@@ -92,7 +92,7 @@
    <joint name="finger_r_joint_5" type="revolute">
       <parent link="hx5_d20_right_base" />
       <child link="finger_r_link5" />
-      <origin xyz="-0.0015 0.03608 0.09575" rpy="0 0 0" />
+      <origin xyz="-0.0015 0.03608 0.10275" rpy="0 0 0" />
       <axis xyz="1 0 0" />
       <limit velocity="4.8" effort="1000" lower="-0.6" upper="0.6"/>
       <dynamics damping="0.05" />
@@ -169,7 +169,7 @@
    <joint name="finger_r_joint_9" type="revolute">
       <parent link="hx5_d20_right_base" />
       <child link="finger_r_link9" />
-      <origin xyz="-0.0015 0.00908 0.10353" rpy="0 0 0" />
+      <origin xyz="-0.0015 0.00908 0.11053" rpy="0 0 0" />
       <axis xyz="1 0 0" />
       <limit velocity="4.8" effort="1000" lower="-0.6" upper="0.6"/>
       <dynamics damping="0.05" />
@@ -246,7 +246,7 @@
    <joint name="finger_r_joint_13" type="revolute">
       <parent link="hx5_d20_right_base" />
       <child link="finger_r_link13" />
-      <origin xyz="-0.0015 -0.01792 0.09775" rpy="0 0 0" />
+      <origin xyz="-0.0015 -0.01792 0.10475" rpy="0 0 0" />
       <axis xyz="1 0 0" />
       <limit velocity="4.8" effort="1000" lower="-0.6" upper="0.6"/>
       <dynamics damping="0.05" />
@@ -323,7 +323,7 @@
    <joint name="finger_r_joint_17" type="revolute">
       <parent link="hx5_d20_right_base" />
       <child link="finger_r_link17" />
-      <origin xyz="-0.0015 -0.04492 0.07875" rpy="0 0 0" />
+      <origin xyz="-0.0015 -0.04492 0.08575" rpy="0 0 0" />
       <axis xyz="1 0 0" />
       <limit velocity="4.8" effort="1000" lower="-0.6" upper="0.6"/>
       <dynamics damping="0.05" />

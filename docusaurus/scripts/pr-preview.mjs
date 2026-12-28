@@ -71,6 +71,24 @@ export async function selectPages(siteDir, pages, changed) {
   return selected;
 }
 
+// Compare against the actual base tip, not the merge base: production needs to
+// have the exact same bytes at the old URL for the preview to reuse them.
+export function movedMedia(base, sha, cwd = process.cwd()) {
+  const prefix = 'docusaurus/static/';
+  const fields = execFileSync('git', ['diff', '--name-status', '-z', '--find-renames=100%',
+    '--diff-filter=R', base, sha, '--', prefix + 'img/'], {cwd, encoding: 'utf8'}).split('\0');
+  const moved = {};
+  for (let i = 0; i + 2 < fields.length; i += 3) {
+    const from = fields[i + 1].slice(prefix.length);
+    const to = fields[i + 2].slice(prefix.length);
+    if (fields[i] === 'R100' && path.extname(from) === path.extname(to) &&
+        /^[\w./-]+$/.test(from) && /^[\w./-]+$/.test(to)) {
+      moved[to] = from;
+    }
+  }
+  return moved;
+}
+
 // Self-contained: the same function is embedded in the preview runtime.
 export function previewUrl(value, config) {
   if (!value || !value.startsWith('/') || value.startsWith('//')) return value;
@@ -83,6 +101,7 @@ export function previewUrl(value, config) {
   let staticPath = pathname.slice(1);
   if (staticPath.startsWith('ko/') && config.staticFiles.includes(staticPath.slice(3))) staticPath = staticPath.slice(3);
   if (config.staticFiles.includes(staticPath)) {
+    if (config.moved && Object.hasOwn(config.moved, staticPath)) return '/' + config.moved[staticPath] + suffix;
     return (config.changedStatic.includes(staticPath) ? config.prefix : '') + '/' + staticPath + suffix;
   }
   if (config.mediaOnly) return value;
@@ -153,7 +172,7 @@ export function runtime(config) {
   };
 }
 
-export async function packagePreview({siteDir, outDir, pages, changed, number, sha}) {
+export async function packagePreview({siteDir, outDir, pages, changed, number, sha, moved = {}}) {
   if (!Number.isSafeInteger(number) || number < 1 || !/^[a-f0-9]{40}$/.test(sha)) throw new Error('Invalid PR identity');
   await rm(outDir, {recursive: true, force: true});
   await mkdir(outDir, {recursive: true});
@@ -161,7 +180,7 @@ export async function packagePreview({siteDir, outDir, pages, changed, number, s
   const staticFiles = await files(path.join(siteDir, 'static'));
   const changedStatic = changed.filter(p => p.startsWith('static/')).map(p => p.slice(7));
   const config = {prefix, routes: pages.map(p => p.route.replace(/\/$/, '') || '/'),
-    staticFiles: [...new Set([...staticFiles, ...changedStatic])], changedStatic,
+    staticFiles: [...new Set([...staticFiles, ...changedStatic])], changedStatic, moved,
     interactive: changed.some(p => p.startsWith('omx-assembly/'))};
   const build = path.join(siteDir, 'build');
   const assetSources = Object.assign({}, ...await Promise.all(['en', 'ko'].map(async locale =>
@@ -187,6 +206,7 @@ export async function packagePreview({siteDir, outDir, pages, changed, number, s
     }
   }
   for (const file of pages.length ? changedStatic : []) {
+    if (Object.hasOwn(moved, file)) continue;
     if (!staticFiles.includes(file)) continue; // deleted media intentionally has no preview file
     await mkdir(path.dirname(path.join(outDir, file)), {recursive: true});
     await cp(path.join(siteDir, 'static', file), path.join(outDir, file));
@@ -240,5 +260,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const manifests = ['en', 'ko'].map(locale => path.join(siteDir, 'build', `preview-routes-${locale}.json`));
   const pages = (await Promise.all(manifests.map(async f => JSON.parse(await readFile(f, 'utf8'))))).flat();
   await packagePreview({siteDir, outDir: path.resolve('pr-preview'),
-    pages: await selectPages(siteDir, pages, changed), changed, number, sha});
+    pages: await selectPages(siteDir, pages, changed), changed, number, sha, moved: movedMedia(base, sha)});
 }

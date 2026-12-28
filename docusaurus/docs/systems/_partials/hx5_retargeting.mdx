@@ -1,0 +1,101 @@
+import HandCalibration from '@site/src/components/HandCalibration';
+
+export const Show = ({when, children}) => when ? children : null;
+
+Cyclo Control offers two ways to map your hand movements to the HX5-D20.
+
+- **DexPilot-based retargeter** optimizes all 20 joints together to match your fingertips' relative positions and pointing directions.
+- **Refined retargeter** copies the bend of each joint in your index, middle, ring, and little fingers relative to a calibrated open hand. During a pinch, it uses optimization-based inverse kinematics to align the thumb pad with the opposing fingertip.
+
+[Section 2.3 of the In-Hand Manipulation Technical Story](/technical-story/robotis-hand-glove-in-hand-rl#23-retarget-human-hand--hx5-d20) explains the refined method and compares the two retargeters on the same pinch and golf ball rolling motions.
+
+Both retargeters require calibration. The **DexPilot-based** retargeter automatically calibrates finger scaling from the first hand pose it receives. **Hold your hand open and flat when tracking starts.**
+
+Only the **Refined** retargeter requires a separate calibration step. Calibrate each hand before first use and whenever the operator changes.
+
+<HandCalibration>
+
+Refined retargeting requires [Cyclo Control version 0.6.1](https://github.com/ROBOTIS-GIT/cyclo_control/blob/main/README.md#robotis-hx5-d20-hand-retargeting) or later and a `robotis_hand_description` package that includes your [hand revision](/docs/systems/hx/specifications/hardware#hardware-revisions).
+
+In the container where you run Cyclo Control, check that both `hand_calibration` and `hand_retargeting` appear in the output.
+
+```bash
+ros2 pkg executables cyclo_motion_controller_ros_py
+```
+
+If your Jazzy build lacks either executable, you can still use the **DexPilot-based** retargeter. To use the **Refined** retargeter, rebuild Cyclo Control from a version that includes both and source the workspace in each terminal.
+
+Calibrate and run the refined retargeter in the same workspace. By default, it loads the newest JSON file for each hand from `cyclo_motion_controller_core/src/refined_retargeting/calibrated/`.
+
+Make sure the Zenoh daemon is running before you start.
+
+<Show when={props.aiWorker}>
+
+Keep the AI Worker and Cyclo Motion Controller stopped. For calibration only, start the standalone hand publisher in the `robotis_applications` container.
+
+```bash
+ros2 launch robotis_vuer vr.launch.py model:=hx5
+```
+
+Alternatively, use the shortcut `vr model:=hx5`. [Open the Vuer page](#4-open-the-vuer-page-quest-browser), select **Enter VR**, and confirm that both hand markers appear.
+
+In a new terminal, enter the `ai_worker` container on the Robot PC. Enable hand tracking with `/reactivate` and run `hand_calibration` in the workspace you will use for teleoperation. It records both hands by default.
+
+</Show>
+
+<Show when={!props.aiWorker}>
+
+The example calibrates the **right hand**. For the left hand, replace `['right']` with `['left']`. For both hands, omit `--ros-args -p "sides:=['right']"`.
+
+Keep `vr model:=hx5` running in the `robotis_applications` container. With both retargeters stopped, enable the publisher and start calibration in the `robotis_hand` container.
+
+</Show>
+
+For an example with both hands and a table of calibration parameters, see [1. Calibrate](https://github.com/ROBOTIS-GIT/cyclo_control/blob/main/README.md#1-calibrate) in the Cyclo Control README.
+
+:::info[Match the HX5-D20's zero pose during calibration]
+
+Hold each hand open and flat with the four fingers straight and together. **Extend your thumb away from your palm** so it forms a wide L with your index finger. Aim for roughly a right angle, as far as is comfortable.
+
+![HX5-D20 zero pose with the left hand on the left and right hand on the right. Both palms face the viewer, fingers point up, and thumbs extend outward.](/img/systems/hx/quick_start_guide/vr_teleoperation_guide/hx5_d20_zero_pose.webp)
+
+Hold each hand still and in view of the headset throughout the 3-second countdown and 2-second recording.
+
+:::
+
+<Show when={props.aiWorker}>
+
+```bash
+ros2 topic pub --once /reactivate std_msgs/msg/Bool "{data: true}"
+ros2 run cyclo_motion_controller_ros_py hand_calibration
+```
+
+Check for both `left hand calibration saved` and `right hand calibration saved`. If you see `Nothing saved`, keep both hands in view and run `hand_calibration` again.
+
+Once both files are saved, turn off hand tracking.
+
+</Show>
+
+<Show when={!props.aiWorker}>
+
+```bash
+ros2 topic pub --once /reactivate std_msgs/msg/Bool "{data: true}"
+ros2 run cyclo_motion_controller_ros_py hand_calibration \
+  --ros-args -p "sides:=['right']"
+```
+
+Check for `hand calibration saved` for each side, then disable hand tracking.
+
+</Show>
+
+```bash
+ros2 topic pub --once /reactivate std_msgs/msg/Bool "{data: false}"
+```
+
+<Show when={props.aiWorker}>
+
+In the `robotis_applications` terminal, press **Ctrl+C** to stop the `hx5` publisher before starting the robot.
+
+</Show>
+
+</HandCalibration>

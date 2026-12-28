@@ -3014,6 +3014,37 @@
   box-shadow: var(--robotis-card-shadow);
 }
 
+/* Revision selectors live inside the HX model tab. */
+.theme-doc-markdown .hx-revisions > .tabs-container {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.hx-revision-comparison table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+
+.hx-revision-comparison img {
+  vertical-align: middle;
+  background: #edf4fc;
+  border-radius: 12px;
+}
+
+@media (max-width: 540px) {
+  .hx-revision-comparison :is(th, td) {
+    padding: 0.5rem 0.25rem;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .hx-revision-comparison code {
+    white-space: normal;
+  }
+}
+
 .theme-doc-markdown .tabs-container .tabs {
   gap: 0.5rem;
   margin-bottom: 0;

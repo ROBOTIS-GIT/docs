@@ -26,14 +26,24 @@ test('redirects an old section to a different document while preserving locale, 
     '/preview/ko/docs/software/cyclo/manager/system?from=old#launch-arguments');
 });
 
-test('preserves actual legacy section links after overview pages are merged', () => {
+test('preserves legacy section links when pages move or merge', () => {
   const redirects = JSON.parse(readFileSync(new URL('../../data/docRedirects.json', import.meta.url), 'utf8'));
   for (const [from, hash, expected] of [
+    ['/docs/systems/aisapiens/quick_start_guide/remote_control', '#ready-pose', '/docs/systems/aisapiens/quick_start_guide/operation_guide#ready-pose'],
+    ['/docs/systems/aisapiens/quick_start_guide/using_remote_controller', '#power-off', '/docs/systems/aisapiens/quick_start_guide/operation_guide#power-off'],
+    ['/docs/systems/aisapiens/motion_generation/kimodo', '', '/docs/systems/aisapiens/motion_generation_retargeting/kimodo'],
+    ['/docs/systems/aisapiens/motion_generation_retargeting/kimodo/usage', '#output-files', '/docs/systems/aisapiens/motion_generation_retargeting/kimodo#output-files'],
+    ['/docs/systems/aisapiens/motion_generation_retargeting/kimodo/kimodo', '', '/docs/systems/aisapiens/motion_generation_retargeting/kimodo'],
     ['/docs/systems/aiworker/quick_start_guide/setup_overview', '#recommended-order', '/docs/systems/aiworker/overview/introduction#quick-start-guide'],
     ['/docs/systems/aiworker/advanced_features', '#1-cyclo-control', '/docs/systems/aiworker/overview/introduction#advanced-feature'],
     ['/docs/systems/aiworker/imitation_learning/overview', '#recommended-tool', '/docs/software/cyclo/cyclo_intelligence#workflow'],
     ['/docs/systems/aiworker/advanced_features/robotis_vuer', '#related-guides', '/docs/systems/aiworker/advanced_features/vr_teleoperation#vr-startup'],
     ['/docs/systems/aiworker/advanced_features/robotis_vuer', '#what-is-vuer', '/docs/systems/aiworker/advanced_features/vr_teleoperation#vr-startup'],
+    ['/docs/systems/hx5_d20/specifications/hardware', '#main-specifications', '/docs/systems/hx/specifications/hardware#main-specifications'],
+    ['/docs/systems/hx5_d20/specifications/software', '#controller-configuration-joint-mapping', '/docs/systems/hx/specifications/software#controller-configuration--joint-mapping'],
+    ['/docs/systems/hx5_d20/specifications/software', '#controller-yaml-example-link', '/docs/systems/hx/specifications/software#controller-yaml-example'],
+    ['/docs/systems/hx5_d20/specifications/control_table', '#indirect-address-122632-indirect-data-634889', '/docs/systems/hx/specifications/control_table#indirect-address-122--632-indirect-data-634--889'],
+    ['/docs/systems/hx5_d20/specifications/control_table', '#tablesync-id-read-address-read-size-write-address-write-size-read-data-write-data-10242013', '/docs/systems/hx/specifications/control_table#tablesync-id-read-address-read-size-write-address-write-size-read-data-write-data-1024--2013'],
   ]) {
     const value = redirects[from];
     assert.equal(getRedirectTarget(typeof value === 'string' ? {to: value} : value, '', hash), expected);

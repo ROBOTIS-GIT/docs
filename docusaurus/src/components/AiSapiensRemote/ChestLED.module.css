@@ -1,0 +1,249 @@
+.indicator {
+  container-type: inline-size;
+  margin: 1.25rem 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(1rem, 3cqw, 2rem);
+  align-items: start;
+}
+
+.preview {
+  margin: 0;
+}
+
+.screen {
+  position: relative;
+  border-radius: .65rem;
+  overflow: hidden;
+  background: #c9d1db;
+}
+
+.screen video {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.screen button {
+  position: absolute;
+  bottom: .65rem;
+  right: .65rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: #17263dcc;
+  color: white;
+  cursor: pointer;
+}
+
+.screen button:hover {
+  background: #17263d;
+}
+
+.screen button:focus-visible, .patterns label:has(:focus-visible) {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+}
+
+.preview figcaption {
+  display: grid;
+  margin-top: .85rem;
+  font-size: .95rem;
+  line-height: 1.5;
+}
+
+.preview figcaption > div {
+  grid-area: 1 / 1;
+}
+
+.preview figcaption [aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.preview strong {
+  display: block;
+  margin-bottom: .2rem;
+  font-size: 1.18rem;
+}
+
+.recommendation {
+  display: block;
+  margin-top: .45rem;
+  font-weight: 600;
+}
+
+.patterns {
+  display: grid;
+  gap: .3rem;
+}
+
+.patterns label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6.3rem minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: .45rem;
+  align-items: center;
+  padding: .72rem .85rem;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  cursor: pointer;
+  font-size: .925rem;
+  line-height: 1.35;
+}
+
+.patterns label:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+.patterns label:has(:checked) {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(in srgb, var(--ifm-color-primary) 8%, transparent);
+}
+
+.patterns input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.color {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 600;
+}
+
+.color::before {
+  content: '';
+  width: .9rem;
+  height: .9rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--led);
+  box-shadow: inset 0 0 0 1px #001a3d26;
+}
+
+.color[data-color="Cyan"] { --led: #00d5e3; }
+.color[data-color="Orange"] { --led: #ff7800; }
+.color[data-color="Red"] { --led: #f43037; }
+.color[data-color="Blue"] { --led: #3959ff; }
+.color[data-color="Green"] { --led: #1ad665; }
+.color[data-color="Magenta"] { --led: #ef39e5; }
+
+.rhythm {
+  color: var(--ifm-color-emphasis-800);
+  font-size: .89rem;
+}
+
+.patterns strong {
+  font-weight: 600;
+}
+
+.detail {
+  display: none;
+}
+
+@container (max-width: 880px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .preview {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .preview figcaption {
+    margin: 0;
+  }
+
+  .patterns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: .5rem;
+  }
+
+  .patterns label {
+    grid-template-columns: 1.25fr 1fr;
+    gap: .2rem .6rem;
+    padding: .6rem .75rem;
+    border-color: var(--ifm-color-emphasis-200);
+    font-size: .9rem;
+  }
+
+  .patterns strong {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .rhythm {
+    font-size: .81rem;
+  }
+}
+
+@container (max-width: 620px) {
+  .layout {
+    gap: .75rem;
+  }
+
+  .preview {
+    display: block;
+  }
+
+  .screen video {
+    aspect-ratio: 2.15;
+    object-fit: cover;
+    object-position: center 43%;
+  }
+
+  .preview figcaption {
+    margin-top: .5rem;
+    font-size: .9rem;
+    line-height: 1.4;
+  }
+
+  .preview strong {
+    font-size: 1.05rem;
+  }
+
+  .patterns label {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: .12rem;
+    padding: .42rem .5rem;
+  }
+
+  .patterns strong {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+@media print, (scripting: none) {
+  .preview, .patterns input {
+    display: none;
+  }
+
+  .layout, .patterns, .detail {
+    display: block;
+  }
+
+  .patterns label {
+    break-inside: avoid;
+    cursor: default;
+  }
+
+  .detail {
+    grid-column: 1 / -1;
+  }
+}

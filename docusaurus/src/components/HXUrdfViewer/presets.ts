@@ -30,12 +30,23 @@ export const HX5_D20_RIGHT_JOINT_META: Record<string, HXJointMeta> = {
 };
 
 export const HX5_D20_RIGHT_VIEWER: HXUrdfViewerProps = {
-  title: 'HX5-D20',
+  title: 'HX5-D20 Rev. 2',
   urdfUrl: `${HX5_D20_ASSET_BASE}/urdf/hx5_d20_right.urdf`,
   packages: {
     hx5_d20: HX5_D20_ASSET_BASE,
   },
   jointMeta: HX5_D20_RIGHT_JOINT_META,
+  initialZoom: 1.45,
+};
+
+const hx5Meshes = `${HX5_D20_ASSET_BASE}/meshes`;
+export const HX5_D20_REV3_RIGHT_VIEWER: HXUrdfViewerProps = {
+  ...HX5_D20_RIGHT_VIEWER,
+  title: 'HX5-D20 Rev. 3',
+  meshOverrides: {
+    [`${hx5Meshes}/hx5_d20_finger_tip.stl`]: `${hx5Meshes}/rev3/hx5_d20_finger_tip.stl`,
+    [`${hx5Meshes}/hx5_d20_thumb_tip.stl`]: `${hx5Meshes}/rev3/hx5_d20_thumb_tip.stl`,
+  },
 };
 
 /** HX4-D12: thumb + 3 fingers, 12 DOF. */

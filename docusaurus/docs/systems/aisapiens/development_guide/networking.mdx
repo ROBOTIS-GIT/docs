@@ -28,7 +28,9 @@ The robot can also be reached via mDNS instead of the fixed IP address — see [
 The SBC has two RJ45 ports. The port circled below is a DHCP client, so connect it to the same network as your PC (e.g. via a router or switch) and it will obtain an IP address automatically — see [How to SSH into the Robot](./ssh) for reaching it over mDNS.
 
 :::warning
-The other RJ45 port is already connected to the HAT board over a static address (`192.168.10.2/24`). Do not unplug it — doing so will break that link.
+The other RJ45 port is dedicated to communication with the HAT board.
+The SBC uses the static IP address `192.168.200.201/31`, and the HAT board uses `192.168.200.200`.
+Do not unplug this cable, as doing so will interrupt communication with the HAT board.
 :::
 
 <img src="/img/systems/aisapiens/networking/k1_sbc_ethernet_port.webp" alt="AI Sapiens K1 SBC Ethernet port" width="760" style={{width: '80%', height: 'auto', display: 'block', margin: '0 auto'}} />

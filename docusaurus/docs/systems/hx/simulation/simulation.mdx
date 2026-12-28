@@ -1,0 +1,65 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Simulation
+
+## Overview
+Use Gazebo to test ROS 2 controllers, RViz to inspect joint motion, or MuJoCo to simulate one or both hands. Choose the model that matches your [hardware revision](/docs/systems/hx/specifications/hardware#hardware-revisions) so the simulated fingertips match the physical hand.
+
+## Available Simulation Models and Environments
+
+### Gazebo / RViz (URDF/SDF)
+
+Gazebo and RViz use the ROS 2 robot description for the selected hand.
+
+<Tabs groupId="robot-type">
+<TabItem value="hx5-d20" label="HX5-D20">
+
+![ROBOTIS Hand URDF model in RViz or Gazebo](/img/systems/hx/simulation/simulation/hands_urdf.png)
+
+The standalone Gazebo and RViz launch files default to Rev. 2. Append the matching argument to the [launch command](/docs/systems/hx/simulation/gazebo#4-launch-gazebo) to select a revision explicitly.
+
+| Revision | Launch argument | Robot description |
+| --- | --- | --- |
+| Rev. 3 | `model:=hx5_d20_rev3` | [Rev. 3 URDF](https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/urdf/hx5_d20_rev3) |
+| Rev. 2 | `model:=hx5_d20_rev2` | [Rev. 2 URDF](https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/urdf/hx5_d20_rev2) |
+
+</TabItem>
+</Tabs>
+
+*   **Model Formats**: [URDF](https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/URDF-Main.html), [SDF](http://sdformat.org/)
+*   **Primary Tools**: [Gazebo Sim](https://gazebosim.org/), [RViz](https://docs.ros.org/en/rolling/Tutorials/Intermediate/RViz/RViz-Main.html)
+*   **Purpose**: General robotics simulation, ROS-based algorithm testing, visualization.
+
+<a href="/docs/systems/hx/simulation/gazebo" className="button-shortcut">
+<span>Gazebo Information</span>
+</a>
+
+### MuJoCo (MJCF)
+
+Choose a revision and open a scene from its folder in [MuJoCo](https://mujoco.org/). Keep the `mujoco` and `meshes` folders together under `robotis_hand_description` so the [MJCF](https://mujoco.readthedocs.io/en/stable/XMLreference.html) files can find the meshes.
+
+<Tabs groupId="robot-type">
+<TabItem value="hx5-d20" label="HX5-D20" className="hx-revisions">
+
+<Tabs groupId="hx5-d20-revision">
+<TabItem value="rev3" label="Rev. 3">
+
+![Left and right HX5-D20 Rev. 3 hands in MuJoCo](/img/systems/hx/simulation/simulation/hands_mjcf_rev3.webp)
+
+[Rev. 3 models and scenes on GitHub](https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/mujoco/hx5_d20_rev3) · `mujoco/hx5_d20_rev3/`
+
+</TabItem>
+<TabItem value="rev2" label="Rev. 2">
+
+![Left and right HX5-D20 Rev. 2 hands in MuJoCo](/img/systems/hx/simulation/simulation/hands_mjcf_rev2.webp)
+
+[Rev. 2 models and scenes on GitHub](https://github.com/ROBOTIS-GIT/robotis_hand/tree/main/robotis_hand_description/mujoco/hx5_d20_rev2) · `mujoco/hx5_d20_rev2/`
+
+</TabItem>
+</Tabs>
+
+Both revisions include `scene_left.xml` for the left hand, `scene_right.xml` for the right hand and `scene.xml` for both hands.
+
+</TabItem>
+</Tabs>

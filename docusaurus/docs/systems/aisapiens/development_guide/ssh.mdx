@@ -10,10 +10,14 @@ AI Sapiens supports mDNS, allowing you to connect without manually checking the 
 
 <img src="/img/systems/aisapiens/radiomaster_serial_number_lcd.png" alt="AI Sapiens K1 serial number shown on the RadioMaster controller LCD" width="760" />
 
-3. On your PC terminal, run:
+3. In a terminal on your PC, run the following command. Replace `SNPR50A1004` with the serial number of your robot.
 
    ```bash
    ssh root@k1-SNPR50A1004.local
    ```
 
-Replace `SNPR50A1004` with your robot's serial number.
+   Default password: `cyclo1!`
+
+:::info
+In Cyclo OS versions earlier than 0.3.2, the `root` account has no password by default.
+:::
