@@ -289,6 +289,8 @@ Avoid resuming VR publishing when your hands are far from the previous pose, bec
 
 In the `ai_worker` container, use the launch file for your Follower. For BH5, replace `ffw_sh5_follower_ai` with `ffw_bh5_follower_ai` in the command or shortcut below.
 
+Starting with AI Worker v2.5.3, the same command [detects the revision of each hand during bringup](/docs/systems/aiworker/quick_start_guide/bringup#hx5-d20-hand-revisions-on-bh5-and-sh5), including when one hand is Rev. 2 and the other is Rev. 3.
+
 ```bash
 ros2 launch ffw_bringup ffw_sh5_follower_ai.launch.py
 ```
@@ -326,7 +328,7 @@ motion_controller controller_type:=vr hand:=true
 </TabItem>
 <TabItem value="refined" label="Refined">
 
-After [calibrating both hands](#hand-calibration), set `hand_retargeter:=refined` and match `hand_revision` to the HX5-D20 model in the bringup log. The AI Worker launch file defaults to `rev2`. For `hx5_d20_rev3`, use `hand_revision:=rev3`.
+After [calibrating both hands](#hand-calibration), set `hand_retargeter:=refined`. Cyclo Control 0.6.1 uses a single `hand_revision` setting for both hands, so the refined launcher can match both installed hands only when they share a revision. Check both models in the bringup log. Use `rev2` (the default) for two Rev. 2 hands or `rev3` for two Rev. 3 hands.
 
 ```bash
 ros2 launch cyclo_motion_controller_ros \
