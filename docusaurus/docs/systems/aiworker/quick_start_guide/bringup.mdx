@@ -62,6 +62,12 @@ If the model or joint states do not update, check `ROS_DOMAIN_ID`, the robot bri
 
 ![Robot bringup in Cyclo Manager](/img/systems/aiworker/quick_start_guide/bringup/bringup_robot.gif)
 
+### HX5-D20 hand revisions on BH5 and SH5
+
+Starting with AI Worker v2.5.3, BH5 and SH5 can use [HX5-D20 Rev. 2 and Rev. 3 hands](/docs/systems/hx/specifications/hardware#hardware-revisions) on the same robot. Start bringup as usual. By default, bringup detects the left and right hands independently and loads the matching robot description and fingertip pressure configuration for each side.
+
+In the bringup log, ID `110` is the right hand and ID `140` is the left hand. If detection fails, check that both hands are connected and inspect the log before retrying.
+
 </SectionCard>
 
 <span id="5-check-robot-operation" />
