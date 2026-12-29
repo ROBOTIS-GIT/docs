@@ -132,10 +132,12 @@
 }
 
 .color[data-color="Cyan"] { --led: #00d5e3; }
-.color[data-color="Orange"] { --led: #ff7800; }
+.color[data-color="White"] { --led: #fff; }
+.color[data-color="White"]::before { box-shadow: inset 0 0 0 1px #8792a5; }
 .color[data-color="Red"] { --led: #f43037; }
 .color[data-color="Blue"] { --led: #3959ff; }
-.color[data-color="Green"] { --led: #1ad665; }
+.color[data-color="Yellow"] { --led: #ffda00; }
+.color[data-color="Purple"] { --led: #8000ff; }
 .color[data-color="Magenta"] { --led: #ef39e5; }
 
 .rhythm {
@@ -179,6 +181,10 @@
     padding: .6rem .75rem;
     border-color: var(--ifm-color-emphasis-200);
     font-size: .9rem;
+  }
+
+  .patterns label:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .patterns strong {
