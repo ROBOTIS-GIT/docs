@@ -328,7 +328,7 @@ motion_controller controller_type:=vr hand:=true
 </TabItem>
 <TabItem value="refined" label="Refined">
 
-After [calibrating both hands](#hand-calibration), set `hand_retargeter:=refined`. Cyclo Control 0.6.1 uses a single `hand_revision` setting for both hands, so the refined launcher can match both installed hands only when they share a revision. Check both models in the bringup log. Use `rev2` (the default) for two Rev. 2 hands or `rev3` for two Rev. 3 hands.
+After [calibrating both hands](#hand-calibration), set `hand_retargeter:=refined`. Cyclo Control v0.6.1 uses a single `hand_revision` setting for both hands, so the refined launcher can match both installed hands only when they share a revision. Check both models in the bringup log. Use `rev2` (the default) for two Rev. 2 hands or `rev3` for two Rev. 3 hands.
 
 ```bash
 ros2 launch cyclo_motion_controller_ros \
