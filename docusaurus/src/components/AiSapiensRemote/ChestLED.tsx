@@ -2,7 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './ChestLED.module.css';
 
-const restartBoth = 'If E-STOP is active, keep the controller on and follow the emergency stop procedure. Otherwise, turn K1 off before restarting the controller. Turn K1 back on last.';
+const restartBoth = 'If E-STOP is active, keep the RadioMaster Pocket on and follow the emergency stop procedure. Otherwise, turn K1 off, restart the RadioMaster Pocket, and then turn K1 back on.';
 
 // K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The clips sample the 14 LEDs
 // in cyclo_firmware@086d240f (K1 HAT C5 led_service.c) at 100 fps for fast alerts
@@ -20,8 +20,8 @@ const patterns = [
   },
   {
     id: 'estop', color: 'Red', rhythm: fastAlert, title: 'Emergency stop',
-    detail: 'The red button on K1, the E-STOP on Remote 1 (CH12), or both are active.',
-    recommendation: 'Keep K1 and the controller on. Secure K1 to the gantry. With E-STOP active, inspect the shoulders, arms, pelvis, hips, thighs, knees and calves from the front. If you see damage, twisting or misalignment, leave E-STOP active and do not move K1 or restart the services. Actuator power can return immediately when the last stop clears.',
+    detail: 'The red button on K1, the E-STOP on the RadioMaster Pocket (CH12), or both are active.',
+    recommendation: 'Keep K1 and the RadioMaster Pocket on. Secure K1 to the gantry. With E-STOP active, inspect the shoulders, arms, pelvis, hips, thighs, knees and calves from the front. If you see damage, twisting or misalignment, leave E-STOP active and do not move K1 or restart the services. Actuator power can return immediately when the last stop clears.',
   },
   {
     id: 'dxl', color: 'Purple', rhythm: fastAlert, title: 'DXL link error',
@@ -39,12 +39,12 @@ const patterns = [
   },
   {
     id: 'lost', color: 'Magenta', rhythm: fastAlert, title: 'Signal lost',
-    detail: 'K1 previously received a valid signal from Remote 1. The signal has stopped or become invalid.',
+    detail: 'K1 previously received a valid signal from the RadioMaster Pocket. The signal has stopped or become invalid.',
     recommendation: restartBoth,
   },
   {
     id: 'no_signal', color: 'Magenta', rhythm: slowAlert, title: 'No signal',
-    detail: 'K1 has waited at least 100 ms for the first valid signal from Remote 1.',
+    detail: 'K1 has waited at least 100 ms without receiving its first valid signal from the RadioMaster Pocket.',
     recommendation: restartBoth,
   },
   {
