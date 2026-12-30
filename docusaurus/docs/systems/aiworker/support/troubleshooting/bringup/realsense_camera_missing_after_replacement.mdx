@@ -1,0 +1,66 @@
+---
+title: RealSense Camera Missing After Replacement
+description: Reset automatic camera assignment if bringup still looks for the previous camera's serial number.
+displayed_sidebar: aiworkerSidebar
+---
+
+import SectionCard from '@site/src/components/SectionCard';
+
+[← All troubleshooting guides](/docs/systems/aiworker/support/troubleshooting)
+
+# RealSense Camera Missing After Replacement
+
+If a RealSense camera shows no image after replacement, Robot Bringup may still be using the old serial number.
+
+- `auto_assign_cameras:=false` (manual): For SG2 and BG2 wrist cameras, see [Wrist Cameras Are Not Available](/docs/systems/aiworker/support/troubleshooting/bringup/wrist_cameras_not_available).
+- `auto_assign_cameras:=true` (automatic): Follow the steps below.
+
+<SectionCard>
+
+## 1. Check the Bringup Log
+
+In Cyclo Manager, open **System** and click the paper icon next to **Robot Bringup**. If you started bringup from the command line, check the terminal instead.
+
+After replacing the left wrist camera, for example, you may see the following messages:
+
+```text
+[INFO] [camera_realsense]: Using RealSense camera mapping from /workspace/config/rs_serial_auto.yaml
+[realsense2_camera_node-8] [INFO] [1798600188.896721850] [camera_left.camera_left]: Device with serial number 234567890123 was found.
+[realsense2_camera_node-8] [ERROR] [1798600188.898811567] [camera_left.camera_left]: The requested device with serial number 123456789012 is NOT found. Will Try again.
+```
+
+The driver detects the replacement camera (`234567890123`), but the left wrist camera node (`camera_left`) keeps requesting the old serial number (`123456789012`).
+
+Reset the mapping only if the **`is NOT found` error repeats for the old serial number**.
+
+</SectionCard>
+
+<SectionCard>
+
+## 2. Reset the Saved Camera Mapping
+
+Stop **Robot Bringup**. Check that the replacement camera module is securely connected to the existing camera cable.
+
+Inside the [AI Worker container](/docs/systems/aiworker/quick_start_guide/in_depth_guide/development_environment#manage-the-container), run the following command from any directory to delete the saved camera mapping:
+
+```bash
+rm -rf /workspace/config/rs_serial_auto.yaml
+```
+
+Restart [Robot Bringup](/docs/systems/aiworker/quick_start_guide/bringup#3-bringup-the-robot) with automatic camera assignment enabled. Bringup uses the USB ports to assign the connected cameras and creates a new `rs_serial_auto.yaml`.
+
+</SectionCard>
+
+<SectionCard>
+
+## 3. Verify Camera Assignment
+
+Check that the log shows the following message and that the error for the old serial number no longer appears:
+
+```text
+[INFO] [camera_realsense]: Saved RealSense camera mapping to /workspace/config/rs_serial_auto.yaml
+```
+
+Follow [Check Camera Topics](/docs/systems/aiworker/quick_start_guide/bringup#5-check-camera-topics) to open **Record → Camera Views** in Cyclo Intelligence. Confirm that the replacement camera shows a live image under the correct camera name.
+
+</SectionCard>

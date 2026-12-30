@@ -233,6 +233,8 @@ ros2 launch ffw_bringup ffw_bg2_follower_ai.launch.py auto_assign_cameras:=true
 
 W1/W2 use RealSense cameras for both the head and wrists, and automatic assignment is enabled by default.
 
+If a replacement camera shows no image, see [RealSense Camera Missing After Replacement](/docs/systems/aiworker/support/troubleshooting/bringup/realsense_camera_missing_after_replacement).
+
 :::warning
 Automatic camera assignment may not work on some older BG2 and SG2 models. If this occurs, set `auto_assign_cameras:=false` and use your existing manual camera configuration.
 :::
