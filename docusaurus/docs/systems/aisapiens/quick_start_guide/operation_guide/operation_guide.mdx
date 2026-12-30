@@ -129,7 +129,7 @@ Keep K1 secured to the gantry. In this simulation, the gantry supports the torso
 
   <VideoExamples group="stop" label="E-STOP video" />
 
-<small>These videos simulate K1 on a gantry. Movement depends on posture and support. A [red light](#led-description) moves across K1’s chest throughout the inspection. In both examples, the light pulses cyan after release. A moving orange light appears after 1 second without control requests. Cyan pulses return when requests resume.</small>
+<small>These videos simulate K1 on a gantry. Movement depends on posture and support. In both examples, the [chest LEDs](#led-description) pulse red throughout the inspection and cyan after E-STOP is released. After 1 second without control requests, a white light sweeps across the chest. Cyan pulses return when requests resume.</small>
 
 </Step>
 
@@ -291,7 +291,7 @@ Push **SC up** toward the antenna to request `Damping`, regardless of SB’s pos
 
 <VideoExamples group="floorStop" label="E-STOP without a gantry" />
 
-<small>In these MuJoCo simulations, K1 loses joint torque and falls backward. The direction of the fall depends on K1’s posture and motion. The [moving red light](#led-description) on the chest indicates that E-STOP is active.</small>
+<small>In these MuJoCo simulations, K1 loses joint torque and falls backward. The direction of the fall depends on K1’s posture and motion. The [chest LEDs pulse red](#led-description) while E-STOP is active.</small>
 
 </Step>
 
@@ -537,7 +537,9 @@ The main screen uses EdgeTX sensor freshness. TELE retains the last fresh `Bat%`
 <details className="ai-sapiens-telemetry-details" id="led-description">
 <summary>LED Description</summary>
 
-Select a pattern to see a simulation of K1’s chest LED. If a red light moves across K1’s chest, follow the [E-STOP recovery steps](#after-an-e-stop).
+Select a pattern to preview K1’s chest LEDs. In automatic mode, K1 shows the active status with the highest priority. **E-STOP overrides every display mode.** If the LEDs pulse red, follow the [E-STOP recovery steps](#after-an-e-stop).
+
+**Fast alerts (2 Hz)** alternate between bright and dim every 0.25 seconds and stay lit throughout the cycle. **Slow alerts (0.5 Hz)** turn on for 1 second and off for 1 second. Both magenta patterns indicate a problem with the signal from the **RadioMaster Pocket** (Remote 1).
 
 <ChestLED />
 

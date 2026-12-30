@@ -2,48 +2,54 @@ import React, {useEffect, useRef, useState} from 'react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './ChestLED.module.css';
 
-const restartBoth = 'If E-STOP is active, keep the controller on and follow the emergency stop procedure. Otherwise, turn K1 off before restarting the controller. Turn K1 back on last.';
+const restartBoth = 'If E-STOP is active, keep the RadioMaster Pocket on and follow the emergency stop procedure. Otherwise, turn K1 off, restart the RadioMaster Pocket, and then turn K1 back on.';
 
-// K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The clips use the 14 LED
-// values in k1-led-100fps.csv, sampled at 50 fps or 100 fps for 90 ms changes.
-// cyclo_firmware@e13a6e2b, products/k1_hat_c5/app/App/Src/services/led_service.c
+// K1 Rev. 3 torso_link_mat_17, ai_sapiens@4e5a39a0. The clips sample the 14 LEDs
+// in cyclo_firmware@086d240f (K1 HAT C5 led_service.c) at 100 fps for fast alerts
+// and 50 fps otherwise. Group related patterns in pairs for the two-column layout.
+const fastAlert = 'Bright/dim at 2 Hz';
+const slowAlert = '1 s on, 1 s off';
 const patterns = [
   {
     id: 'normal', color: 'Cyan', rhythm: '2 pulses every 2 s', title: 'Normal',
     detail: 'The first pulse is brighter than the second. The light stays dim for 1.3 seconds before the next pair.',
   },
   {
-    id: 'waiting', color: 'Orange', rhythm: 'Moves in one direction', title: 'Waiting',
-    detail: 'K1 is waiting for a control request. The default timeout is 1 second.',
+    id: 'waiting', color: 'White', rhythm: 'One-way sweep', title: 'Waiting',
+    detail: 'K1 is waiting for its first control request or for requests to resume after a timeout. The default timeout is 1 second.',
   },
   {
-    id: 'estop', color: 'Red', rhythm: 'Moves in one direction', title: 'Emergency stop',
-    detail: 'A physical stop on K1, a controller stop on channel 12 (CH12), or both are active.',
-    recommendation: 'Keep K1 and the controller on. Secure K1 to the gantry. With E-STOP active, inspect the shoulders, arms, pelvis, hips, thighs, knees and calves from the front. If you see damage, twisting or misalignment, leave E-STOP active and do not move K1 or restart the services. Actuator power can return immediately when the last stop clears.',
+    id: 'estop', color: 'Red', rhythm: fastAlert, title: 'Emergency stop',
+    detail: 'The red button on K1, the E-STOP on the RadioMaster Pocket (CH12), or both are active.',
+    recommendation: 'Keep K1 and the RadioMaster Pocket on. Secure K1 to the gantry. With E-STOP active, inspect the shoulders, arms, pelvis, hips, thighs, knees and calves from the front. If you see damage, twisting or misalignment, leave E-STOP active and do not move K1 or restart the services. Actuator power can return immediately when the last stop clears.',
   },
   {
-    id: 'dxl', color: 'Blue', rhythm: '3 flashes per second', title: 'DXL link error',
-    detail: 'Three DYNAMIXEL (DXL) communication errors occurred within 1 second without recovery.',
+    id: 'dxl', color: 'Purple', rhythm: fastAlert, title: 'DXL link error',
+    detail: 'The K1 HAT C5 detected three DYNAMIXEL (DXL) communication errors within 1 second without recovery.',
   },
   {
-    id: 'battery', color: 'Green', rhythm: '0.7 s bright, 0.3 s dim', title: 'Battery fault',
-    detail: 'Overcurrent must last 1 second before the LED changes. Other battery faults appear immediately.',
+    id: 'battery', color: 'Yellow', rhythm: fastAlert, title: 'Battery fault',
+    detail: 'The battery management system (BMS) reports a fault. Overcurrent must last 1 second before the LEDs change. Other battery faults appear immediately.',
     recommendation: 'If the battery is safe to use, we recommend turning K1 off and back on.',
   },
   {
-    id: 'bms', color: 'Green', rhythm: '2 flashes per second', title: 'BMS link error',
-    detail: 'K1 cannot reliably read data from the battery management system (BMS).',
+    id: 'bms', color: 'Yellow', rhythm: slowAlert, title: 'BMS link error',
+    detail: 'K1 has lost communication with the battery management system (BMS).',
     recommendation: 'We recommend turning K1 off and back on.',
   },
   {
-    id: 'no_signal', color: 'Magenta', rhythm: '1 flash per second', title: 'No signal',
-    detail: 'K1 has waited at least 100 ms for the first signal from the controller.',
+    id: 'lost', color: 'Magenta', rhythm: fastAlert, title: 'Signal lost',
+    detail: 'K1 previously received a valid signal from the RadioMaster Pocket. The signal has stopped or become invalid.',
     recommendation: restartBoth,
   },
   {
-    id: 'lost', color: 'Magenta', rhythm: '2 flashes per second', title: 'Signal lost',
-    detail: 'K1 received a signal from the controller earlier. The signal has stopped or become invalid.',
+    id: 'no_signal', color: 'Magenta', rhythm: slowAlert, title: 'No signal',
+    detail: 'K1 has waited at least 100 ms without receiving its first valid signal from the RadioMaster Pocket.',
     recommendation: restartBoth,
+  },
+  {
+    id: 'maintenance', color: 'Blue', rhythm: '1.4 s breathing cycle', title: 'Maintenance',
+    detail: 'The LEDs gradually brighten and dim while the K1 HAT C5 waits to enter the bootloader or while passthrough is pending or active.',
   },
 ];
 
