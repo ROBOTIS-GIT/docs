@@ -48,6 +48,24 @@ html:has(.guide) {
   container-type: inline-size;
 }
 
+.charging {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.charging ol {
+  margin: 0;
+}
+
+@container (min-width: 800px) {
+  .charging {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
 .guide {
   --nav-height: 2.625rem;
   --nav-gap: 1rem;
