@@ -406,6 +406,7 @@
   "/docs/systems/aiworker/support/open_source",
   "/docs/systems/aiworker/support/release_notes",
   "/docs/systems/aiworker/support/troubleshooting",
+  "/docs/systems/aiworker/support/troubleshooting/bringup/realsense_camera_missing_after_replacement",
   "/docs/systems/aiworker/support/troubleshooting/bringup/wrist_cameras_not_available",
   "/docs/systems/aiworker/support/troubleshooting/common/network_connection",
   "/docs/systems/aiworker/support/troubleshooting/common/ros_communication",
