@@ -146,7 +146,7 @@ In the same terminal, enter the AI program's container.
 ./docker/container.sh enter-lerobot
 ```
 
-Then paste the training command. You do not need to change anything in it.
+If you kept the default conversion name, paste the command below. If you chose another name, replace `--dataset.root` with your converted `_v30` folder.
 
 ```bash
 lerobot-train \
@@ -180,7 +180,7 @@ INFO 2026-11-12 14:02:12 ot_train.py:737 End of training
 | You see | Do this |
 | --- | --- |
 | `lerobot_server is not running` | [3. Start the AI Program](#3-start-the-ai-program) did not finish. Do it again. |
-| `No such file or directory` with `lerobot_v30` | The dataset is not there. Do [4. Make the Dataset](/docs/systems/omx/imitation_learning/data_recording#4-make-the-dataset) in Recording again and wait until it is done. |
+| `No such file or directory` with `lerobot_v30` | Check the output name and `--dataset.root`. If conversion did not complete, do [4. Make the Dataset](/docs/systems/omx/imitation_learning/data_recording#4-make-the-dataset) in Recording again and wait until it is done. |
 | `already exists and resume is False` | You trained before. Paste the training command again with `act_stack_box` changed to `act_stack_box_2`, in both places. |
 | `CUDA out of memory` | Close other programs that use the graphics card, then paste the training command again. |
 
